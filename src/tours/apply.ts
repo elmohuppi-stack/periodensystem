@@ -41,6 +41,8 @@ export function applyScene(scene: TourScene): void {
 
   if (scene.view === 'table') {
     if (useTable.getState().view !== 'table') store.leaveAtom();
+  } else if (scene.view === 'baukasten') {
+    store.openBuilder();
   } else if (scene.view === 'karte') {
     store.openChart();
     void loadIsotopes();

@@ -6,6 +6,7 @@ import { useTable } from '../store';
 import { useIsotopes } from '../ui/useIsotopes';
 import { AtomScene } from './atom/AtomScene';
 import { NucleusScene } from './atom/NucleusScene';
+import { BuilderScene } from './builder/BuilderScene';
 import { CameraRig } from './CameraRig';
 import { NuclideChart } from './chart/NuclideChart';
 import { Tiles } from './Tiles';
@@ -14,6 +15,7 @@ export function TableCanvas() {
   const view = useTable((s) => s.view);
   const selectedZ = useTable((s) => s.selectedZ);
   const isotopeA = useTable((s) => s.isotopeA);
+  const build = useTable((s) => s.build);
   const atom = view === 'atom' && selectedZ !== null ? elementByZ(selectedZ) : undefined;
   const table = useIsotopes();
   const list = view === 'kern' && selectedZ !== null ? table?.get(selectedZ) : undefined;
@@ -40,6 +42,7 @@ export function TableCanvas() {
       )}
       {view === 'table' && <Tiles />}
       {view === 'karte' && table && <NuclideChart table={table} />}
+      {view === 'baukasten' && <BuilderScene build={build} />}
       <CameraRig />
     </Canvas>
   );

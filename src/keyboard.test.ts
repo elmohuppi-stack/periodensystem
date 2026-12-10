@@ -142,4 +142,21 @@ describe('Tastatur', () => {
     });
     expect(resolveKey(press('ArrowRight'), { ...table, tourMenuOpen: true })).toBeNull();
   });
+
+  it('Baukasten: B öffnet ihn, P N E fügen hinzu, mit Umschalt weg', () => {
+    const bau: KeyContext = { ...table, view: 'baukasten' };
+    expect(resolveKey(press('b'), table)).toEqual({
+      kind: 'view',
+      target: 'baukasten',
+      instant: true,
+    });
+    expect(resolveKey(press('p'), bau)).toEqual({ kind: 'build', particle: 'p', delta: 1 });
+    expect(resolveKey(press('N', true), bau)).toEqual({ kind: 'build', particle: 'n', delta: -1 });
+    expect(resolveKey(press('Backspace'), bau)).toEqual({
+      kind: 'view',
+      target: 'table',
+      instant: true,
+    });
+    expect(resolveKey(press('ArrowRight'), bau)).toBeNull();
+  });
 });

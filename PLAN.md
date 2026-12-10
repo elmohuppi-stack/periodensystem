@@ -141,8 +141,8 @@ Kurze Geschichten in Schritten, bei denen jeder Schritt Kamera und Ansicht steue
 ---
 
 ## 5. Spielerisches (optional, spätere Phase)
-- **Atom-Baukasten:** Protonen, Neutronen und Elektronen in die Szene ziehen.
-  Das System erkennt Element, Isotop und Ladung und sagt, ob der Kern stabil ist.
+- **Atom-Baukasten:** Protonen, Neutronen und Elektronen in die Szene ziehen
+  (umgesetzt mit Knöpfen und Tasten statt Ziehen). Das System erkennt Element, Isotop und Ladung und sagt, ob der Kern stabil ist.
 - **Quiz:** „Finde das Element“ auf der 3D-Tabelle, Trends schätzen
 - **Element des Tages** auf der Startseite der Homepage als kleines Widget
 
@@ -210,8 +210,8 @@ unter `games.elmarhepp.de/games/periodensystem/` (`npm run to-games`). Kopf mit
 | 4a – Regler ✅ | Temperaturregler (fest, flüssig, gasförmig, 0 bis 6000 K) und Zeitreise durch die Entdeckungen mit 15 Ereignissen; Entdeckungsjahre von Al, Ca, F und Si korrigiert | Fertig und live (Dezember 2026) |
 | 4b – Herkunft ✅ | Nukleosynthese: Kacheln in Streifen nach Ursprung (Urknall, kosmische Strahlung, sterbende Sterne, Supernovae, Weiße Zwerge, Neutronensterne, Labor), eine Quelle als Säulen, kleine Animation je Quelle, Rundgang, Herkunft im Infofeld | Fertig und live (Dezember 2026) |
 | 4c – Nuklidkarte ✅ | Alle 3383 Kerne als 3D-Landschaft: Tal der Stabilität nach Halbwertszeit oder Bindungsenergie, Farbe nach Zerfallsart, magische Zahlen, Insel der Stabilität, Zerfallsreihen als Pfad, Tastatur und Links in beide Richtungen | Fertig und live (Dezember 2026) |
-| 5a – Touren ✅ | Fünf geführte Touren in Schritten (Aufbau des Periodensystems, Gold, Radioaktivität, Trends, Edelgase); jeder Schritt stellt die Szene selbst ein. Statt Scrollen „Weiter“ und „Zurück“, weil das Mausrad die 3D-Szene zoomt | Fertig (Dezember 2026), noch nicht live |
-| 5b – Baukasten | Atom aus Protonen, Neutronen und Elektronen zusammenbauen: Element, Isotop, Ladung und Stabilität erkennen | Selbst ausprobieren |
+| 5a – Touren ✅ | Fünf geführte Touren in Schritten (Aufbau des Periodensystems, Gold, Radioaktivität, Trends, Edelgase); jeder Schritt stellt die Szene selbst ein. Statt Scrollen „Weiter“ und „Zurück“, weil das Mausrad die 3D-Szene zoomt | Fertig (Dezember 2026), live |
+| 5b – Baukasten ✅ | Atom aus Protonen, Neutronen und Elektronen zusammenbauen: Element, Isotop, Ladung und Stabilität erkennen, mit neun kleinen Aufgaben. Statt Ziehen mit der Maus Knöpfe und die Tasten P, N und E, weil das auch auf dem Handy und mit der Tastatur geht | Fertig (Dezember 2026), noch nicht live |
 | 5c – Quiz | „Finde das Element“ auf der 3D-Tabelle, Trends schätzen | Spielerisch üben |
 | 5d – Feinschliff | Mobil und barrierefrei durchgehen, Ladezeiten, Element des Tages | Fertig für die Homepage |
 

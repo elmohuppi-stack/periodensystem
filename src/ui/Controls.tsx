@@ -99,6 +99,18 @@ export function Controls() {
 
       <button
         type="button"
+        onClick={() => {
+          useTable.getState().openBuilder();
+          void loadIsotopes();
+        }}
+        title="Ein Atom aus Protonen, Neutronen und Elektronen bauen (B)"
+        className="rounded-xl border border-white/10 bg-black/50 px-3 py-1.5 text-xs text-gray-300 backdrop-blur-md transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-blue-400"
+      >
+        Baukasten
+      </button>
+
+      <button
+        type="button"
         onClick={() => useTable.getState().setTourMenuOpen(true)}
         title="Kurze Geschichten in Schritten (T)"
         className="rounded-xl border border-amber-300/30 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-100 backdrop-blur-md transition-colors hover:bg-amber-500/30 focus-visible:outline-2 focus-visible:outline-blue-400"

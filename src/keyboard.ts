@@ -27,7 +27,9 @@ export type KeyAction =
   /** Auswahl der Touren öffnen oder schließen */
   | { kind: 'tourMenu'; open: boolean }
   /** Laufende Tour beenden */
-  | { kind: 'endTour' };
+  | { kind: 'endTour' }
+  /** Baukasten: ein Teilchen dazu oder weg */
+  | { kind: 'build'; particle: 'p' | 'n' | 'e'; delta: number };
 
 export interface KeyContext {
   view: View;
@@ -82,10 +84,19 @@ export function resolveKey(press: KeyPress, ctx: KeyContext): KeyAction | null {
       return { kind: 'view', target: 'kern', instant: false };
     }
     if (letter === 'n') return { kind: 'view', target: 'karte', instant: true };
+    if (letter === 'b') return { kind: 'view', target: 'baukasten', instant: true };
     const direction = ARROWS[key];
     if (!direction) return null;
     const z = ctx.selectedZ === null ? 1 : neighbor(ctx.selectedZ, direction);
     return z === null ? null : { kind: 'select', z };
+  }
+
+  if (ctx.view === 'baukasten') {
+    if (key === 'Backspace') return { kind: 'view', target: 'table', instant: true };
+    if (letter === 'p' || letter === 'n' || letter === 'e') {
+      return { kind: 'build', particle: letter, delta: shift ? -1 : 1 };
+    }
+    return null;
   }
 
   if (ctx.view === 'karte') {
@@ -158,6 +169,7 @@ export const KEY_HELP: Record<View, { title: string; keys: [readonly string[], s
       [['K'], 'zum Kern'],
       [['N'], 'Nuklidkarte mit allen Kernen'],
       [['T'], 'geführte Touren'],
+      [['B'], 'Atom-Baukasten'],
       [['/'], 'suchen'],
       [['Esc'], 'Auswahl aufheben'],
     ],
@@ -192,6 +204,14 @@ export const KEY_HELP: Record<View, { title: string; keys: [readonly string[], s
       [['Leertaste', 'Z'], 'Zerfallsreihe des Kerns zeigen'],
       [['Enter', 'K'], 'zum Kern'],
       [['A'], 'ins Atom'],
+      [['Rücktaste', 'Esc'], 'zurück zum Periodensystem'],
+    ],
+  },
+  baukasten: {
+    title: 'Atom-Baukasten',
+    keys: [
+      [['P', 'N', 'E'], 'Proton, Neutron oder Elektron dazu'],
+      [['⇧P', '⇧N', '⇧E'], 'wieder wegnehmen'],
       [['Rücktaste', 'Esc'], 'zurück zum Periodensystem'],
     ],
   },

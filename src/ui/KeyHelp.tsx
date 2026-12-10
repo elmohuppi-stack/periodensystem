@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { KEY_HELP } from '../keyboard';
 import { useTable, type View } from '../store';
 
-const ORDER: View[] = ['table', 'atom', 'kern', 'karte'];
+const ORDER: View[] = ['table', 'atom', 'kern', 'karte', 'baukasten'];
 
 /** Fenster mit allen Tasten; die der aktuellen Ansicht stehen oben. „?“ öffnet und schließt es. */
 export function KeyHelp() {

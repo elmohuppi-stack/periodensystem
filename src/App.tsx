@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { type Build, buildFromPath, buildToPath, changeBuild } from './atom/builder';
 import { neighborNuclide } from './atom/chart';
 import { shownDecay } from './atom/decay';
 import { MODELS, type ModelId } from './atom/models';
@@ -10,6 +11,7 @@ import { useTable } from './store';
 import { AtomHeader } from './ui/atom/AtomHeader';
 import { AtomPanel } from './ui/atom/AtomPanel';
 import { ModelTimeline } from './ui/atom/ModelTimeline';
+import { BuilderControls, BuilderInfo } from './ui/builder/BuilderPanel';
 import { Controls } from './ui/Controls';
 import { ChartHover } from './ui/chart/ChartHover';
 import { ChartPanel } from './ui/chart/ChartPanel';
@@ -41,6 +43,8 @@ interface HashState {
   isotope: number | null;
   /** Nuklidkarte verlinkt, ggf. mit markiertem Kern */
   karte: boolean;
+  /** Atom-Baukasten verlinkt, mit seinem Inhalt */
+  baukasten: Build | null;
 }
 
 /**
@@ -48,15 +52,17 @@ interface HashState {
  * `#C/kern/14`, `#karte` oder `#U/karte/238`
  */
 function readHash(): HashState {
-  const [key = '', view, detail] = decodeURIComponent(window.location.hash.slice(1))
+  const [key = '', view, detail, extra] = decodeURIComponent(window.location.hash.slice(1))
     .trim()
     .toLowerCase()
     .split('/');
   const hit = key
     ? elements.find((e) => e.symbol.toLowerCase() === key || String(e.z) === key)
     : undefined;
-  const none = { atom: null, kern: false, isotope: null, karte: false };
+  const none = { atom: null, kern: false, isotope: null, karte: false, baukasten: null };
   if (key === 'karte') return { z: null, ...none, karte: true };
+  if (key === 'baukasten')
+    return { z: null, ...none, baukasten: buildFromPath([view, detail, extra]) };
   if (!hit) return { z: null, ...none };
   if (view === 'kern' || view === 'karte') {
     const a = Number(detail);
@@ -100,6 +106,7 @@ export default function App() {
   const isotopeA = useTable((s) => s.isotopeA);
   const helpOpen = useTable((s) => s.helpOpen);
   const isotopes = useIsotopes();
+  const build = useTable((s) => s.build);
   const touring = useTable((s) => s.tour !== null);
   const tourMenuOpen = useTable((s) => s.tourMenuOpen);
   const { select } = useTable.getState();
@@ -165,7 +172,13 @@ export default function App() {
           else if (action.target === 'karte') {
             state.openChart();
             void loadIsotopes();
+          } else if (action.target === 'baukasten') {
+            state.openBuilder();
+            void loadIsotopes();
           } else state.enterAtom(action.instant, action.target);
+          break;
+        case 'build':
+          state.setBuild(changeBuild(state.build, action.particle, action.delta));
           break;
         case 'chartMove': {
           const all = isotopesNow();
@@ -232,10 +245,13 @@ export default function App() {
   // Auswahl und Ansicht im Adressanker, damit man darauf verlinken kann
   useEffect(() => {
     const fromHash = () => {
-      const { z, atom, kern, isotope, karte } = readHash();
+      const { z, atom, kern, isotope, karte, baukasten } = readHash();
       const state = useTable.getState();
       if (z !== state.selectedZ) state.select(z);
-      if (karte) {
+      if (baukasten) {
+        state.openBuilder(baukasten);
+        void loadIsotopes();
+      } else if (karte) {
         if (z !== null && isotope !== state.isotopeA) state.setIsotope(isotope);
         state.openChart();
         void loadIsotopes();
@@ -270,15 +286,23 @@ export default function App() {
           : state.view === 'kern'
             ? `/kern${state.isotopeA === null ? '' : `/${state.isotopeA}`}`
             : '';
-    const anchor = symbol ? `#${symbol}${detail}` : state.view === 'karte' ? '#karte' : '';
+    const anchor =
+      state.view === 'baukasten'
+        ? `#baukasten/${buildToPath(state.build)}`
+        : symbol
+          ? `#${symbol}${detail}`
+          : state.view === 'karte'
+            ? '#karte'
+            : '';
     const url = `${window.location.pathname}${window.location.search}${anchor}`;
     window.history.replaceState(null, '', url);
-  }, [selectedZ, view, atomModel, isotopeA]);
+  }, [selectedZ, view, atomModel, isotopeA, build]);
 
   /** Atom- oder Kernansicht eines Elements */
   const inDetail = (view === 'atom' || view === 'kern') && selected !== undefined;
   const inKern = inDetail && view === 'kern';
   const inChart = view === 'karte';
+  const inBuilder = view === 'baukasten';
 
   return (
     <div className="flex h-full flex-col overflow-hidden bg-[#0a0a1a] text-white">
@@ -305,13 +329,15 @@ export default function App() {
           Interaktives Periodensystem
         </h1>
         <p className="mt-1 hidden text-xs text-gray-400 sm:block md:text-sm">
-          {inChart
-            ? '← → Neutronen · ↑ ↓ Protonen · Leertaste: Zerfallsreihe · K: Kern · Esc zurück'
-            : inKern
-              ? '← → Isotop · Leertaste: Zerfall · ↑ zurück zum Atom · ⇧← ⇧→ Element'
-              : inDetail
-                ? '← → Atommodell · ↓ zum Kern · ↑ zurück · ⇧← ⇧→ Element'
-                : 'Klicke auf ein Element oder suche mit / · Pfeiltasten wandern · Enter: Atom · K: Kern'}
+          {inBuilder
+            ? 'P, N, E: Teilchen dazu · mit Umschalt weg · Esc zurück'
+            : inChart
+              ? '← → Neutronen · ↑ ↓ Protonen · Leertaste: Zerfallsreihe · K: Kern · Esc zurück'
+              : inKern
+                ? '← → Isotop · Leertaste: Zerfall · ↑ zurück zum Atom · ⇧← ⇧→ Element'
+                : inDetail
+                  ? '← → Atommodell · ↓ zum Kern · ↑ zurück · ⇧← ⇧→ Element'
+                  : 'Klicke auf ein Element oder suche mit / · Pfeiltasten wandern · Enter: Atom · K: Kern'}
           {' · '}
           <button
             type="button"
@@ -328,19 +354,32 @@ export default function App() {
           className="absolute inset-0"
           role="img"
           aria-label={
-            inChart
-              ? '3D-Nuklidkarte: alle bekannten Atomkerne als Säulen, Neutronen nach rechts, Protonen nach oben. Stabile Kerne liegen unten im Tal. Mit den Pfeiltasten wandert man von Kern zu Kern, das Infofeld beschreibt den gewählten.'
-              : inKern
-                ? `3D-Ansicht eines ${selected.name}-Kerns aus roten Protonen und grauen Neutronen. Das Isotop wählt die Leiste unten, die Erklärung steht im Infofeld.`
-                : inDetail
-                  ? `3D-Ansicht eines ${selected.name}-Atoms im gewählten Atommodell. Die Erklärung steht im Infofeld.`
-                  : '3D-Ansicht des Periodensystems. Alle Elemente lassen sich auch über die Suche, die Pfeiltasten oder die Tabelle auswählen.'
+            inBuilder
+              ? `Atom-Baukasten in 3D: ${build.p} Protonen und ${build.n} Neutronen im Kern, ${build.e} Elektronen auf Schalen. Was daraus wird, steht im Infofeld.`
+              : inChart
+                ? '3D-Nuklidkarte: alle bekannten Atomkerne als Säulen, Neutronen nach rechts, Protonen nach oben. Stabile Kerne liegen unten im Tal. Mit den Pfeiltasten wandert man von Kern zu Kern, das Infofeld beschreibt den gewählten.'
+                : inKern
+                  ? `3D-Ansicht eines ${selected.name}-Kerns aus roten Protonen und grauen Neutronen. Das Isotop wählt die Leiste unten, die Erklärung steht im Infofeld.`
+                  : inDetail
+                    ? `3D-Ansicht eines ${selected.name}-Atoms im gewählten Atommodell. Die Erklärung steht im Infofeld.`
+                    : '3D-Ansicht des Periodensystems. Alle Elemente lassen sich auch über die Suche, die Pfeiltasten oder die Tabelle auswählen.'
           }
         >
           <TableCanvas />
         </div>
 
-        {inChart ? (
+        {inBuilder ? (
+          <>
+            <div
+              ref={bottomBar}
+              data-inset="bottom"
+              className="absolute inset-x-2 bottom-2 z-10 flex justify-center md:inset-x-4 md:bottom-3"
+            >
+              <BuilderControls />
+            </div>
+            <BuilderInfo table={isotopes} />
+          </>
+        ) : inChart ? (
           isotopes && (
             <>
               <div

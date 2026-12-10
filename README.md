@@ -15,7 +15,7 @@ Foto und Steckbrief öffnen.
 > IAEA-Datenbank, Zerfälle zum Zusehen und eine Halbwertszeit-Simulation. Aus
 > Phase 4 ist fertig: Temperaturregler, Zeitreise durch die Entdeckungen,
 > Herkunft der Elemente aus dem All und die Nuklidkarte als 3D-Landschaft. Aus
-> Phase 5 gibt es fünf geführte Touren. Wie es weitergeht, steht in
+> Phase 5 gibt es fünf geführte Touren und den Atom-Baukasten. Wie es weitergeht, steht in
 > [PLAN.md](PLAN.md).
 
 ## Funktionen
@@ -151,6 +151,13 @@ Foto und Steckbrief öffnen.
 
   „Zurück“, „Weiter“ und die Punkte springen zwischen den Schritten, Escape
   beendet die Tour.
+- **Atom-Baukasten** (Knopf „Baukasten“ oder B): Protonen, Neutronen und
+  Elektronen hinzufügen oder wegnehmen. Neue Teilchen fliegen herein, der Kern
+  wächst, die Elektronen ordnen sich auf Schalen. Das Infofeld erkennt Element,
+  Isotop und Ladung, sagt, ob der Kern stabil, radioaktiv oder unbekannt ist,
+  und zeigt ihn auf Wunsch in der Kernansicht. Eine volle Außenschale leuchtet
+  grün. Neun kleine Aufgaben führen vom Wasserstoff bis zum Kern, den es nicht
+  gibt.
 - **Suche:** Mit „/“ springt man ins Suchfeld. Man findet nach Symbol („Au“),
   Ordnungszahl („79“) und nach deutschem oder englischem Namen. Ein Tippfehler
   ist erlaubt.
@@ -167,12 +174,14 @@ Foto und Steckbrief öffnen.
   - *Nuklidkarte:* N öffnet sie von überall. ← und → nehmen ein Neutron weg
     oder dazu, ↑ und ↓ ein Proton. Leertaste oder Z zeigt die Zerfallsreihe,
     Enter oder K den Kern, Escape oder die Rücktaste führen zurück.
+  - *Baukasten:* B öffnet ihn vom Periodensystem aus. P, N und E fügen ein
+    Proton, Neutron oder Elektron hinzu, mit Umschalt nimmt man eins weg.
 - **Tabelle:** Alle Elemente stehen auch als HTML-Tabelle bereit, sortierbar
   nach Nummer, Name oder gewählter Eigenschaft. Sie dient auch Bildschirmlesern.
 - **Links auf Elemente:** `#Au` oder `#79` in der Adresse öffnet Gold,
   `#Fe/atom/bohr` das Eisenatom im Bohr-Modell, `#C/kern/14` den Kern von
-  Kohlenstoff-14, `#karte` die Nuklidkarte und `#U/karte/238` darauf
-  Uran-238.
+  Kohlenstoff-14, `#karte` die Nuklidkarte, `#U/karte/238` darauf
+  Uran-238 und `#baukasten/6/8/6` ein Kohlenstoff-14-Atom im Baukasten.
 - Auf dem Handy erscheint das Infofeld unten, die Legende wird zu einer
   waagerechten Leiste. In der Atomansicht ist die Erklärung unten eingeklappt.
 - Wer im System weniger Bewegung eingestellt hat
@@ -258,6 +267,7 @@ src/
     nucleus.ts          Plätze von Protonen und Neutronen in der Kernansicht
     decay.ts            Schritte jeder Zerfallsart, zufällige Zerfallszeiten
     chart.ts            Nuklidkarte: Höhe, Farbe nach Zerfallsart, Zerfallsreihen
+    builder.ts          Baukasten: Element, Isotop, Ladung und Stabilität erkennen, Aufgaben
   scene/              3D-Szene (React Three Fiber)
     Tiles.tsx           Alle Kacheln als zwei InstancedMeshes, Vorderseite im Shader
     labelAtlas.ts       Beschriftung aller Kacheln in einer Textur
@@ -268,10 +278,12 @@ src/
     atom/OrbitalShape.tsx  Form eines einzelnen Orbitals als Fläche
     atom/NucleusScene.tsx  Der Kern: Teilchen kommen und gehen, Zerfälle als Animation
     chart/NuclideChart.tsx  Nuklidkarte: alle Kerne als ein InstancedMesh
+    builder/BuilderScene.tsx  Baukasten: Teilchen fliegen herein und hinaus
   ui/                 Oberfläche: Suche, Leiste, Legende, Infofeld, Kurzinfo, Tabelle, Spektrum
     atom/               Kopf, Zeitleiste, Infofeld, Energiediagramm, Orbitale und Kästchen-Schema
     kern/               Isotopen-Leiste, Infofeld, Bindungsenergie, Halbwertszeit-Simulation
     chart/              Nuklidkarte: Legende, Infofeld mit Zerfallsreihe, Kurzinfo
+    builder/            Baukasten: Leiste mit den Teilchen, Infofeld mit Aufgaben
     Origin.tsx          Herkunft im Infofeld und kleine Animation je Quelle
     Tour.tsx            Auswahl der Touren und Karte mit dem laufenden Schritt
   keyboard.ts         Welche Taste in welcher Ansicht was tut (getestet)

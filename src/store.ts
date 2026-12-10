@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { type Build, EMPTY_BUILD } from './atom/builder';
 import type { ChartMode } from './atom/chart';
 import type { ModelId } from './atom/models';
 import type { CategoryId } from './data/elements';
@@ -15,10 +16,10 @@ import type { LayoutId } from './layout/layouts';
 export type SliderMode = 'temperatur' | 'zeit' | 'herkunft';
 
 /**
- * Periodensystem, Atomansicht, Kern mit Isotopen des gewählten Elements oder die
- * Nuklidkarte mit allen Kernen
+ * Periodensystem, Atomansicht, Kern mit Isotopen des gewählten Elements, die Nuklidkarte
+ * mit allen Kernen oder der Atom-Baukasten
  */
-export type View = 'table' | 'atom' | 'kern' | 'karte';
+export type View = 'table' | 'atom' | 'kern' | 'karte' | 'baukasten';
 
 /** Ansichten, die ein einzelnes Element zeigen */
 export type DetailView = 'atom' | 'kern';
@@ -122,6 +123,11 @@ interface TableState {
   /** Zerfallsreihe des gewählten Kerns auf der Karte zeigen */
   chainShown: boolean;
   setChainShown: (shown: boolean) => void;
+  /** Inhalt des Atom-Baukastens */
+  build: Build;
+  setBuild: (build: Build) => void;
+  /** Baukasten öffnen, auf Wunsch mit einem Atom darin */
+  openBuilder: (build?: Build) => void;
   /** Laufende Tour und ihr Schritt; `null` = keine */
   tour: { id: string; step: number } | null;
   setTour: (tour: { id: string; step: number } | null) => void;
@@ -241,6 +247,17 @@ export const useTable = create<TableState>()((set, get) => ({
   chainShown: false,
   setChainShown: (chainShown) => set({ chainShown }),
   magicShown: true,
+  build: EMPTY_BUILD,
+  setBuild: (build) => set({ build }),
+  openBuilder: (build) =>
+    set((s) => ({
+      view: 'baukasten',
+      diving: false,
+      tableOpen: false,
+      hoveredZ: null,
+      build: build ?? s.build,
+      decay: { ...s.decay, ...QUIET },
+    })),
   tour: null,
   setTour: (tour) => set({ tour }),
   tourMenuOpen: false,

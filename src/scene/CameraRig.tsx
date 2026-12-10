@@ -2,6 +2,7 @@ import { CameraControls } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import type { PerspectiveCamera } from 'three';
+import { builderExtent } from '../atom/builder';
 import { chartPosition } from '../atom/chart';
 import { shellCounts } from '../atom/configuration';
 import { atomExtent, massNumber } from '../atom/geometry';
@@ -41,6 +42,8 @@ export function CameraRig() {
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
   const isotopes = useIsotopes();
   /** Größte Massenzahl des Elements: Die Kamera bleibt stehen, wenn das Isotop wechselt */
+  /** Größe des Baukastens in Schalen: Die Kamera weicht zurück, wenn eine Schale dazukommt */
+  const build = useTable((s) => s.build);
   const maxA =
     selectedZ === null ? 0 : Math.max(0, ...(isotopes?.get(selectedZ)?.map((i) => i.a) ?? []));
 
@@ -58,6 +61,16 @@ export function CameraRig() {
     const previous = lastView.current;
     lastView.current = view;
     const element = selectedZ === null ? undefined : elementByZ(selectedZ);
+
+    if (view === 'baukasten') {
+      const free = { width, height, top: insets.top, bottom: insets.bottom, right: insets.right };
+      const pose = atomPose(builderExtent(build), free, camera.fov);
+      const fresh = previous !== 'baukasten';
+      c.setFocalOffset(pose.offsetX, pose.offsetY, 0, smooth && !fresh);
+      if (fresh) c.setLookAt(0, 0.2 * pose.distance, pose.distance, 0, 0, 0, false);
+      else c.dollyTo(pose.distance, smooth);
+      return;
+    }
 
     if (view === 'karte') {
       // Auswahl eines Kerns bewegt die Kamera nicht; nur Größe, Bedienfelder oder „neu ausrichten“
@@ -139,6 +152,7 @@ export function CameraRig() {
     oblique,
     maxA,
     isotopes,
+    build,
   ]);
 
   return (
