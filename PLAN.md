@@ -164,38 +164,43 @@ Laufzeit gibt es keine externen API-Aufrufe.
 ---
 
 ## 7. Technik
-- **Vite + TypeScript + three.js.** Gerendert wird mit dem WebGPURenderer, der
-  automatisch auf WebGL2 zurückfällt.
-- **Performance:**
-  - InstancedMesh für die Kacheln und die Nuklidkarte
-  - Text als SDF-Schrift über troika-three-text
-  - Orbitale per Shader bzw. vorberechneten Punktwolken
-- **Animation:** GSAP für Kamerafahrten und Layout-Morphs. Die Postprocessing-Effekte
-  (Bloom für Photonen, Zerfälle und das Intro) bleiben sparsam.
-- **UI-Panels:** schlankes HTML/CSS über der Szene. Ein Framework nur, wenn die
-  Homepage ohnehin eines nutzt.
-- **Laden in Etappen:** Erst kommt die Tabelle. Elementdetails, Bilder, Isotope
-  und die Nuklidkarte werden erst bei Bedarf nachgeladen (Code-Splitting).
-- **Barrierefreiheit und SEO:**
-  - Eine zugängliche 2D-HTML-Tabelle als Fallback; sie ist auch für Suchmaschinen gut.
-  - Volle Tastaturbedienung
-  - `prefers-reduced-motion` dämpft die Animationen.
-- **Mobil:** vereinfachte Szene, Touch-Gesten, die Detailansicht als Bottom-Sheet
-- **Deep-Links:** `/periodensystem/fe/isotope/fe-56` öffnet direkt die passende
-  Ansicht, damit man einzelne Ansichten teilen kann.
+Entschieden mit Phase 1: derselbe Aufbau wie beim Sonnensystem, damit beide
+Projekte gleich gepflegt und ausgeliefert werden.
 
-### Einbindung in die Homepage (Optionen)
-1. **Eigene Unterseite** (`/periodensystem`) als statisches Build. Das ist am
-   einfachsten und am schnellsten.
-2. **Web Component** `<periodensystem-3d>`, die man in jede Seite einbetten kann
-3. **iframe.** Das geht am schnellsten, ist aber am wenigsten elegant.
+- **React 19, TypeScript, Vite, Tailwind CSS, three.js über React Three Fiber**
+  mit drei, zustand, Vitest und Biome. Gerendert wird mit WebGL2. WebGPU lohnt
+  sich erst, wenn eine Ansicht (Orbitale, Nuklidkarte) es wirklich braucht.
+- **Performance:**
+  - Alle 118 Kacheln als zwei InstancedMeshes
+  - Beschriftung aller Kacheln in einer einzigen Textur, im Shader ausgeschnitten
+  - Pro Frame kein React-Rendern
+  - Für die Nuklidkarte und die Orbitale (Shader oder vorberechnete
+    Punktwolken) gilt das genauso.
+- **Animation:** eigene, getestete Flugbahnen für die Kacheln und camera-controls
+  (über drei) für Kamerafahrten, ohne GSAP. Postprocessing (Bloom für Photonen,
+  Zerfälle) kommt erst, wo es nötig ist.
+- **Laden in Etappen:** Fotos laden erst im Infofeld. Isotope und die
+  Nuklidkarte werden später bei Bedarf nachgeladen (Code-Splitting).
+- **Barrierefreiheit:**
+  - Eine HTML-Tabelle aller Elemente, sortierbar
+  - Volle Tastaturbedienung (Pfeiltasten, Suche, Escape)
+  - `prefers-reduced-motion` schaltet die Animationen ab.
+- **Mobil:** Infofeld als Bottom-Sheet, Legende als waagerechte Leiste. Die
+  Kamera passt das Layout in den Platz zwischen den Bedienelementen ein.
+- **Links auf Elemente:** `#Au` öffnet Gold. Später auch tiefere Ansichten wie
+  `#Fe/isotope/56`.
+
+### Einbindung in die Homepage
+Entschieden: wie das Sonnensystem als statischer Build in der Spielesammlung
+unter `games.elmarhepp.de/games/periodensystem/` (`npm run to-games`). Kopf mit
+„← Alle Spiele“, Impressum und Datenschutz.
 
 ---
 
 ## 8. Umsetzung in Phasen
 | Phase | Inhalt | Ergebnis |
 |---|---|---|
-| 1 – Fundament | Datenpipeline, 3D-Tabelle, 2 bis 3 Layouts mit Übergängen, Eigenschafts-Landschaft, Detailpanel mit Eigenschaften und Foto | Schon vorzeigbar |
+| 1 – Fundament ✅ | Datenpipeline, 3D-Tabelle, 3 Layouts (klassisch, lang, Spirale) mit Übergängen, Eigenschafts-Landschaft, Detailpanel mit Eigenschaften und Foto, Suche, Tabelle | Fertig (Dezember 2026) |
 | 2 – Atom | Modelle von Dalton bis Bohr und Schalenmodell, Orbitalmodell, Aufbauprinzip-Animation, Spektrallinien | Der „Wow“-Teil |
 | 3 – Kern | Isotopen-Leiste, 3D-Kern, Zerfallsanimationen, Halbwertszeit-Simulation | Isotope auf Wunsch |
 | 4 – Weite Sicht | Nuklidkarte als Landschaft, Zeitleiste, Temperaturregler, Nukleosynthese | Die Zusammenhänge |
@@ -204,10 +209,10 @@ Laufzeit gibt es keine externen API-Aufrufe.
 ---
 
 ## 9. Offene Fragen
-- Mit welcher Technik ist die Homepage gebaut (statisch, WordPress, Nuxt/Next …)
-  und wo wird sie gehostet? Davon hängt die Einbindung ab.
 - Für wen ist die Seite gedacht: Schüler, allgemein Interessierte oder Fachleute?
-  Das bestimmt die Tiefe der Texte.
-- Nur Deutsch oder von Anfang an zweisprachig?
-- Optischer Stil: dunkel und „kosmisch“ (passend zum Nukleosynthese-Intro) oder
-  hell und clean im Stil der Homepage?
+  Das bestimmt die Tiefe der Texte ab Phase 2.
+- Nur Deutsch oder später zweisprachig?
+- Soll die Spielesammlung das Periodensystem auf ihrer Übersicht verlinken?
+
+Entschieden: Ausgeliefert wird in der Spielesammlung, der Stil ist dunkel und
+„kosmisch“ wie beim Sonnensystem.

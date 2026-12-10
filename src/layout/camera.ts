@@ -1,0 +1,125 @@
+/**
+ * Kamerapositionen für Übersicht und Anflug auf ein Element. Reine Rechnung, ohne
+ * Three.js.
+ */
+import {
+  bounds,
+  frontNormal,
+  type LayoutId,
+  layoutInfo,
+  type Placement,
+  SPIRAL_RADIUS,
+} from './layouts';
+
+export type Vec3 = [number, number, number];
+
+export interface CameraPose {
+  position: Vec3;
+  target: Vec3;
+}
+
+function normalize([x, y, z]: Vec3): Vec3 {
+  const length = Math.hypot(x, y, z);
+  return [x / length, y / length, z / length];
+}
+
+function along(origin: Vec3, direction: Vec3, distance: number): Vec3 {
+  return [
+    origin[0] + direction[0] * distance,
+    origin[1] + direction[1] * distance,
+    origin[2] + direction[2] * distance,
+  ];
+}
+
+/**
+ * Sichtbarer Bereich der Szene in Pixeln. `top` und `bottom` sind von Bedienelementen
+ * verdeckt; dort soll nichts Wichtiges liegen.
+ */
+export interface Viewport {
+  width: number;
+  height: number;
+  top: number;
+  bottom: number;
+}
+
+export interface OverviewPose extends CameraPose {
+  /**
+   * Versatz für `setFocalOffset` von camera-controls in Szeneneinheiten, damit das Layout
+   * in der Mitte des freien Bereichs steht. Positiv schiebt die Kamera nach unten (dort
+   * zeigt die y-Achse nach unten), das Layout rückt also nach oben.
+   */
+  offsetY: number;
+}
+
+/**
+ * Abstand, aus dem ein Rechteck der Breite `width` und Höhe `height` in den freien
+ * Bereich passt
+ */
+export function fitDistance(width: number, height: number, view: Viewport, fovDeg: number): number {
+  const t = Math.tan(((fovDeg / 2) * Math.PI) / 180);
+  const aspect = view.width / view.height;
+  const free = Math.max(view.height - view.top - view.bottom, view.height * 0.3) / view.height;
+  return Math.max(height / (2 * t * free), width / (2 * t * aspect));
+}
+
+/** Etwas Luft um das Layout */
+const MARGIN = 1.06;
+
+/**
+ * Übersicht über das ganze Layout. Mit `landscape` (eine Eigenschaft ist als Säulen
+ * gewählt) schaut die Kamera schräg von vorn oben, damit man die Höhen sieht.
+ */
+export function overviewPose(
+  layout: LayoutId,
+  list: readonly Placement[],
+  view: Viewport,
+  fovDeg: number,
+  landscape: boolean,
+): OverviewPose {
+  const { min, max } = bounds(list);
+  const center: Vec3 = [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2];
+  const width = max[0] - min[0];
+  const height = max[1] - min[1];
+  const t = Math.tan(((fovDeg / 2) * Math.PI) / 180);
+  // Unten mehr verdeckt als oben: Layout um die halbe Differenz nach oben rücken, in
+  // Szeneneinheiten im Abstand d
+  const offsetAt = (d: number) => ((view.bottom - view.top) / 2) * ((2 * d * t) / view.height);
+
+  if (layout === 'spirale') {
+    const reach = landscape ? layoutInfo(layout).maxHeight : 0;
+    const d = fitDistance(width + 2 * reach, height + 2, view, fovDeg) * MARGIN;
+    const distance = d + SPIRAL_RADIUS + reach;
+    return {
+      position: along(center, normalize([0, 0.3, 1]), distance),
+      target: center,
+      offsetY: offsetAt(distance),
+    };
+  }
+
+  if (!landscape) {
+    const distance = fitDistance(width, height, view, fovDeg) * MARGIN;
+    return {
+      position: along(center, [0, 0, 1], distance),
+      target: center,
+      offsetY: offsetAt(distance),
+    };
+  }
+  // Schräg von vorn oben, etwas von links: Säulen ragen zur Kamera hin, ihre Oberseiten und
+  // Flanken sind sichtbar. Die Säulen brauchen mehr Platz, deshalb etwas weiter weg.
+  const lift = layoutInfo(layout).maxHeight / 2;
+  const target: Vec3 = [center[0], center[1], center[2] + lift];
+  const distance = fitDistance(width, height, view, fovDeg) * MARGIN * 1.12;
+  return {
+    position: along(target, normalize([-0.22, 0.5, 0.84]), distance),
+    target,
+    offsetY: offsetAt(distance),
+  };
+}
+
+/** Anflug auf eine Kachel: leicht von oben vor ihre Vorderseite (bzw. Säulenspitze) */
+export function focusPose(place: Placement, height: number, distance = 9): CameraPose {
+  const normal = frontNormal(place.ry);
+  const target = along([place.x, place.y, place.z], normal, height);
+  const direction = normalize([normal[0], 0.32, normal[2]]);
+  return { position: along(target, direction, distance), target };
+}
