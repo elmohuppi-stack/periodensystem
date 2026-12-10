@@ -1,0 +1,213 @@
+# Interaktives 3D-Periodensystem – Plan
+
+Ziel: Ein Periodensystem für die Homepage, das man nicht nur ansieht, sondern
+erkundet. Man fliegt durch das System, öffnet ein Element und zoomt bis in den
+Atomkern. Jede Ansicht erklärt dabei, *warum* etwas so ist und nicht nur *was*
+es ist.
+
+Leitidee: **Vom Sternenstaub bis zum Atomkern, in einer durchgehenden Kamerafahrt.**
+
+---
+
+## 1. Die Hauptbühne: das Periodensystem in 3D
+
+118 Kacheln als 3D-Objekte (InstancedMesh). Sie lassen sich animiert umordnen
+und nach Daten einfärben oder in die Höhe ziehen.
+
+### 1.1 Layouts (mit fließenden Übergängen dazwischen)
+| Layout | Was es zeigt |
+|---|---|
+| Klassisch (18 Spalten) | Die vertraute Form als Einstieg |
+| Lange Form (32 Spalten) | Lanthanoide und Actinoide an ihrem echten Platz, nicht als „Anhängsel“ unten |
+| Spirale / Helix | Die Periodizität als Wiederholung: gleiche Gruppen liegen übereinander |
+| Kugel / Galaxie | Elemente als Sterne; dient als Intro-Animation |
+| Janet Left-Step | Ordnung nach Orbitalen (s, p, d, f), gut zum Erklären der Elektronenkonfiguration |
+
+### 1.2 Daten als Landschaft
+Ein Dropdown wählt eine Eigenschaft. Die Säulenhöhe und die Farbe zeigen ihren
+Wert, sodass Trends sofort als Gebirge sichtbar werden:
+- Atomradius, Elektronegativität, Ionisierungsenergie, Elektronenaffinität
+- Dichte, Schmelz- und Siedepunkt
+- Atommasse, Häufigkeit in Erdkruste, Universum und menschlichem Körper
+- Entdeckungsjahr
+
+### 1.3 Zeit- und Zustandsregler
+- **Temperaturregler (0 K bis 6000 K):** Die Kacheln zeigen den Aggregatzustand
+  als fest (Kristall), flüssig (wabernd) oder gasförmig (Partikelwolke). Bei
+  Raumtemperatur sieht man sofort, dass nur Brom und Quecksilber flüssig sind.
+- **Entdeckungs-Zeitleiste (Antike bis 2010):** Die Elemente erscheinen in der
+  Reihenfolge ihrer Entdeckung. Wichtige Ereignisse wie Mendelejew 1869, die
+  Edelgase in den 1890ern und das Manhattan-Projekt erscheinen als Einblendungen.
+- **Herkunft der Elemente (Nukleosynthese):** Die Kacheln sind anteilig danach
+  eingefärbt, wo das Element entsteht: Urknall, sterbende leichte Sterne,
+  explodierende massereiche Sterne, Neutronenstern-Kollisionen, kosmische
+  Strahlung oder im Labor. Ein Klick auf eine Quelle startet eine kurze
+  Animation, zum Beispiel eine Supernova.
+
+### 1.4 Bedienung
+- Hover zeigt eine Kurzinfo, Klick öffnet die Detailansicht mit einer
+  Kamerafahrt in das Element hinein.
+- Suche nach Name, Symbol oder Ordnungszahl, auch per Tastatur.
+- Filter nach Kategorie (Alkalimetalle, Halogene …), Block, Zustand und Radioaktivität.
+- Vergleichsmodus: zwei Elemente nebeneinander mit allen Werten.
+
+---
+
+## 2. Die Element-Detailansicht
+
+Aufbau: Links steht die 3D-Szene, rechts ein Panel mit Reitern. Ein
+„Zoom-Regler“ verbindet die Ebenen: **Stoff → Kristall → Atom → Kern**.
+
+### 2.1 Ebene „Stoff“: Bilder und Alltag
+- Foto des Reinelements (z. B. von images-of-elements.com, CC BY)
+- Wichtige Minerale und Vorkommen
+- Anwendungen im Alltag als Icons, etwa Lithium → Akku, Neon → Leuchtreklame
+- Namensherkunft, Entdecker, Jahr und eine kurze Geschichte bzw. Kuriosität
+- Flammenfärbung und Emissionsspektrum: echte Spektrallinien als Farbbalken
+  (Daten von NIST) – der „Fingerabdruck“ des Elements
+
+### 2.2 Ebene „Kristall“
+- Kristallstruktur in 3D, drehbar: kubisch-raumzentriert, kubisch-flächenzentriert,
+  hexagonal dichteste Packung, Diamant, Graphit
+- Bei Kohlenstoff, Phosphor, Sauerstoff und anderen ein Umschalter zwischen den
+  Allotropen, z. B. Diamant, Graphit, Graphen und Fulleren
+
+### 2.3 Ebene „Atom“: alle Atommodelle
+Ein Modell-Umschalter mit Morph-Animation zwischen den historischen Modellen.
+Er erzählt nebenbei die Geschichte der Atomphysik:
+
+| Modell | Darstellung | Was man daran lernt |
+|---|---|---|
+| Dalton (1803) | Massive Kugel | Atome als unteilbare Bausteine |
+| Thomson (1904) | Positive Wolke mit eingebetteten Elektronen | Entdeckung des Elektrons |
+| Rutherford (1911) | Winziger Kern, Elektronen außen; Animation des Streuversuchs mit Alpha-Teilchen an Goldfolie | Das Atom ist fast leer |
+| Bohr (1913) | Elektronen auf Schalen; Klick auf ein Elektron lässt es springen und ein Photon in der passenden Farbe aussenden | Woher die Spektrallinien kommen |
+| Schalenmodell | Alle Elektronen in K-, L-, M-, … Schalen, Valenzelektronen hervorgehoben | Warum Gruppen sich chemisch ähneln |
+| Orbitalmodell | s-, p-, d- und f-Orbitale als leuchtende Wahrscheinlichkeitswolken (Punktwolke oder Volumen-Shader) | Elektronen haben keine Bahn, nur eine Aufenthaltswahrscheinlichkeit |
+
+Zusätzlich:
+- **Aufbauprinzip-Animation:** Die Elektronen füllen die Orbitale nacheinander
+  auf (Madelung-Regel, Hundsche Regel, Pauli-Prinzip), Kästchen-Schema synchron
+  zur 3D-Ansicht. Die Ausnahmen wie Chrom und Kupfer werden hervorgehoben.
+- **Ionen:** Elektron entfernen oder hinzufügen, das Atom schrumpft oder wächst.
+- **Größenvergleich:** Zoom vom Atom auf den Kern („Wäre das Atom ein
+  Fußballstadion, wäre der Kern eine Erbse auf dem Anstoßpunkt.“)
+
+Hinweis zur Genauigkeit: Die Orbitale sind nur für Wasserstoff exakt berechenbar.
+Für schwerere Atome nehmen wir wasserstoffähnliche Orbitale mit effektiver
+Kernladung (Slater-Regeln) und kennzeichnen das als Näherung.
+
+### 2.4 Ebene „Kern“: Isotope
+Auf Wunsch über einen Reiter „Isotope“ einzublenden:
+- **Isotopen-Leiste:** Alle bekannten Isotope des Elements, z. B. Kohlenstoff von
+  C-8 bis C-22. Stabile Isotope sind hervorgehoben, dazu die natürliche
+  Häufigkeit als Balken.
+- **Kern in 3D:** Protonen und Neutronen als Kugelpackung. Beim Wechsel des
+  Isotops fliegen Neutronen hinzu oder weg.
+- **Steckbrief je Isotop:** Halbwertszeit, Zerfallsart, Spin, Bindungsenergie
+  und Anwendungen, z. B. C-14 → Altersbestimmung, Tc-99m → Medizin, U-235 → Kernkraft.
+- **Zerfallsanimationen:**
+  - α: ein Heliumkern wird ausgestoßen
+  - β⁻ und β⁺: ein Neutron wandelt sich in ein Proton um bzw. umgekehrt
+  - γ: ein Lichtblitz
+  - Elektroneneinfang und Spaltung
+- **Halbwertszeit-Simulation:** 1000 Kerne zerfallen zufällig, live dazu die
+  Zerfallskurve.
+- **Zerfallsreihen:** z. B. U-238 → … → Pb-206 als animierter Pfad durch die Nuklidkarte.
+
+---
+
+## 3. Zusatzansicht: die Nuklidkarte als 3D-Landschaft
+Alle rund 3.300 bekannten Nuklide, mit Protonen auf der einen und Neutronen auf
+der anderen Achse.
+- Die Höhe zeigt die Bindungsenergie pro Nukleon oder den Logarithmus der
+  Halbwertszeit. So wird das **„Tal der Stabilität“** als echtes Tal sichtbar,
+  mit Eisen-56 und Nickel-62 nahe am Gipfel der Bindungsenergie.
+- „Magische Zahlen“ (2, 8, 20, 28, 50, 82, 126) als Grate
+- Insel der Stabilität als Ausblick
+- Brücke zur Hauptansicht: Klick auf eine Zeile springt zum Element und umgekehrt
+
+---
+
+## 4. Geführte Touren (Scrollytelling)
+Kurze Geschichten, bei denen Scrollen die Kamera und die Ansichten steuert:
+1. **Warum sieht das Periodensystem so aus?** Von Mendelejews Lücken bis zu den Orbitalen
+2. **Woher kommt das Gold in deinem Ring?** Nukleosynthese und Neutronenstern-Kollisionen
+3. **Radioaktivität verstehen:** Isotope, Zerfall und Halbwertszeit
+4. **Trends im Periodensystem:** Warum werden Atome nach rechts kleiner und nach unten größer?
+5. **Die Edelgase:** Warum eine volle Schale „zufrieden“ macht
+
+---
+
+## 5. Spielerisches (optional, spätere Phase)
+- **Atom-Baukasten:** Protonen, Neutronen und Elektronen in die Szene ziehen.
+  Das System erkennt Element, Isotop und Ladung und sagt, ob der Kern stabil ist.
+- **Quiz:** „Finde das Element“ auf der 3D-Tabelle, Trends schätzen
+- **Element des Tages** auf der Startseite der Homepage als kleines Widget
+
+---
+
+## 6. Datenquellen
+Alle Daten werden beim Build in statische JSON-Dateien umgewandelt. Zur
+Laufzeit gibt es keine externen API-Aufrufe.
+
+| Daten | Quelle | Lizenz (zu prüfen) |
+|---|---|---|
+| Grundeigenschaften | PubChem Periodic Table (NIH) | gemeinfrei |
+| Ergänzende Eigenschaften, Kristallstruktur | Periodic-Table-JSON (GitHub, Bowserinator), Wikidata | CC BY-SA bzw. CC0 |
+| Isotope, Halbwertszeiten, Zerfälle | IAEA LiveChart of Nuclides (API/CSV), NUBASE2020 / AME2020 | frei nutzbar mit Quellenangabe |
+| Spektrallinien | NIST Atomic Spectra Database | gemeinfrei (US-Regierung) |
+| Elementfotos | images-of-elements.com, Wikimedia Commons | CC BY 3.0 bzw. je Bild |
+| Nukleosynthese-Anteile | Jennifer Johnson / SDSS-Grafik als Vorlage, Werte nachrecherchieren | Quellenangabe |
+| Texte (Geschichte, Anwendungen) | Selbst geschrieben, auf Deutsch | eigene |
+
+---
+
+## 7. Technik
+- **Vite + TypeScript + three.js.** Gerendert wird mit dem WebGPURenderer, der
+  automatisch auf WebGL2 zurückfällt.
+- **Performance:**
+  - InstancedMesh für die Kacheln und die Nuklidkarte
+  - Text als SDF-Schrift über troika-three-text
+  - Orbitale per Shader bzw. vorberechneten Punktwolken
+- **Animation:** GSAP für Kamerafahrten und Layout-Morphs. Die Postprocessing-Effekte
+  (Bloom für Photonen, Zerfälle und das Intro) bleiben sparsam.
+- **UI-Panels:** schlankes HTML/CSS über der Szene. Ein Framework nur, wenn die
+  Homepage ohnehin eines nutzt.
+- **Laden in Etappen:** Erst kommt die Tabelle. Elementdetails, Bilder, Isotope
+  und die Nuklidkarte werden erst bei Bedarf nachgeladen (Code-Splitting).
+- **Barrierefreiheit und SEO:**
+  - Eine zugängliche 2D-HTML-Tabelle als Fallback; sie ist auch für Suchmaschinen gut.
+  - Volle Tastaturbedienung
+  - `prefers-reduced-motion` dämpft die Animationen.
+- **Mobil:** vereinfachte Szene, Touch-Gesten, die Detailansicht als Bottom-Sheet
+- **Deep-Links:** `/periodensystem/fe/isotope/fe-56` öffnet direkt die passende
+  Ansicht, damit man einzelne Ansichten teilen kann.
+
+### Einbindung in die Homepage (Optionen)
+1. **Eigene Unterseite** (`/periodensystem`) als statisches Build. Das ist am
+   einfachsten und am schnellsten.
+2. **Web Component** `<periodensystem-3d>`, die man in jede Seite einbetten kann
+3. **iframe.** Das geht am schnellsten, ist aber am wenigsten elegant.
+
+---
+
+## 8. Umsetzung in Phasen
+| Phase | Inhalt | Ergebnis |
+|---|---|---|
+| 1 – Fundament | Datenpipeline, 3D-Tabelle, 2 bis 3 Layouts mit Übergängen, Eigenschafts-Landschaft, Detailpanel mit Eigenschaften und Foto | Schon vorzeigbar |
+| 2 – Atom | Modelle von Dalton bis Bohr und Schalenmodell, Orbitalmodell, Aufbauprinzip-Animation, Spektrallinien | Der „Wow“-Teil |
+| 3 – Kern | Isotopen-Leiste, 3D-Kern, Zerfallsanimationen, Halbwertszeit-Simulation | Isotope auf Wunsch |
+| 4 – Weite Sicht | Nuklidkarte als Landschaft, Zeitleiste, Temperaturregler, Nukleosynthese | Die Zusammenhänge |
+| 5 – Geschichten | Scrollytelling-Touren, Baukasten, Quiz, Feinschliff mobil und barrierefrei | Fertig für die Homepage |
+
+---
+
+## 9. Offene Fragen
+- Mit welcher Technik ist die Homepage gebaut (statisch, WordPress, Nuxt/Next …)
+  und wo wird sie gehostet? Davon hängt die Einbindung ab.
+- Für wen ist die Seite gedacht: Schüler, allgemein Interessierte oder Fachleute?
+  Das bestimmt die Tiefe der Texte.
+- Nur Deutsch oder von Anfang an zweisprachig?
+- Optischer Stil: dunkel und „kosmisch“ (passend zum Nukleosynthese-Intro) oder
+  hell und clean im Stil der Homepage?
