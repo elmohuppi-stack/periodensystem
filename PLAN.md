@@ -158,7 +158,7 @@ Laufzeit gibt es keine externen API-Aufrufe.
 | Isotope, Halbwertszeiten, Zerfälle | IAEA LiveChart of Nuclides (API/CSV), NUBASE2020 / AME2020 | frei nutzbar mit Quellenangabe |
 | Spektrallinien | NIST Atomic Spectra Database | gemeinfrei (US-Regierung) |
 | Elementfotos | images-of-elements.com, Wikimedia Commons | CC BY 3.0 bzw. je Bild |
-| Nukleosynthese-Anteile | Jennifer Johnson / SDSS-Grafik als Vorlage, Werte nachrecherchieren | Quellenangabe |
+| Nukleosynthese-Anteile | Jennifer Johnson (Ohio State University), aus der Grafik von Cmglee auf Wikimedia Commons | CC BY-SA 3.0 |
 | Texte (Geschichte, Anwendungen) | Selbst geschrieben, auf Deutsch | eigene |
 
 ---
@@ -206,8 +206,8 @@ unter `games.elmarhepp.de/games/periodensystem/` (`npm run to-games`). Kopf mit
 | 2c – Spektren ✅ | Spektrallinien aller Elemente (NIST) als Leuchten und Schlucken, im Infofeld und im Bohr-Modell, das Licht aus Bohrs Sprüngen im gemessenen Spektrum markiert | Fertig und live (Dezember 2026) |
 | 3a – Kern und Isotope ✅ | Isotope aller Elemente (IAEA), Isotopen-Leiste, 3D-Kern mit fliegenden Neutronen, Steckbrief mit Zerfallsarten und Tochterkern als Link, Geschichten zu bekannten Isotopen, Bindungsenergie-Kurve | Fertig und live (Dezember 2026) |
 | 3b – Zerfall ✅ | Zerfallsanimationen (α, β⁻, β⁺, γ, Elektroneneinfang, Spaltung, Teilchen-Emission), danach wird der Kern zum Tochterkern; Halbwertszeit-Simulation mit 1000 Kernen und Zerfallskurve | Fertig und live (Dezember 2026) |
-| 4a – Regler ✅ | Temperaturregler (fest, flüssig, gasförmig, 0 bis 6000 K) und Zeitreise durch die Entdeckungen mit 15 Ereignissen; Entdeckungsjahre von Al, Ca, F und Si korrigiert | Fertig (Dezember 2026), noch nicht live |
-| 4b – Herkunft | Nukleosynthese: Kacheln anteilig nach Ursprung gefärbt (Urknall, Sterne, Supernovae, Neutronensterne, kosmische Strahlung, Labor), dazu kurze Animationen | Woher die Elemente kommen |
+| 4a – Regler ✅ | Temperaturregler (fest, flüssig, gasförmig, 0 bis 6000 K) und Zeitreise durch die Entdeckungen mit 15 Ereignissen; Entdeckungsjahre von Al, Ca, F und Si korrigiert | Fertig und live (Dezember 2026) |
+| 4b – Herkunft ✅ | Nukleosynthese: Kacheln in Streifen nach Ursprung (Urknall, kosmische Strahlung, sterbende Sterne, Supernovae, Weiße Zwerge, Neutronensterne, Labor), eine Quelle als Säulen, kleine Animation je Quelle, Rundgang, Herkunft im Infofeld | Fertig (Dezember 2026), noch nicht live |
 | 4c – Nuklidkarte | Alle Isotope als 3D-Landschaft: Tal der Stabilität, magische Zahlen, Insel der Stabilität | Die Zusammenhänge |
 | 5 – Geschichten | Scrollytelling-Touren, Baukasten, Quiz, Feinschliff mobil und barrierefrei | Fertig für die Homepage |
 

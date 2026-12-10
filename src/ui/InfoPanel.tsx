@@ -18,6 +18,7 @@ import {
   formatNumber,
   isPredicted,
 } from './format';
+import { OriginSection } from './Origin';
 import { SpectrumSection } from './Spectrum';
 
 interface InfoPanelProps {
@@ -148,6 +149,10 @@ export function InfoPanel({ element: e, onClose }: InfoPanelProps) {
           active={property === 'discovered'}
         />
       </dl>
+
+      <div className="mt-3">
+        <OriginSection z={e.z} name={e.name} />
+      </div>
 
       <div className="mt-3">
         <SpectrumSection key={e.z} z={e.z} name={e.name} lines={spectrumOf(e.z)} />

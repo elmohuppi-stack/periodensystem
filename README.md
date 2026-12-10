@@ -13,7 +13,9 @@ Foto und Steckbrief öffnen.
 > Aufbauprinzips. Dazu kommen die Spektren aller Elemente aus der NIST-Datenbank.
 > Phase 3 ist fertig: der Kern mit allen bekannten Isotopen aus der
 > IAEA-Datenbank, Zerfälle zum Zusehen und eine Halbwertszeit-Simulation. Aus
-> Phase 4 gibt es den Temperaturregler und die Zeitreise durch die Entdeckungen. Wie es weitergeht, steht in [PLAN.md](PLAN.md).
+> Phase 4 gibt es den Temperaturregler, die Zeitreise durch die Entdeckungen
+> und die Herkunft der Elemente aus dem All. Wie es weitergeht, steht in
+> [PLAN.md](PLAN.md).
 
 ## Funktionen
 
@@ -40,6 +42,13 @@ Foto und Steckbrief öffnen.
   ihrer Entdeckung, von der Antike bis 2010. 15 Ereignisse erzählen, warum sie
   in Schüben kamen, von Hennig Brands Phosphor über Mendelejews Lücken bis zur
   vollen siebten Periode. „Abspielen“ läuft durch und hält an jedem Ereignis.
+- **Herkunft** (unter „Zeige“): Woher die Atome im Sonnensystem stammen. Jede
+  Kachel ist in Streifen geteilt, jeder so breit wie der Anteil einer Quelle:
+  Urknall, kosmische Strahlung, sterbende leichte Sterne, Supernovae,
+  explodierende Weiße Zwerge, verschmelzende Neutronensterne oder das Labor.
+  Wählt man eine Quelle, stehen ihre Elemente als Säulen nach Anteil, und eine
+  kleine Animation zeigt, was dort passiert. „Rundgang“ geht alle Quellen
+  nacheinander durch.
 - **Infofeld:** Ein Klick auf eine Kachel lässt die Kamera hinfliegen. Das
   Infofeld zeigt:
   - ein Foto mit Namensnennung
@@ -50,6 +59,8 @@ Foto und Steckbrief öffnen.
   - das sichtbare Spektrum: als helle Linien („Leuchten“) oder als dunkle
     Linien im Regenbogen („Schlucken“), mit Wellenlänge und Farbe unter dem
     Zeiger
+  - woher das Element kommt, als Balken nach Quellen; ein Klick auf eine
+    Quelle zeigt alle Elemente aus ihr
 
   Mit ← und → blättert man zum Nachbarn.
 - **Atomansicht:** „Ins Atom“ im Infofeld (oder Enter) fliegt in die Kachel
@@ -151,6 +162,7 @@ npm run dev         # Entwicklungsserver auf http://localhost:3001
 | `npm run data` | Elementdaten und Fotos neu holen (siehe unten) |
 | `npm run data:spectra` | Spektrallinien neu holen (siehe unten) |
 | `npm run data:isotopes` | Isotope neu holen (siehe unten) |
+| `npm run data:origins` | Herkunft der Elemente neu holen (siehe unten) |
 | `npm run to-games` | Prüfen, bauen und in die Spielesammlung kopieren (siehe unten) |
 
 Vor einem Commit sollten `lint`, `typecheck` und `test` grün sein.
@@ -185,6 +197,8 @@ src/
     tiles.ts          Farbe, Höhe, Wert und Bewegung jeder Kachel
     states.ts         Fest, flüssig oder gasförmig bei einer Temperatur
     history.ts        Ereignisse der Zeitreise
+    origins.json      Herkunft der Elemente (erzeugt von scripts/fetch-origins.py)
+    origins.ts        Quellen mit Farben und Texten, Anteile je Element
     colorScale.ts     Blaue Farbskala für Werte
     spectra.json      Sichtbare Spektrallinien (erzeugt von scripts/fetch-spectra.py)
     spectra.ts        Zugriff auf die Linien
@@ -226,6 +240,7 @@ scripts/
   fetch-elements.py   Daten und Fotos holen und aufbereiten
   fetch-spectra.py    Spektrallinien von NIST holen
   fetch-isotopes.py   Isotope von der IAEA holen
+  fetch-origins.py    Herkunft der Elemente aus der Commons-Grafik lesen
   to-games.sh         Build in die Spielesammlung kopieren
 ```
 
@@ -251,7 +266,8 @@ Sonnensystem.
 `npm run data` holt alles neu und schreibt `src/data/elements.json` und
 `public/images/elements/`. `npm run data:spectra` holt die Spektrallinien und
 schreibt `src/data/spectra.json`, `npm run data:isotopes` die Isotope nach
-`src/data/isotopes.json`. Die Rohantworten liegen in `scripts/.cache/`,
+`src/data/isotopes.json`, `npm run data:origins` die Herkunft nach
+`src/data/origins.json`. Die Rohantworten liegen in `scripts/.cache/`,
 das nicht im Repo ist. Zum erneuten Holen den Ordner löschen.
 
 - **Eigenschaften:** [PubChem Periodic Table](https://pubchem.ncbi.nlm.nih.gov/periodic-table/)
@@ -282,6 +298,13 @@ das nicht im Repo ist. Zum erneuten Holen den Ordner löschen.
   Je Isotop Halbwertszeit, natürliche Häufigkeit, Zerfallsarten mit Anteil,
   Bindungsenergie, Spin und Entdeckungsjahr, zusammen 3383 Isotope. Die Datei
   lädt erst, wenn man einen Kern öffnet.
+- **Herkunft der Elemente:** Daten von Jennifer Johnson (Ohio State
+  University), gelesen aus der Grafik
+  [Nucleosynthesis periodic table](https://commons.wikimedia.org/wiki/File:Nucleosynthesis_periodic_table.svg)
+  von Cmglee auf Wikimedia Commons (CC BY-SA 3.0). Je Element der Anteil
+  jeder Quelle am heutigen Vorkommen im Sonnensystem, in ganzen Prozent.
+  Elemente ab 104 fehlen in der Grafik; sie gelten wie alle ohne stabile
+  Isotope als im Labor hergestellt.
 - **Entdeckungsjahre:** von PubChem, mit vier Korrekturen in
   `scripts/fetch-elements.py`: Aluminium (1825) und Calcium (1808) standen dort
   als „seit der Antike“ bekannt, Fluor mit 1670 statt 1886 und Silicium mit
@@ -304,6 +327,11 @@ Nichtmetallen. Im Infofeld steht trotzdem „Lanthanoid“, „Actinoid“ oder
 „Halogen“.
 
 Werte zeigt eine einzige blaue Skala von dunkel (klein) nach hell (groß).
+
+Die sechs Quellen der Herkunft haben eigene Farben aus derselben Palette, in
+einer Reihenfolge, in der benachbarte Streifen auch bei Farbschwäche
+unterscheidbar bleiben (mindestens ΔE 12,8). Das Labor ist grau. Zwischen den
+Streifen liegt eine schmale dunkle Fuge.
 
 ## Lizenz
 

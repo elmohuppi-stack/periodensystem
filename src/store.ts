@@ -2,12 +2,16 @@ import { create } from 'zustand';
 import type { ModelId } from './atom/models';
 import type { CategoryId } from './data/elements';
 import { ANTIQUITY } from './data/history';
+import type { SourceId } from './data/origins';
 import type { PropertyId } from './data/properties';
 import { ROOM_TEMPERATURE } from './data/states';
 import type { LayoutId } from './layout/layouts';
 
-/** Regler über dem Periodensystem: Temperatur oder Zeitreise durch die Entdeckungen */
-export type SliderMode = 'temperatur' | 'zeit';
+/**
+ * Ansichten mit eigenem Bedienfeld statt Legende: Temperatur, Zeitreise durch die
+ * Entdeckungen, Herkunft der Elemente im All
+ */
+export type SliderMode = 'temperatur' | 'zeit' | 'herkunft';
 
 /** Periodensystem, Atomansicht oder Kern mit Isotopen des gewählten Elements */
 export type View = 'table' | 'atom' | 'kern';
@@ -62,6 +66,9 @@ interface TableState {
   setSlider: (slider: SliderMode | null) => void;
   setKelvin: (kelvin: number) => void;
   setYear: (year: number) => void;
+  /** Herkunft: hervorgehobene Quelle, deren Anteil als Säule steht; `null` = alle als Streifen */
+  sourceFocus: SourceId | null;
+  setSourceFocus: (source: SourceId | null) => void;
   /** Ordnungszahl des gewählten Elements */
   selectedZ: number | null;
   hoveredZ: number | null;
@@ -137,6 +144,7 @@ export const useTable = create<TableState>()((set, get) => ({
   slider: null,
   kelvin: ROOM_TEMPERATURE,
   year: ANTIQUITY,
+  sourceFocus: null,
   selectedZ: null,
   hoveredZ: null,
   highlight: null,
@@ -149,6 +157,7 @@ export const useTable = create<TableState>()((set, get) => ({
   setSlider: (slider) => set(slider ? { slider, property: null } : { slider }),
   setKelvin: (kelvin) => set({ kelvin }),
   setYear: (year) => set({ year }),
+  setSourceFocus: (sourceFocus) => set({ sourceFocus }),
   select: (selectedZ) => set({ selectedZ, isotopeA: null, ...FRESH_ATOM }),
   hover: (hoveredZ) => set({ hoveredZ }),
   setHighlight: (highlight) => set({ highlight }),

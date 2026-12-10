@@ -1,6 +1,6 @@
 import { PROPERTIES, type PropertyId } from '../data/properties';
 import { LAYOUTS } from '../layout/layouts';
-import { useTable } from '../store';
+import { type SliderMode, useTable } from '../store';
 
 /** Untere Leiste: Layout, Eigenschaft und Tabellenansicht */
 export function Controls() {
@@ -41,8 +41,8 @@ export function Controls() {
           value={slider ? `regler:${slider}` : (property ?? '')}
           onChange={(e) => {
             const value = e.target.value;
-            if (value === 'regler:temperatur' || value === 'regler:zeit') {
-              setSlider(value === 'regler:temperatur' ? 'temperatur' : 'zeit');
+            if (value.startsWith('regler:')) {
+              setSlider(value.slice('regler:'.length) as SliderMode);
             } else {
               setSlider(null);
               setProperty((value || null) as PropertyId | null);
@@ -60,12 +60,15 @@ export function Controls() {
               </option>
             ))}
           </optgroup>
-          <optgroup label="Mit Regler" className="bg-[#0f0f2e]">
+          <optgroup label="Mit Bedienfeld" className="bg-[#0f0f2e]">
             <option value="regler:temperatur" className="bg-[#0f0f2e]">
               Temperatur: fest, flüssig, gasförmig
             </option>
             <option value="regler:zeit" className="bg-[#0f0f2e]">
               Zeitreise: Entdeckung der Elemente
+            </option>
+            <option value="regler:herkunft" className="bg-[#0f0f2e]">
+              Herkunft: Woher die Elemente kommen
             </option>
           </optgroup>
         </select>

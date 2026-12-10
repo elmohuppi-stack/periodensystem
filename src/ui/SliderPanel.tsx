@@ -11,6 +11,16 @@ import {
   yearLabel,
 } from '../data/history';
 import {
+  elementsFrom,
+  mainSource,
+  ORIGIN_CREDIT,
+  percentLabel,
+  SOURCES,
+  type SourceId,
+  shareOf,
+  sourceInfo,
+} from '../data/origins';
+import {
   kelvinToSlider,
   PHASES,
   type Phase,
@@ -20,6 +30,7 @@ import {
 } from '../data/states';
 import { useTable } from '../store';
 import { formatNumber } from './format';
+import { SourceAnimation } from './Origin';
 
 const panel =
   'w-full rounded-xl border border-white/10 bg-black/60 px-3 py-2 text-xs backdrop-blur-md md:w-[30rem]';
@@ -31,6 +42,7 @@ export function SliderPanel() {
   const slider = useTable((s) => s.slider);
   if (slider === 'temperatur') return <TemperaturePanel />;
   if (slider === 'zeit') return <TimelinePanel />;
+  if (slider === 'herkunft') return <OriginPanel />;
   return null;
 }
 
@@ -243,6 +255,124 @@ function TimelinePanel() {
           Zuletzt entdeckt: {latest.name} ({latest.discovered})
         </p>
       )}
+    </section>
+  );
+}
+
+/** Sekunden je Quelle beim Rundgang */
+const TOUR_STEP = 7;
+
+/** Wie viele Elemente jede Quelle als wichtigste hat */
+const MAIN_COUNT = new Map<SourceId, number>();
+for (const e of elements) {
+  const id = mainSource(e.z).id;
+  MAIN_COUNT.set(id, (MAIN_COUNT.get(id) ?? 0) + 1);
+}
+
+/**
+ * Herkunft der Elemente: Streifen auf jeder Kachel; eine gewählte Quelle hebt ihre Elemente
+ * als Säulen heraus. Der Rundgang geht die Quellen der Reihe nach durch, vom Urknall bis heute.
+ */
+function OriginPanel() {
+  const focus = useTable((s) => s.sourceFocus);
+  const setFocus = useTable.getState().setSourceFocus;
+  const [touring, setTouring] = useState(false);
+
+  // Rundgang: alle paar Sekunden die nächste Quelle, am Ende zurück zur Übersicht
+  useEffect(() => {
+    if (!touring) return;
+    const advance = () => {
+      const current = useTable.getState().sourceFocus;
+      const index = current === null ? -1 : SOURCES.findIndex((s) => s.id === current);
+      const next = SOURCES[index + 1];
+      useTable.getState().setSourceFocus(next ? next.id : null);
+      if (!next) setTouring(false);
+    };
+    if (useTable.getState().sourceFocus === null) advance();
+    const timer = window.setInterval(advance, TOUR_STEP * 1000);
+    return () => window.clearInterval(timer);
+  }, [touring]);
+
+  const source = focus ? sourceInfo(focus) : null;
+  const total = focus ? elementsFrom(focus, 0.1).length : 0;
+
+  return (
+    <section aria-label="Herkunft der Elemente" className={panel}>
+      <div className="flex items-baseline justify-between gap-2">
+        <h2 className="font-semibold text-white">Herkunft: Woher die Atome kommen</h2>
+        <button
+          type="button"
+          onClick={() => {
+            if (touring) setTouring(false);
+            else {
+              setFocus(null);
+              setTouring(true);
+            }
+          }}
+          className="shrink-0 rounded-lg bg-orange-500/25 px-2 py-0.5 text-xs font-semibold text-orange-100 ring-1 ring-orange-400/40 hover:bg-orange-500/35 focus-visible:outline-2 focus-visible:outline-blue-400"
+        >
+          {touring ? '⏸ Anhalten' : '▶ Rundgang'}
+        </button>
+      </div>
+      <ul className="mt-1.5 grid grid-cols-2 gap-0.5 sm:grid-cols-4">
+        {SOURCES.map((s) => (
+          <li key={s.id}>
+            <button
+              type="button"
+              aria-pressed={focus === s.id}
+              onClick={() => {
+                setTouring(false);
+                setFocus(focus === s.id ? null : s.id);
+              }}
+              className={`flex w-full items-center gap-1.5 rounded-lg px-1.5 py-0.5 text-left text-[11px] leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-blue-400 ${
+                focus === s.id ? 'bg-white/15 text-white' : 'text-gray-300 hover:bg-white/10'
+              }`}
+            >
+              <span
+                className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm"
+                style={{ background: s.color }}
+                aria-hidden="true"
+              />
+              {s.label}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-2 flex gap-2.5 rounded-lg bg-white/5 p-2" aria-live="polite">
+        {source ? (
+          <>
+            <SourceAnimation key={source.id} id={source.id} size={56} />
+            <div className="min-w-0">
+              <p className="font-semibold text-white">{source.label}</p>
+              <p className="text-[11px] text-gray-400">{source.when}</p>
+              <p className="mt-0.5 text-[11px] leading-snug text-gray-300">{source.text}</p>
+              <p className="mt-1 text-[11px] text-gray-400">
+                Trägt zu {total} Elementen bei, bei {MAIN_COUNT.get(source.id) ?? 0} am meisten.
+                {' Zum Beispiel: '}
+                {source.examples
+                  .map((symbol) => {
+                    const e = elements.find((x) => x.symbol === symbol);
+                    return e ? `${symbol} ${percentLabel(shareOf(e.z, source.id))}` : symbol;
+                  })
+                  .join(', ')}
+              </p>
+            </div>
+          </>
+        ) : (
+          <p className="text-[11px] leading-snug text-gray-300">
+            Fast alle Atome, aus denen du und die Erde bestehen, sind im All entstanden: im Urknall,
+            in Sternen und bei ihren Explosionen. Jede Kachel ist in Streifen geteilt, jeder so
+            breit wie der Anteil einer Quelle. Wähle eine Quelle: Dann zeigen Säulen, wie viel von
+            jedem Element aus ihr stammt.
+          </p>
+        )}
+      </div>
+      <p className="mt-1 text-[11px] text-gray-500">
+        {ORIGIN_CREDIT.text},{' '}
+        <a href={ORIGIN_CREDIT.url} className="underline hover:text-gray-300">
+          Wikimedia Commons
+        </a>
+      </p>
     </section>
   );
 }

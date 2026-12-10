@@ -13,7 +13,8 @@ import {
   Vector3,
 } from 'three';
 import { elements } from '../data/elements';
-import { sliderKey, sliderLooks, tileLooks } from '../data/tiles';
+import { originOf, SOURCES } from '../data/origins';
+import { originLooks, sliderKey, sliderLooks, tileLooks } from '../data/tiles';
 import { longColumn } from '../layout/grid';
 import { layoutInfo, placements, scattered } from '../layout/layouts';
 import { TileMotion } from '../layout/motion';
@@ -31,7 +32,13 @@ uniform vec2 uGrid;
 attribute vec2 aCell;
 attribute float aDim;
 attribute float aGlow;
+attribute vec4 aStopsA;
+attribute vec2 aStopsB;
+attribute float aStripe;
 varying vec2 vUv;
+varying vec4 vStopsA;
+varying vec2 vStopsB;
+varying float vStripe;
 varying vec2 vAtlasUv;
 varying vec3 vColor;
 varying float vDim;
@@ -44,6 +51,9 @@ void main() {
   vAtlasUv = (aCell + vec2(uv.x, 1.0 - uv.y)) / uGrid;
   vDim = aDim;
   vGlow = aGlow;
+  vStopsA = aStopsA;
+  vStopsB = aStopsB;
+  vStripe = aStripe;
   #ifdef USE_INSTANCING_COLOR
     vColor = instanceColor;
   #else
@@ -55,21 +65,52 @@ void main() {
 
 const FRAGMENT = /* glsl */ `
 uniform sampler2D uAtlas;
+uniform vec3 uSources[7];
 varying vec2 vUv;
+varying vec4 vStopsA;
+varying vec2 vStopsB;
+varying float vStripe;
 varying vec2 vAtlasUv;
 varying vec3 vColor;
 varying float vDim;
 varying float vGlow;
 
+// Herkunft: Streifen von links nach rechts, so breit wie der Anteil der Quelle. Die Grenzen
+// sind aufsummierte Anteile; leere Quellen haben Breite null und verschwinden.
+vec3 stripeColor(float x) {
+  vec3 c = uSources[0];
+  c = mix(c, uSources[1], step(vStopsA.x, x));
+  c = mix(c, uSources[2], step(vStopsA.y, x));
+  c = mix(c, uSources[3], step(vStopsA.z, x));
+  c = mix(c, uSources[4], step(vStopsA.w, x));
+  c = mix(c, uSources[5], step(vStopsB.x, x));
+  c = mix(c, uSources[6], step(vStopsB.y, x));
+  return c;
+}
+
+// Schmale dunkle Fuge an einer Grenze im Inneren der Kachel
+float seam(float stop, float x) {
+  float inside = step(0.002, stop) * step(stop, 0.998);
+  return inside * (1.0 - smoothstep(0.006, 0.016, abs(x - stop)));
+}
+
 void main() {
   float text = texture2D(uAtlas, vAtlasUv).a;
 
+  float x = clamp(vUv.x, 0.0, 0.9999);
+  vec3 tint = mix(vColor, stripeColor(x), vStripe);
+  float seams = max(
+    max(max(seam(vStopsA.x, x), seam(vStopsA.y, x)), max(seam(vStopsA.z, x), seam(vStopsA.w, x))),
+    max(seam(vStopsB.x, x), seam(vStopsB.y, x))
+  ) * vStripe;
+
   // Dunkle Fläche, in der Farbe der Kachel getönt, mit hellem Rand und Leiste oben
-  vec3 face = mix(vec3(0.010, 0.012, 0.030), vColor, 0.36 + 0.22 * vGlow);
+  vec3 face = mix(vec3(0.010, 0.012, 0.030), tint, 0.36 + 0.14 * vStripe + 0.22 * vGlow);
   vec2 d = min(vUv, 1.0 - vUv);
   float edge = 1.0 - smoothstep(0.0, 0.035 + 0.02 * vGlow, min(d.x, d.y));
   float bar = step(0.94, vUv.y);
-  face = mix(face, vColor, max(edge * (0.7 + 0.3 * vGlow), bar));
+  face = mix(face, tint, max(edge * (0.7 + 0.3 * vGlow), bar));
+  face = mix(face, vec3(0.010, 0.012, 0.030), seams);
 
   vec3 color = mix(face, vec3(1.0), text);
   color *= mix(1.0, 0.22, vDim);
@@ -91,13 +132,14 @@ export function Tiles() {
   const property = useTable((s) => s.property);
   const slider = useTable((s) => s.slider);
   /** Ändert sich nur, wenn der Regler das Bild der Kacheln wirklich ändert */
-  const key = useTable((s) => sliderKey(s.slider, s.kelvin, s.year));
+  const key = useTable((s) => sliderKey(s.slider, s.kelvin, s.year, s.sourceFocus));
   const gl = useThree((s) => s.gl);
   const maxHeight = layoutInfo(layout).maxHeight;
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: key fasst Temperatur und Jahr zusammen
   const looks = useMemo(() => {
-    const { kelvin, year } = useTable.getState();
+    const { kelvin, year, sourceFocus } = useTable.getState();
+    if (slider === 'herkunft') return originLooks(sourceFocus, maxHeight);
     return slider ? sliderLooks(slider, kelvin, year) : tileLooks(property, maxHeight);
   }, [property, maxHeight, slider, key]);
   const atlas = useMemo(() => createLabelAtlas(), []);
@@ -131,6 +173,21 @@ export function Tiles() {
     face.setAttribute('aCell', new InstancedBufferAttribute(cells, 2));
     face.setAttribute('aDim', new InstancedBufferAttribute(new Float32Array(COUNT), 1));
     face.setAttribute('aGlow', new InstancedBufferAttribute(new Float32Array(COUNT), 1));
+    // Grenzen der Herkunftsstreifen: aufsummierte Anteile der Quellen 1 bis 6, von 0 bis 1
+    const stopsA = new Float32Array(COUNT * 4);
+    const stopsB = new Float32Array(COUNT * 2);
+    for (let i = 0; i < COUNT; i++) {
+      let sum = 0;
+      originOf(i + 1).forEach((share, k) => {
+        if (k === SOURCES.length - 1) return;
+        sum += share / 100;
+        if (k < 4) stopsA[4 * i + k] = sum;
+        else stopsB[2 * i + k - 4] = sum;
+      });
+    }
+    face.setAttribute('aStopsA', new InstancedBufferAttribute(stopsA, 4));
+    face.setAttribute('aStopsB', new InstancedBufferAttribute(stopsB, 2));
+    face.setAttribute('aStripe', new InstancedBufferAttribute(new Float32Array(COUNT), 1));
     return { body, face };
   }, []);
 
@@ -143,6 +200,7 @@ export function Tiles() {
         uniforms: {
           uAtlas: { value: atlas.texture },
           uGrid: { value: [ATLAS_COLUMNS, ATLAS_ROWS] },
+          uSources: { value: SOURCES.map((source) => new Color(source.color)) },
         },
       }),
     }),
@@ -213,6 +271,7 @@ export function Tiles() {
     const { selectedZ, hoveredZ, highlight } = useTable.getState();
     const dims = geometries.face.getAttribute('aDim') as InstancedBufferAttribute;
     const glows = geometries.face.getAttribute('aGlow') as InstancedBufferAttribute;
+    const stripes = geometries.face.getAttribute('aStripe') as InstancedBufferAttribute;
     const wave = prefersReducedMotion() ? 0 : 1;
 
     for (let i = 0; i < COUNT; i++) {
@@ -236,7 +295,12 @@ export function Tiles() {
       live.gas[i] = gas;
       live.hidden[i] = hidden;
 
-      const dimTarget = Math.max(highlight !== null && e.category !== highlight ? 1 : 0, hidden);
+      stripes.setX(i, damp(stripes.getX(i), look.stripes ? 1 : 0, 6, dt));
+      const dimTarget = Math.max(
+        highlight !== null && e.category !== highlight ? 1 : 0,
+        hidden,
+        look.dim ? 0.75 : 0,
+      );
       const dim = damp(dims.getX(i), dimTarget, 8, dt);
       dims.setX(i, dim);
       const glowTarget = z === selectedZ ? 1 : z === hoveredZ ? 0.6 : 0;
@@ -281,6 +345,7 @@ export function Tiles() {
     if (faceMesh.instanceColor) faceMesh.instanceColor.needsUpdate = true;
     dims.needsUpdate = true;
     glows.needsUpdate = true;
+    stripes.needsUpdate = true;
     // Die Kacheln bewegen sich: Hülle für die Mauserkennung neu berechnen
     bodyMesh.computeBoundingSphere();
   });
