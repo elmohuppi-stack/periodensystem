@@ -122,6 +122,12 @@ interface TableState {
   /** Zerfallsreihe des gewählten Kerns auf der Karte zeigen */
   chainShown: boolean;
   setChainShown: (shown: boolean) => void;
+  /** Laufende Tour und ihr Schritt; `null` = keine */
+  tour: { id: string; step: number } | null;
+  setTour: (tour: { id: string; step: number } | null) => void;
+  /** Auswahl der Touren offen */
+  tourMenuOpen: boolean;
+  setTourMenuOpen: (open: boolean) => void;
   /** Magische Zahlen auf der Karte hervorheben */
   magicShown: boolean;
   setMagicShown: (shown: boolean) => void;
@@ -235,6 +241,10 @@ export const useTable = create<TableState>()((set, get) => ({
   chainShown: false,
   setChainShown: (chainShown) => set({ chainShown }),
   magicShown: true,
+  tour: null,
+  setTour: (tour) => set({ tour }),
+  tourMenuOpen: false,
+  setTourMenuOpen: (tourMenuOpen) => set({ tourMenuOpen }),
   setMagicShown: (magicShown) => set({ magicShown }),
   setAtomModel: (atomModel) => set({ atomModel, ...FRESH_ATOM }),
   excite: (electron = null) =>

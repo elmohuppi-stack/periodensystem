@@ -96,6 +96,15 @@ export function Controls() {
       >
         Nuklidkarte
       </button>
+
+      <button
+        type="button"
+        onClick={() => useTable.getState().setTourMenuOpen(true)}
+        title="Kurze Geschichten in Schritten (T)"
+        className="rounded-xl border border-amber-300/30 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-100 backdrop-blur-md transition-colors hover:bg-amber-500/30 focus-visible:outline-2 focus-visible:outline-blue-400"
+      >
+        Touren
+      </button>
     </div>
   );
 }

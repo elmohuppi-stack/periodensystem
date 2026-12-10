@@ -23,7 +23,11 @@ export type KeyAction =
   /** Auf der Nuklidkarte zum Nachbarkern: mehr oder weniger Protonen bzw. Neutronen */
   | { kind: 'chartMove'; dz: number; dn: number }
   /** Zerfallsreihe auf der Nuklidkarte ein- oder ausblenden */
-  | { kind: 'chain' };
+  | { kind: 'chain' }
+  /** Auswahl der Touren öffnen oder schließen */
+  | { kind: 'tourMenu'; open: boolean }
+  /** Laufende Tour beenden */
+  | { kind: 'endTour' };
 
 export interface KeyContext {
   view: View;
@@ -32,6 +36,9 @@ export interface KeyContext {
   helpOpen: boolean;
   selectedZ: number | null;
   atomModel: ModelId;
+  /** Eine Tour läuft */
+  tour?: unknown;
+  tourMenuOpen?: boolean;
 }
 
 export interface KeyPress {
@@ -54,14 +61,17 @@ export function resolveKey(press: KeyPress, ctx: KeyContext): KeyAction | null {
 
   if (key === 'Escape') {
     if (ctx.helpOpen) return { kind: 'help', open: false };
+    if (ctx.tourMenuOpen) return { kind: 'tourMenu', open: false };
+    if (ctx.tour) return { kind: 'endTour' };
     if (ctx.view !== 'table' || ctx.diving) return { kind: 'view', target: 'table', instant: true };
     if (ctx.tableOpen) return { kind: 'closeTable' };
     return ctx.selectedZ === null ? null : { kind: 'select', z: null };
   }
   if (key === '?') return { kind: 'help', open: !ctx.helpOpen };
-  if (ctx.helpOpen || ctx.diving) return null;
+  if (ctx.helpOpen || ctx.tourMenuOpen || ctx.diving) return null;
 
   const letter = key.toLowerCase();
+  if (letter === 't') return { kind: 'tourMenu', open: true };
 
   if (ctx.view === 'table') {
     if (ctx.tableOpen) return null;
@@ -147,6 +157,7 @@ export const KEY_HELP: Record<View, { title: string; keys: [readonly string[], s
       [['Enter', 'Leertaste'], 'ins Atom'],
       [['K'], 'zum Kern'],
       [['N'], 'Nuklidkarte mit allen Kernen'],
+      [['T'], 'geführte Touren'],
       [['/'], 'suchen'],
       [['Esc'], 'Auswahl aufheben'],
     ],

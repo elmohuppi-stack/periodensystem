@@ -129,8 +129,9 @@ der anderen Achse.
 
 ---
 
-## 4. Geführte Touren (Scrollytelling)
-Kurze Geschichten, bei denen Scrollen die Kamera und die Ansichten steuert:
+## 4. Geführte Touren
+Kurze Geschichten in Schritten, bei denen jeder Schritt Kamera und Ansicht steuert
+(umgesetzt mit „Weiter“ und „Zurück“ statt Scrollen, weil das Mausrad zoomt):
 1. **Warum sieht das Periodensystem so aus?** Von Mendelejews Lücken bis zu den Orbitalen
 2. **Woher kommt das Gold in deinem Ring?** Nukleosynthese und Neutronenstern-Kollisionen
 3. **Radioaktivität verstehen:** Isotope, Zerfall und Halbwertszeit
@@ -208,8 +209,11 @@ unter `games.elmarhepp.de/games/periodensystem/` (`npm run to-games`). Kopf mit
 | 3b – Zerfall ✅ | Zerfallsanimationen (α, β⁻, β⁺, γ, Elektroneneinfang, Spaltung, Teilchen-Emission), danach wird der Kern zum Tochterkern; Halbwertszeit-Simulation mit 1000 Kernen und Zerfallskurve | Fertig und live (Dezember 2026) |
 | 4a – Regler ✅ | Temperaturregler (fest, flüssig, gasförmig, 0 bis 6000 K) und Zeitreise durch die Entdeckungen mit 15 Ereignissen; Entdeckungsjahre von Al, Ca, F und Si korrigiert | Fertig und live (Dezember 2026) |
 | 4b – Herkunft ✅ | Nukleosynthese: Kacheln in Streifen nach Ursprung (Urknall, kosmische Strahlung, sterbende Sterne, Supernovae, Weiße Zwerge, Neutronensterne, Labor), eine Quelle als Säulen, kleine Animation je Quelle, Rundgang, Herkunft im Infofeld | Fertig und live (Dezember 2026) |
-| 4c – Nuklidkarte ✅ | Alle 3383 Kerne als 3D-Landschaft: Tal der Stabilität nach Halbwertszeit oder Bindungsenergie, Farbe nach Zerfallsart, magische Zahlen, Insel der Stabilität, Zerfallsreihen als Pfad, Tastatur und Links in beide Richtungen | Fertig (Dezember 2026), noch nicht live |
-| 5 – Geschichten | Scrollytelling-Touren, Baukasten, Quiz, Feinschliff mobil und barrierefrei | Fertig für die Homepage |
+| 4c – Nuklidkarte ✅ | Alle 3383 Kerne als 3D-Landschaft: Tal der Stabilität nach Halbwertszeit oder Bindungsenergie, Farbe nach Zerfallsart, magische Zahlen, Insel der Stabilität, Zerfallsreihen als Pfad, Tastatur und Links in beide Richtungen | Fertig und live (Dezember 2026) |
+| 5a – Touren ✅ | Fünf geführte Touren in Schritten (Aufbau des Periodensystems, Gold, Radioaktivität, Trends, Edelgase); jeder Schritt stellt die Szene selbst ein. Statt Scrollen „Weiter“ und „Zurück“, weil das Mausrad die 3D-Szene zoomt | Fertig (Dezember 2026), noch nicht live |
+| 5b – Baukasten | Atom aus Protonen, Neutronen und Elektronen zusammenbauen: Element, Isotop, Ladung und Stabilität erkennen | Selbst ausprobieren |
+| 5c – Quiz | „Finde das Element“ auf der 3D-Tabelle, Trends schätzen | Spielerisch üben |
+| 5d – Feinschliff | Mobil und barrierefrei durchgehen, Ladezeiten, Element des Tages | Fertig für die Homepage |
 
 ---
 

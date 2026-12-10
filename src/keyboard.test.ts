@@ -130,4 +130,16 @@ describe('Tastatur', () => {
     });
     expect(resolveKey(press('Enter'), { ...karte, selectedZ: null })).toBeNull();
   });
+
+  it('Touren: T öffnet die Auswahl, Esc beendet zuerst die Tour', () => {
+    expect(resolveKey(press('t'), table)).toEqual({ kind: 'tourMenu', open: true });
+    expect(resolveKey(press('t'), kern)).toEqual({ kind: 'tourMenu', open: true });
+    const touring = { ...atom, tour: { id: 'gold', step: 2 } };
+    expect(resolveKey(press('Escape'), touring)).toEqual({ kind: 'endTour' });
+    expect(resolveKey(press('Escape'), { ...table, tourMenuOpen: true })).toEqual({
+      kind: 'tourMenu',
+      open: false,
+    });
+    expect(resolveKey(press('ArrowRight'), { ...table, tourMenuOpen: true })).toBeNull();
+  });
 });

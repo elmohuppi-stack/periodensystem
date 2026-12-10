@@ -14,8 +14,9 @@ Foto und Steckbrief öffnen.
 > Phase 3 ist fertig: der Kern mit allen bekannten Isotopen aus der
 > IAEA-Datenbank, Zerfälle zum Zusehen und eine Halbwertszeit-Simulation. Aus
 > Phase 4 ist fertig: Temperaturregler, Zeitreise durch die Entdeckungen,
-> Herkunft der Elemente aus dem All und die Nuklidkarte als 3D-Landschaft. Wie
-> es weitergeht, steht in [PLAN.md](PLAN.md).
+> Herkunft der Elemente aus dem All und die Nuklidkarte als 3D-Landschaft. Aus
+> Phase 5 gibt es fünf geführte Touren. Wie es weitergeht, steht in
+> [PLAN.md](PLAN.md).
 
 ## Funktionen
 
@@ -134,6 +135,22 @@ Foto und Steckbrief öffnen.
   - Klick oder Pfeiltasten wählen einen Kern, das Infofeld führt von dort in
     den Kern oder das Atom. Umgekehrt zeigt „Auf der Nuklidkarte zeigen“ im
     Kern das gewählte Isotop zwischen allen anderen.
+- **Geführte Touren** (Knopf „Touren“ oder T): fünf kurze Geschichten in
+  sechs bis acht Schritten. Jeder Schritt stellt Ansicht, Element, Modell und
+  Regler selbst ein; dazwischen kann man frei drehen und klicken.
+  - *Warum sieht das Periodensystem so aus?* Von Mendelejews Lücken über die
+    äußeren Elektronen bis zu den Orbitalen, der langen Form und der Spirale.
+  - *Woher kommt das Gold in deinem Ring?* Urknall, Sterne, warum bei Eisen
+    Schluss ist und die Kollision von Neutronensternen.
+  - *Radioaktivität verstehen:* Isotope, Beta- und Alpha-Zerfall zum Zusehen,
+    Halbwertszeit und die Zerfallsreihe von Uran-238.
+  - *Trends im Periodensystem:* Atomradius, Ionisierungsenergie und
+    Elektronegativität, erklärt an Lithium, Neon und Cäsium.
+  - *Die Edelgase:* Warum eine volle Schale zufrieden macht und Natrium und
+    Fluor heftig reagieren.
+
+  „Zurück“, „Weiter“ und die Punkte springen zwischen den Schritten, Escape
+  beendet die Tour.
 - **Suche:** Mit „/“ springt man ins Suchfeld. Man findet nach Symbol („Au“),
   Ordnungszahl („79“) und nach deutschem oder englischem Namen. Ein Tippfehler
   ist erlaubt.
@@ -256,8 +273,10 @@ src/
     kern/               Isotopen-Leiste, Infofeld, Bindungsenergie, Halbwertszeit-Simulation
     chart/              Nuklidkarte: Legende, Infofeld mit Zerfallsreihe, Kurzinfo
     Origin.tsx          Herkunft im Infofeld und kleine Animation je Quelle
+    Tour.tsx            Auswahl der Touren und Karte mit dem laufenden Schritt
   keyboard.ts         Welche Taste in welcher Ansicht was tut (getestet)
   store.ts            Gemeinsamer Zustand (zustand)
+  tours/              Touren: Texte und Szenen je Schritt, Szene herstellen (getestet)
   App.tsx             Setzt alles zusammen, Tastatur und Adressanker
 public/images/elements/  Fotos, 400 Pixel breit
 scripts/

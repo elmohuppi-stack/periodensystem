@@ -23,6 +23,7 @@ import { IsotopeStrip } from './ui/kern/IsotopeStrip';
 import { Legend } from './ui/Legend';
 import { Search } from './ui/Search';
 import { TableView } from './ui/TableView';
+import { endTour, TourMenu, TourPanel } from './ui/Tour';
 import { useIsotopes } from './ui/useIsotopes';
 
 const SAMMLUNG = {
@@ -99,6 +100,8 @@ export default function App() {
   const isotopeA = useTable((s) => s.isotopeA);
   const helpOpen = useTable((s) => s.helpOpen);
   const isotopes = useIsotopes();
+  const touring = useTable((s) => s.tour !== null);
+  const tourMenuOpen = useTable((s) => s.tourMenuOpen);
   const { select } = useTable.getState();
   const selected = selectedZ === null ? undefined : elementByZ(selectedZ);
   const main = useRef<HTMLElement>(null);
@@ -139,7 +142,7 @@ export default function App() {
     for (const el of root.querySelectorAll('[data-inset]')) observer.observe(el);
     measure();
     return () => observer.disconnect();
-  }, [view, isotopes]);
+  }, [view, isotopes, touring]);
 
   // Tastatur: Welche Taste was tut, steht in keyboard.ts
   useEffect(() => {
@@ -181,6 +184,12 @@ export default function App() {
         }
         case 'chain':
           state.setChainShown(!state.chainShown);
+          break;
+        case 'tourMenu':
+          state.setTourMenuOpen(action.open);
+          break;
+        case 'endTour':
+          endTour();
           break;
         case 'closeTable':
           state.setTableOpen(false);
@@ -349,7 +358,10 @@ export default function App() {
           )
         ) : inDetail ? (
           <>
-            <div data-inset="top" className="absolute top-2 left-2 z-10 md:top-3 md:left-4">
+            <div
+              data-inset="top"
+              className={`absolute top-2 left-2 z-10 md:top-3 md:left-4 ${touring ? 'hidden xl:block' : ''}`}
+            >
               <AtomHeader element={selected} />
             </div>
             <div
@@ -366,7 +378,7 @@ export default function App() {
           <>
             <div
               data-inset="top"
-              className="absolute top-2 left-2 z-10 w-48 md:top-3 md:left-4 md:w-64"
+              className={`absolute top-2 left-2 z-10 w-48 md:top-3 md:left-4 md:w-64 ${touring ? 'hidden xl:block' : ''}`}
             >
               <Search onSelect={select} />
             </div>
@@ -390,7 +402,9 @@ export default function App() {
           </>
         )}
 
+        <TourPanel />
         {helpOpen && <KeyHelp />}
+        {tourMenuOpen && <TourMenu />}
 
         {/* Abblende beim Flug in die Kachel */}
         <div
