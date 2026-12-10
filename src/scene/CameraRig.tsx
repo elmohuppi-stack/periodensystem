@@ -26,6 +26,8 @@ export function CameraRig() {
   const insets = useTable((s) => s.insets);
   const view = useTable((s) => s.view);
   const diving = useTable((s) => s.diving);
+  /** Orbitale von schräg oben, damit auch die in der waagerechten Ebene zu sehen sind */
+  const oblique = useTable((s) => s.atomModel === 'orbitale');
   /** Ansicht beim letzten Ausrichten: Beim Wechsel springt die Kamera erst an den Übergang */
   const lastView = useRef(view);
   const width = useThree((s) => s.size.width);
@@ -58,7 +60,9 @@ export function CameraRig() {
         c.setLookAt(0, 0.1, 0.8, 0, 0, 0, false);
       }
       c.setFocalOffset(pose.offsetX, pose.offsetY, 0, smooth && previous === 'atom');
-      c.setLookAt(0, pose.distance * 0.2, pose.distance * 0.98, 0, 0, 0, smooth);
+      const [dx, dy, dz] = oblique ? [0.45, 0.5, 0.74] : [0, 0.2, 0.98];
+      const d = pose.distance / Math.hypot(dx, dy, dz);
+      c.setLookAt(dx * d, dy * d, dz * d, 0, 0, 0, smooth);
       return;
     }
 
@@ -91,7 +95,19 @@ export function CameraRig() {
     const pose = overviewPose(layout, list, free, camera.fov, property !== null);
     c.setFocalOffset(0, pose.offsetY, 0, smooth);
     c.setLookAt(...pose.position, ...pose.target, smooth);
-  }, [layout, property, selectedZ, focusRequest, width, height, camera, insets, view, diving]);
+  }, [
+    layout,
+    property,
+    selectedZ,
+    focusRequest,
+    width,
+    height,
+    camera,
+    insets,
+    view,
+    diving,
+    oblique,
+  ]);
 
   return (
     <CameraControls

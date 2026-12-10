@@ -8,9 +8,9 @@ Foto und Steckbrief öffnen.
 > **Stand:** Phase 1 ist fertig. Es gibt alle 118 Elemente mit Fotos, drei
 > Layouts mit animierten Übergängen und neun Eigenschaften als Säulenlandschaft.
 > Dazu kommen ein Infofeld, eine Suche, eine Tabellenansicht und Links direkt
-> auf einzelne Elemente. Aus Phase 2 ist der erste Teil fertig: die Atomansicht
-> mit fünf historischen Atommodellen. Wie es weitergeht, steht in
-> [PLAN.md](PLAN.md).
+> auf einzelne Elemente. Aus Phase 2 sind die ersten beiden Teile fertig: die
+> Atomansicht mit sechs Atommodellen bis zu den Orbitalen und die Animation des
+> Aufbauprinzips. Wie es weitergeht, steht in [PLAN.md](PLAN.md).
 
 ## Funktionen
 
@@ -37,8 +37,8 @@ Foto und Steckbrief öffnen.
 
   Mit ← und → blättert man zum Nachbarn.
 - **Atomansicht:** „Ins Atom“ im Infofeld (oder Enter) fliegt in die Kachel
-  hinein. Dahinter steht das Atom des Elements in fünf Modellen, auf einer
-  Zeitleiste von 1803 bis 1916. Beim Wechsel gleiten Elektronen und Kern ins
+  hinein. Dahinter steht das Atom des Elements in sechs Modellen, auf einer
+  Zeitleiste von 1803 bis 1926. Beim Wechsel gleiten Elektronen und Kern ins
   neue Modell. Zu jedem Modell sagt das Infofeld, was es erklärt und was nicht
   dazu passte:
   - *Dalton:* eine massive Kugel in der Farbe der Kategorie.
@@ -51,6 +51,16 @@ Foto und Steckbrief öffnen.
     zeigt die Sprünge. Bei allen anderen Elementen ist der Sprung schematisch.
   - *Schalenmodell:* Kugelschalen K bis Q, die äußerste grün, dazu eine Tabelle
     mit den Elektronen je Schale.
+  - *Orbitalmodell:* Punktwolken aus der Aufenthaltswahrscheinlichkeit, farbig
+    nach s, p, d und f. Jede Unterschale und jedes einzelne Orbital lässt sich
+    allein zeigen, ein einzelnes Orbital mit seiner Form als Fläche (Hantel,
+    Kleeblatt). Für Wasserstoff exakt, sonst eine Näherung mit abgeschirmter
+    Kernladung (Slater-Regeln). Die Abstände sind gestaucht, damit innere
+    Orbitale sichtbar bleiben.
+  - *Aufbauprinzip:* Die Elektronen kommen eins nach dem anderen dazu, in der
+    Wolke und im Kästchen-Schema. Zu jedem Schritt steht die Regel dabei
+    (Madelung, Hund, Pauli). Bei Ausnahmen wie Chrom oder Kupfer zeigt ein
+    letzter Schritt, wie die Elektronen wirklich verteilt sind.
 
   In der Atomansicht wechseln ← und → das Modell, Escape führt zurück.
 - **Suche:** Mit „/“ springt man ins Suchfeld. Man findet nach Symbol („Au“),
@@ -130,14 +140,18 @@ src/
     models.ts           Die fünf Modelle: Texte und Position jedes Elektrons
     bohr.ts             Sprünge, Energien von Wasserstoff, Farbe des Lichts
     rutherford.ts       Streuversuch: Flug der Alphateilchen am Kern vorbei
+    orbitals.ts         Slater-Regeln, wasserstoffähnliche Orbitale, Punktwolken
+    aufbau.ts           Madelung-Reihenfolge, Hundsche Regel, Ausnahmen
   scene/              3D-Szene (React Three Fiber)
     Tiles.tsx           Alle Kacheln als zwei InstancedMeshes, Vorderseite im Shader
     labelAtlas.ts       Beschriftung aller Kacheln in einer Textur
     CameraRig.tsx       Kamerafahrten (camera-controls)
     TableCanvas.tsx     Canvas, Licht, Sterne; zeigt Kacheln oder Atom
     atom/AtomScene.tsx  Das Atom: Elektronen, Kern, Bahnen, Schalen, Teilchen, Licht
+    atom/OrbitalCloud.tsx  Orbitale als Punktwolke im Shader
+    atom/OrbitalShape.tsx  Form eines einzelnen Orbitals als Fläche
   ui/                 Oberfläche: Suche, Leiste, Legende, Infofeld, Kurzinfo, Tabelle
-    atom/               Kopf, Zeitleiste, Infofeld und Energiediagramm der Atomansicht
+    atom/               Kopf, Zeitleiste, Infofeld, Energiediagramm, Orbitale und Kästchen-Schema
   store.ts            Gemeinsamer Zustand (zustand)
   App.tsx             Setzt alles zusammen, Tastatur und Adressanker
 public/images/elements/  Fotos, 400 Pixel breit

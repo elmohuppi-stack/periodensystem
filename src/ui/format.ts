@@ -40,6 +40,11 @@ const SUPERSCRIPT: Record<string, string> = {
  * Elektronenkonfiguration mit hochgestellten Zahlen, Orbitale nach Schale sortiert:
  * „[Xe]6s1 4f14 5d10“ → „[Xe] 4f¹⁴ 5d¹⁰ 6s¹“. Zusätze wie „(predicted)“ fallen weg.
  */
+/** Zahl als Hochzahl: 10 → ¹⁰ */
+export function superscript(value: number): string {
+  return [...String(value)].map((d) => SUPERSCRIPT[d] ?? d).join('');
+}
+
 export function formatConfiguration(config: string): string {
   const cleaned = config.replace(/\(.*?\)/g, '').trim();
   const core = cleaned.match(/^\[[A-Z][a-z]?\]/)?.[0] ?? '';

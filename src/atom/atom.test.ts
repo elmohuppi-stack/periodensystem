@@ -76,7 +76,15 @@ describe('Modelle', () => {
   const layout = { shells: electronShells([2, 8, 1]), counts: [2, 8, 1] };
 
   it('stehen in historischer Reihenfolge', () => {
-    expect(MODELS.map((m) => m.id)).toEqual(['dalton', 'thomson', 'rutherford', 'bohr', 'schalen']);
+    expect(MODELS.map((m) => m.id)).toEqual([
+      'dalton',
+      'thomson',
+      'rutherford',
+      'bohr',
+      'schalen',
+      'orbitale',
+    ]);
+    expect(adjacentModel('orbitale', 1)).toBeNull();
     expect(adjacentModel('dalton', -1)).toBeNull();
     expect(adjacentModel('bohr', 1)).toBe('schalen');
   });

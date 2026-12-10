@@ -4,7 +4,7 @@
  */
 import { fibonacciSphere, hash01, SOLID_RADIUS, shellRadius, type Vec3 } from './geometry';
 
-export type ModelId = 'dalton' | 'thomson' | 'rutherford' | 'bohr' | 'schalen';
+export type ModelId = 'dalton' | 'thomson' | 'rutherford' | 'bohr' | 'schalen' | 'orbitale';
 
 export interface ModelInfo {
   id: ModelId;
@@ -62,6 +62,15 @@ export const MODELS: readonly ModelInfo[] = [
     idea: 'Die Elektronen verteilen sich auf Schalen K, L, M, N … In die n-te Schale passen höchstens 2n² Elektronen. Die äußerste Schale, die Valenzschale, bestimmt das chemische Verhalten: Elemente mit gleich vielen Valenzelektronen stehen in derselben Hauptgruppe und reagieren ähnlich.',
     limit:
       'Warum sich ab Kalium die vierte Schale füllt, bevor die dritte voll ist, erklärt erst das Orbitalmodell (Schrödinger, 1926).',
+  },
+  {
+    id: 'orbitale',
+    label: 'Orbitale',
+    year: '1926',
+    who: 'Erwin Schrödinger, Werner Heisenberg',
+    idea: 'Elektronen verhalten sich wie Wellen. Wo genau ein Elektron ist, lässt sich nicht sagen, nur wo man es wie wahrscheinlich antrifft. Diese Aufenthaltsräume heißen Orbitale: kugelförmige s-Orbitale, hantelförmige p-Orbitale und verzweigtere d- und f-Orbitale. In jedes Orbital passen höchstens zwei Elektronen.',
+    limit:
+      'Das Orbitalmodell ist bis heute die Grundlage der Chemie. Exakt ausrechnen lässt es sich aber nur für Wasserstoff, bei allen anderen Atomen sind die Orbitale Näherungen. Bei schweren Elementen spielt zusätzlich die Relativitätstheorie mit: Nahe dem Kern werden die Elektronen so schnell, dass sich die Orbitale verändern. Deshalb glänzt Gold gelb und ist Quecksilber bei Zimmertemperatur flüssig.',
   },
 ];
 
@@ -139,7 +148,9 @@ export function electronPosition(
       const angle = (2 * Math.PI * j) / count + t * orbitSpeed(n) + n * 0.7;
       return [r * Math.cos(angle), r * Math.sin(angle), 0];
     }
-    case 'schalen': {
+    case 'schalen':
+    case 'orbitale': {
+      // Im Orbitalmodell verblassen die Elektronen dort; Bahnen gibt es dann nicht mehr
       // Gleichmäßig auf der Kugelschale, die sich langsam dreht
       const { n, j, count } = slot(layout, i);
       const r = radiusOverride ?? shellRadius(n);

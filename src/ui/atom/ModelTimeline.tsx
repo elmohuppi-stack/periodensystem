@@ -32,13 +32,6 @@ export function ModelTimeline() {
           </button>
         );
       })}
-      <span
-        className="flex shrink-0 flex-col items-start rounded-lg px-2.5 py-1 text-gray-500"
-        title="Kommt als Nächstes"
-      >
-        <span className="text-[10px]">6 · 1926</span>
-        <span className="text-sm">Orbitale (bald)</span>
-      </span>
     </nav>
   );
 }

@@ -35,6 +35,10 @@ interface TableState {
   jumpLog: readonly JumpEntry[];
   /** Streuversuch: geflogene Alphateilchen und davon stark (über 90°) abgelenkte */
   scatter: { total: number; strong: number };
+  /** Hervorgehobene Unterschale („3d“) und darin ggf. ein einzelnes Orbital (Index m) */
+  orbitalFocus: { label: string | null; m: number | null };
+  /** Aufbauprinzip: wie viele Elektronen schon eingefüllt sind; `null` = fertiges Atom */
+  aufbau: { step: number | null; playing: boolean };
   /** Zählt hoch, wenn ein Elektron angeregt werden soll; `electron` null = das äußerste */
   exciteRequest: { seq: number; electron: number | null };
   layout: LayoutId;
@@ -66,7 +70,17 @@ interface TableState {
   addJump: (jump: JumpEntry) => void;
   clearJumps: () => void;
   countScatter: (strong: boolean) => void;
+  setOrbitalFocus: (label: string | null, m?: number | null) => void;
+  setAufbau: (aufbau: Partial<TableState['aufbau']>) => void;
 }
+
+/** Zustand der Atomansicht, der bei neuem Element oder Modell von vorn beginnt */
+const FRESH_ATOM = {
+  jumpLog: [],
+  scatter: { total: 0, strong: 0 },
+  orbitalFocus: { label: null, m: null },
+  aufbau: { step: null, playing: false },
+} as const;
 
 export const useTable = create<TableState>()((set, get) => ({
   view: 'table',
@@ -74,6 +88,8 @@ export const useTable = create<TableState>()((set, get) => ({
   atomModel: 'bohr',
   jumpLog: [],
   scatter: { total: 0, strong: 0 },
+  orbitalFocus: { label: null, m: null },
+  aufbau: { step: null, playing: false },
   exciteRequest: { seq: 0, electron: null },
   layout: 'klassisch',
   property: null,
@@ -85,7 +101,7 @@ export const useTable = create<TableState>()((set, get) => ({
   insets: { top: 0, bottom: 0, right: 0 },
   setLayout: (layout) => set({ layout }),
   setProperty: (property) => set({ property }),
-  select: (selectedZ) => set({ selectedZ, jumpLog: [], scatter: { total: 0, strong: 0 } }),
+  select: (selectedZ) => set({ selectedZ, ...FRESH_ATOM }),
   hover: (hoveredZ) => set({ hoveredZ }),
   setHighlight: (highlight) => set({ highlight }),
   setTableOpen: (tableOpen) => set({ tableOpen }),
@@ -111,11 +127,13 @@ export const useTable = create<TableState>()((set, get) => ({
     }
   },
   leaveAtom: () => set({ view: 'table', diving: false, jumpLog: [] }),
-  setAtomModel: (atomModel) => set({ atomModel, jumpLog: [], scatter: { total: 0, strong: 0 } }),
+  setAtomModel: (atomModel) => set({ atomModel, ...FRESH_ATOM }),
   excite: (electron = null) =>
     set((s) => ({ exciteRequest: { seq: s.exciteRequest.seq + 1, electron } })),
   addJump: (jump) => set((s) => ({ jumpLog: [...s.jumpLog, jump] })),
   clearJumps: () => set({ jumpLog: [] }),
+  setOrbitalFocus: (label, m = null) => set({ orbitalFocus: { label, m } }),
+  setAufbau: (aufbau) => set((s) => ({ aufbau: { ...s.aufbau, ...aufbau } })),
   countScatter: (strong) =>
     set((s) => ({
       scatter: { total: s.scatter.total + 1, strong: s.scatter.strong + (strong ? 1 : 0) },

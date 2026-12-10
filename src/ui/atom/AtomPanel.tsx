@@ -6,6 +6,7 @@ import type { ChemElement } from '../../data/elements';
 import { useTable } from '../../store';
 import { formatNumber } from '../format';
 import { EnergyDiagram } from './EnergyDiagram';
+import { AufbauControls, OrbitalDetail } from './Orbitals';
 
 /** Mittlere Atommasse von Wasserstoff, Daltons Bezugsgröße */
 const HYDROGEN_MASS = 1.008;
@@ -33,7 +34,11 @@ export function AtomPanel({ element: e }: { element: ChemElement }) {
             {info.year} · {info.who}
           </p>
           <h2 id={titleId} className="text-lg font-bold">
-            {info.label === 'Schalenmodell' ? info.label : `Atommodell nach ${info.label}`}
+            {model === 'schalen'
+              ? 'Schalenmodell'
+              : model === 'orbitale'
+                ? 'Orbitalmodell'
+                : `Atommodell nach ${info.label}`}
           </h2>
         </div>
         <button
@@ -47,6 +52,7 @@ export function AtomPanel({ element: e }: { element: ChemElement }) {
       </div>
 
       {model === 'bohr' && <BohrAction />}
+      {model === 'orbitale' && <AufbauControls element={e} />}
 
       <div className={`${open ? '' : 'hidden'} md:block`}>
         <p className="mt-2 text-sm leading-relaxed text-gray-200">{info.idea}</p>
@@ -54,7 +60,7 @@ export function AtomPanel({ element: e }: { element: ChemElement }) {
         <ModelDetail element={e} />
 
         <h3 className="mt-3 text-xs font-semibold tracking-wide text-gray-400 uppercase">
-          Was nicht passte
+          {next ? 'Was nicht passte' : 'Grenzen'}
         </h3>
         <p className="mt-1 text-sm leading-relaxed text-gray-300">{info.limit}</p>
         {next && (
@@ -67,7 +73,7 @@ export function AtomPanel({ element: e }: { element: ChemElement }) {
           </button>
         )}
 
-        {(model === 'rutherford' || model === 'bohr' || model === 'schalen') && (
+        {model !== 'dalton' && model !== 'thomson' && (
           <p className="mt-3 border-t border-white/10 pt-2 text-[11px] leading-snug text-gray-500">
             Kern: {e.z} {e.z === 1 ? 'Proton' : 'Protonen'} (rot) und etwa {massNumber(e) - e.z}{' '}
             Neutronen (grau). Nicht maßstabsgetreu: Wäre das Atom ein Fußballstadion, wäre der Kern
@@ -139,6 +145,8 @@ function ModelDetail({ element: e }: { element: ChemElement }) {
           )}
         </div>
       );
+    case 'orbitale':
+      return <OrbitalDetail element={e} />;
     case 'schalen':
       return <ShellTable element={e} />;
   }

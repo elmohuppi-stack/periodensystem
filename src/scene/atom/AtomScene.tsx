@@ -31,6 +31,7 @@ import { type Alpha, alphaDone, deflection, spawnAlpha, stepAlpha } from '../../
 import { type ChemElement, categoryOf } from '../../data/elements';
 import { easeInOutCubic } from '../../layout/motion';
 import { prefersReducedMotion, useTable } from '../../store';
+import { OrbitalCloud } from './OrbitalCloud';
 
 /** Was in welchem Modell zu sehen ist, jeweils 0 … 1 */
 interface Look {
@@ -51,6 +52,8 @@ const TARGETS: Record<ModelId, Look> = {
   rutherford: { solid: 0, pink: 1, nucleus: 0.35, rings: 0, shells: 0, alpha: 1, electrons: 1 },
   bohr: { solid: 0, pink: 1, nucleus: 1, rings: 1, shells: 0, alpha: 0, electrons: 1 },
   schalen: { solid: 0, pink: 1, nucleus: 1, rings: 0, shells: 1, alpha: 0, electrons: 1 },
+  // Keine Bahnen und keine Kugeln mehr, nur noch Wolken; der Kern tritt ganz zurück
+  orbitale: { solid: 0, pink: 1, nucleus: 0.15, rings: 0, shells: 0, alpha: 0, electrons: 0 },
 };
 
 const ELECTRON = new Color('#7dd3fc');
@@ -471,6 +474,7 @@ export function AtomScene({ element: e }: AtomSceneProps) {
 
   return (
     <group>
+      <OrbitalCloud element={e} />
       {/* Elektronen mit Leuchtsaum; der Saum ist zugleich die Klickfläche */}
       <instancedMesh
         ref={electrons}
