@@ -91,7 +91,7 @@ Zusätzlich:
   zur 3D-Ansicht. Die Ausnahmen wie Chrom und Kupfer werden hervorgehoben.
 - **Ionen:** Elektron entfernen oder hinzufügen, das Atom schrumpft oder wächst.
 - **Größenvergleich:** Zoom vom Atom auf den Kern („Wäre das Atom ein
-  Fußballstadion, wäre der Kern eine Erbse auf dem Anstoßpunkt.“)
+  Fußballstadion, wäre der Kern so groß wie ein Stecknadelkopf.“)
 
 Hinweis zur Genauigkeit: Die Orbitale sind nur für Wasserstoff exakt berechenbar.
 Für schwerere Atome nehmen wir wasserstoffähnliche Orbitale mit effektiver
@@ -201,7 +201,9 @@ unter `games.elmarhepp.de/games/periodensystem/` (`npm run to-games`). Kopf mit
 | Phase | Inhalt | Ergebnis |
 |---|---|---|
 | 1 – Fundament ✅ | Datenpipeline, 3D-Tabelle, 3 Layouts (klassisch, lang, Spirale) mit Übergängen, Eigenschafts-Landschaft, Detailpanel mit Eigenschaften und Foto, Suche, Tabelle | Fertig (Dezember 2026) |
-| 2 – Atom | Modelle von Dalton bis Bohr und Schalenmodell, Orbitalmodell, Aufbauprinzip-Animation, Spektrallinien | Der „Wow“-Teil |
+| 2a – Atommodelle ✅ | Atomansicht mit Flug in die Kachel. Dalton, Thomson, Rutherford mit Streuversuch, Bohr mit Sprüngen und Licht (Wasserstoff mit echten Energien und Energiediagramm), Schalenmodell. Weiches Überblenden zwischen den Modellen | Fertig (Dezember 2026), noch nicht live |
+| 2b – Orbitale | Orbitalmodell als Wahrscheinlichkeitswolken, Aufbauprinzip-Animation mit Kästchen-Schema | Der „Wow“-Teil |
+| 2c – Spektren | Spektrallinien aller Elemente (NIST), Verbindung zum Bohr-Modell | Licht als Fingerabdruck |
 | 3 – Kern | Isotopen-Leiste, 3D-Kern, Zerfallsanimationen, Halbwertszeit-Simulation | Isotope auf Wunsch |
 | 4 – Weite Sicht | Nuklidkarte als Landschaft, Zeitleiste, Temperaturregler, Nukleosynthese | Die Zusammenhänge |
 | 5 – Geschichten | Scrollytelling-Touren, Baukasten, Quiz, Feinschliff mobil und barrierefrei | Fertig für die Homepage |

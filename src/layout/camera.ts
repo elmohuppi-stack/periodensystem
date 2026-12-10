@@ -123,3 +123,33 @@ export function focusPose(place: Placement, height: number, distance = 9): Camer
   const direction = normalize([normal[0], 0.32, normal[2]]);
   return { position: along(target, direction, distance), target };
 }
+
+export interface AtomPose {
+  distance: number;
+  /** Versatz für `setFocalOffset`: positives x schiebt die Kamera nach rechts, y nach unten */
+  offsetX: number;
+  offsetY: number;
+}
+
+/**
+ * Abstand und Versatz, damit eine Kugel mit Radius `radius` um den Ursprung mitten in den
+ * freien Bereich passt. `right` ist der rechts verdeckte Streifen (Infofeld).
+ */
+export function atomPose(
+  radius: number,
+  view: Viewport & { right: number },
+  fovDeg: number,
+): AtomPose {
+  const t = Math.tan(((fovDeg / 2) * Math.PI) / 180);
+  const freeHeight = Math.max(view.height - view.top - view.bottom, view.height * 0.3);
+  const freeWidth = Math.max(view.width - view.right, view.width * 0.4);
+  // Sichtbare Höhe im Abstand d ist 2·d·t; die Kugel braucht 2·radius in beiden Richtungen
+  const fraction = Math.min(freeHeight, freeWidth) / view.height;
+  const distance = (radius * 1.08) / (t * fraction);
+  const perPixel = (2 * distance * t) / view.height;
+  return {
+    distance,
+    offsetX: (view.right / 2) * perPixel,
+    offsetY: ((view.bottom - view.top) / 2) * perPixel,
+  };
+}

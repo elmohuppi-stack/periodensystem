@@ -70,6 +70,15 @@ export function InfoPanel({ element: e, onClose }: InfoPanelProps) {
         </button>
       </div>
 
+      <button
+        type="button"
+        onClick={() => useTable.getState().enterAtom()}
+        className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl bg-linear-to-r from-sky-500/30 to-teal-500/30 px-3 py-2 text-sm font-semibold text-white ring-1 ring-sky-300/40 transition-colors hover:from-sky-500/45 hover:to-teal-500/45 focus-visible:outline-2 focus-visible:outline-blue-400"
+      >
+        <span aria-hidden="true">⚛</span> Ins Atom: fünf Atommodelle
+        <span className="text-xs font-normal text-sky-200">(Enter)</span>
+      </button>
+
       <Photo element={e} />
 
       <dl className="mt-3 grid grid-cols-2 gap-1.5 sm:gap-2">

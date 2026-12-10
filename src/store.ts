@@ -1,9 +1,42 @@
 import { create } from 'zustand';
+import type { ModelId } from './atom/models';
 import type { CategoryId } from './data/elements';
 import type { PropertyId } from './data/properties';
 import type { LayoutId } from './layout/layouts';
 
+/** Periodensystem oder Atomansicht des gewählten Elements */
+export type View = 'table' | 'atom';
+
+/** Ein Sprung im Bohr-Modell, zum Mitlesen im Infofeld */
+export interface JumpEntry {
+  from: number;
+  to: number;
+  label: string;
+  color: string;
+  /** Sprung nach innen, bei dem Licht ausgesandt wird */
+  photon: boolean;
+}
+
+/** Wie lange der Flug in die Kachel dauert, bevor die Atomansicht erscheint (ms) */
+export const DIVE_MS = 650;
+
+export interface Insets {
+  top: number;
+  bottom: number;
+  right: number;
+}
+
 interface TableState {
+  view: View;
+  /** Läuft gerade der Flug in die Kachel hinein, bevor die Atomansicht erscheint? */
+  diving: boolean;
+  atomModel: ModelId;
+  /** Sprünge der letzten Anregung im Bohr-Modell, zum Mitlesen im Infofeld */
+  jumpLog: readonly JumpEntry[];
+  /** Streuversuch: geflogene Alphateilchen und davon stark (über 90°) abgelenkte */
+  scatter: { total: number; strong: number };
+  /** Zählt hoch, wenn ein Elektron angeregt werden soll; `electron` null = das äußerste */
+  exciteRequest: { seq: number; electron: number | null };
   layout: LayoutId;
   /** Eigenschaft, die als Säulen und Farbe gezeigt wird; `null` = Farben nach Kategorie */
   property: PropertyId | null;
@@ -15,8 +48,8 @@ interface TableState {
   tableOpen: boolean;
   /** Zählt hoch, wenn die Kamera neu ausgerichtet werden soll */
   focusRequest: number;
-  /** Von Bedienelementen verdeckte Pixel oben und unten über der Szene */
-  insets: { top: number; bottom: number };
+  /** Von Bedienelementen verdeckte Pixel über der Szene */
+  insets: Insets;
   setLayout: (layout: LayoutId) => void;
   setProperty: (property: PropertyId | null) => void;
   select: (z: number | null) => void;
@@ -24,10 +57,24 @@ interface TableState {
   setHighlight: (category: CategoryId | null) => void;
   setTableOpen: (open: boolean) => void;
   refocus: () => void;
-  setInsets: (insets: { top: number; bottom: number }) => void;
+  setInsets: (insets: Insets) => void;
+  /** In die Atomansicht des gewählten Elements; `instant` ohne Flug */
+  enterAtom: (instant?: boolean) => void;
+  leaveAtom: () => void;
+  setAtomModel: (model: ModelId) => void;
+  excite: (electron?: number | null) => void;
+  addJump: (jump: JumpEntry) => void;
+  clearJumps: () => void;
+  countScatter: (strong: boolean) => void;
 }
 
-export const useTable = create<TableState>()((set) => ({
+export const useTable = create<TableState>()((set, get) => ({
+  view: 'table',
+  diving: false,
+  atomModel: 'bohr',
+  jumpLog: [],
+  scatter: { total: 0, strong: 0 },
+  exciteRequest: { seq: 0, electron: null },
   layout: 'klassisch',
   property: null,
   selectedZ: null,
@@ -35,16 +82,44 @@ export const useTable = create<TableState>()((set) => ({
   highlight: null,
   tableOpen: false,
   focusRequest: 0,
-  insets: { top: 0, bottom: 0 },
+  insets: { top: 0, bottom: 0, right: 0 },
   setLayout: (layout) => set({ layout }),
   setProperty: (property) => set({ property }),
-  select: (selectedZ) => set({ selectedZ }),
+  select: (selectedZ) => set({ selectedZ, jumpLog: [], scatter: { total: 0, strong: 0 } }),
   hover: (hoveredZ) => set({ hoveredZ }),
   setHighlight: (highlight) => set({ highlight }),
   setTableOpen: (tableOpen) => set({ tableOpen }),
   refocus: () => set((s) => ({ focusRequest: s.focusRequest + 1 })),
   setInsets: (insets) =>
-    set((s) => (s.insets.top === insets.top && s.insets.bottom === insets.bottom ? s : { insets })),
+    set((s) =>
+      s.insets.top === insets.top &&
+      s.insets.bottom === insets.bottom &&
+      s.insets.right === insets.right
+        ? s
+        : { insets },
+    ),
+  enterAtom: (instant = false) => {
+    const s = get();
+    if (s.selectedZ === null || s.view === 'atom' || s.diving) return;
+    if (instant || prefersReducedMotion()) set({ view: 'atom', tableOpen: false, hoveredZ: null });
+    else {
+      set({ diving: true, tableOpen: false, hoveredZ: null });
+      // Erst fliegt die Kamera in die Kachel, dann erscheint das Atom
+      setTimeout(() => {
+        if (get().diving) set({ view: 'atom', diving: false });
+      }, DIVE_MS);
+    }
+  },
+  leaveAtom: () => set({ view: 'table', diving: false, jumpLog: [] }),
+  setAtomModel: (atomModel) => set({ atomModel, jumpLog: [], scatter: { total: 0, strong: 0 } }),
+  excite: (electron = null) =>
+    set((s) => ({ exciteRequest: { seq: s.exciteRequest.seq + 1, electron } })),
+  addJump: (jump) => set((s) => ({ jumpLog: [...s.jumpLog, jump] })),
+  clearJumps: () => set({ jumpLog: [] }),
+  countScatter: (strong) =>
+    set((s) => ({
+      scatter: { total: s.scatter.total + 1, strong: s.scatter.strong + (strong ? 1 : 0) },
+    })),
 }));
 
 /**

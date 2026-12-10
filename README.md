@@ -8,7 +8,9 @@ Foto und Steckbrief öffnen.
 > **Stand:** Phase 1 ist fertig. Es gibt alle 118 Elemente mit Fotos, drei
 > Layouts mit animierten Übergängen und neun Eigenschaften als Säulenlandschaft.
 > Dazu kommen ein Infofeld, eine Suche, eine Tabellenansicht und Links direkt
-> auf einzelne Elemente. Wie es weitergeht, steht in [PLAN.md](PLAN.md).
+> auf einzelne Elemente. Aus Phase 2 ist der erste Teil fertig: die Atomansicht
+> mit fünf historischen Atommodellen. Wie es weitergeht, steht in
+> [PLAN.md](PLAN.md).
 
 ## Funktionen
 
@@ -34,16 +36,34 @@ Foto und Steckbrief öffnen.
   - Oxidationsstufen und Entdeckungsjahr
 
   Mit ← und → blättert man zum Nachbarn.
+- **Atomansicht:** „Ins Atom“ im Infofeld (oder Enter) fliegt in die Kachel
+  hinein. Dahinter steht das Atom des Elements in fünf Modellen, auf einer
+  Zeitleiste von 1803 bis 1916. Beim Wechsel gleiten Elektronen und Kern ins
+  neue Modell. Zu jedem Modell sagt das Infofeld, was es erklärt und was nicht
+  dazu passte:
+  - *Dalton:* eine massive Kugel in der Farbe der Kategorie.
+  - *Thomson:* Elektronen in einer rosa „Kuchen“-Kugel.
+  - *Rutherford:* winziger Kern, Elektronen auf schrägen Bahnen. Alphateilchen
+    fliegen auf das Atom, ein Zähler zeigt, wie viele stark abgelenkt werden.
+  - *Bohr:* Bahnen in einer Ebene. Ein Klick auf ein Elektron oder „Elektron
+    anregen“ lässt es nach außen springen und zurückfallen, dabei sendet es Licht
+    aus. Bei Wasserstoff stimmen Wellenlänge und Farbe, ein Energiediagramm
+    zeigt die Sprünge. Bei allen anderen Elementen ist der Sprung schematisch.
+  - *Schalenmodell:* Kugelschalen K bis Q, die äußerste grün, dazu eine Tabelle
+    mit den Elektronen je Schale.
+
+  In der Atomansicht wechseln ← und → das Modell, Escape führt zurück.
 - **Suche:** Mit „/“ springt man ins Suchfeld. Man findet nach Symbol („Au“),
   Ordnungszahl („79“) und nach deutschem oder englischem Namen. Ein Tippfehler
   ist erlaubt.
-- **Tastatur:** Die Pfeiltasten wandern durch das Periodensystem, Escape
-  schließt.
+- **Tastatur:** Die Pfeiltasten wandern durch das Periodensystem, Enter öffnet
+  das Atom, Escape schließt.
 - **Tabelle:** Alle Elemente stehen auch als HTML-Tabelle bereit, sortierbar
   nach Nummer, Name oder gewählter Eigenschaft. Sie dient auch Bildschirmlesern.
-- **Links auf Elemente:** `#Au` oder `#79` in der Adresse öffnet Gold.
+- **Links auf Elemente:** `#Au` oder `#79` in der Adresse öffnet Gold,
+  `#Fe/atom/bohr` das Eisenatom im Bohr-Modell.
 - Auf dem Handy erscheint das Infofeld unten, die Legende wird zu einer
-  waagerechten Leiste.
+  waagerechten Leiste. In der Atomansicht ist die Erklärung unten eingeklappt.
 - Wer im System weniger Bewegung eingestellt hat
   (`prefers-reduced-motion`), sieht keine Animationen.
 
@@ -103,13 +123,21 @@ src/
     grid.ts             Periode, Gruppe, Block, Zellen, Nachbarn für die Pfeiltasten
     layouts.ts          Plätze der Kacheln je Layout
     motion.ts           Flug der Kacheln zwischen zwei Layouts
-    camera.ts           Kamera für Übersicht und Anflug
+    camera.ts           Kamera für Übersicht, Anflug und Atom
+  atom/               Reine Rechnung ohne Three.js, deshalb getestet
+    configuration.ts    Elektronenkonfiguration, Schalen K bis Q
+    geometry.ts         Kern, Bahnradien, Punkte auf Kugeln
+    models.ts           Die fünf Modelle: Texte und Position jedes Elektrons
+    bohr.ts             Sprünge, Energien von Wasserstoff, Farbe des Lichts
+    rutherford.ts       Streuversuch: Flug der Alphateilchen am Kern vorbei
   scene/              3D-Szene (React Three Fiber)
     Tiles.tsx           Alle Kacheln als zwei InstancedMeshes, Vorderseite im Shader
     labelAtlas.ts       Beschriftung aller Kacheln in einer Textur
     CameraRig.tsx       Kamerafahrten (camera-controls)
-    TableCanvas.tsx     Canvas, Licht, Sterne
+    TableCanvas.tsx     Canvas, Licht, Sterne; zeigt Kacheln oder Atom
+    atom/AtomScene.tsx  Das Atom: Elektronen, Kern, Bahnen, Schalen, Teilchen, Licht
   ui/                 Oberfläche: Suche, Leiste, Legende, Infofeld, Kurzinfo, Tabelle
+    atom/               Kopf, Zeitleiste, Infofeld und Energiediagramm der Atomansicht
   store.ts            Gemeinsamer Zustand (zustand)
   App.tsx             Setzt alles zusammen, Tastatur und Adressanker
 public/images/elements/  Fotos, 400 Pixel breit
@@ -120,13 +148,13 @@ scripts/
 
 Drei Regeln halten den Code übersichtlich:
 
-- **Pro Frame kein React-Rendern.** Positionen, Höhen und Farben der Kacheln
-  schreibt `useFrame` direkt in die Instanzen. React rendert nur, wenn sich in
+- **Pro Frame kein React-Rendern.** Positionen, Höhen und Farben der Kacheln,
+  Elektronen und Teilchen schreibt `useFrame` direkt in die Instanzen. React rendert nur, wenn sich in
   der Oberfläche etwas ändert.
 - **Zwei Draw-Calls für 118 Kacheln.** Körper und Vorderseiten sind je ein
   InstancedMesh. Die Beschriftung steht für alle Elemente in einer einzigen
   Textur, die der Shader je Kachel ausschneidet.
-- **`data/` und `layout/` kennen kein Three.js.** Sie sind reine Rechnungen und
+- **`data/`, `layout/` und `atom/` kennen kein Three.js.** Sie sind reine Rechnungen und
   deshalb getestet.
 
 ## Technik

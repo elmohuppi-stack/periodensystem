@@ -2,9 +2,11 @@ import { CameraControls } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import type { PerspectiveCamera } from 'three';
-import { elements } from '../data/elements';
+import { shellCounts } from '../atom/configuration';
+import { atomExtent } from '../atom/geometry';
+import { elementByZ, elements } from '../data/elements';
 import { tileLooks } from '../data/tiles';
-import { focusPose, overviewPose } from '../layout/camera';
+import { atomPose, focusPose, overviewPose } from '../layout/camera';
 import { layoutInfo, placements } from '../layout/layouts';
 import { prefersReducedMotion, useTable } from '../store';
 
@@ -22,6 +24,10 @@ export function CameraRig() {
   const selectedZ = useTable((s) => s.selectedZ);
   const focusRequest = useTable((s) => s.focusRequest);
   const insets = useTable((s) => s.insets);
+  const view = useTable((s) => s.view);
+  const diving = useTable((s) => s.diving);
+  /** Ansicht beim letzten Ausrichten: Beim Wechsel springt die Kamera erst an den Übergang */
+  const lastView = useRef(view);
   const width = useThree((s) => s.size.width);
   const height = useThree((s) => s.size.height);
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
@@ -33,10 +39,45 @@ export function CameraRig() {
     const smooth = !prefersReducedMotion();
     const list = placements(layout, elements.length);
     const place = selectedZ === null ? undefined : list[selectedZ - 1];
+    const look =
+      selectedZ === null
+        ? undefined
+        : tileLooks(property, layoutInfo(layout).maxHeight)[selectedZ - 1];
+    const tileTop = (look?.height ?? 0.3) + 0.6;
+    const previous = lastView.current;
+    lastView.current = view;
+    const element = selectedZ === null ? undefined : elementByZ(selectedZ);
+
+    if (view === 'atom' && element) {
+      const shells = shellCounts(element.electronConfiguration).length;
+      const free = { width, height, top: insets.top, bottom: insets.bottom, right: insets.right };
+      const pose = atomPose(atomExtent(element.z, shells), free, camera.fov);
+      if (previous !== 'atom') {
+        // Aus der Kachel heraus: dicht am Kern beginnen und zurückweichen
+        c.setFocalOffset(0, 0, 0, false);
+        c.setLookAt(0, 0.1, 0.8, 0, 0, 0, false);
+      }
+      c.setFocalOffset(pose.offsetX, pose.offsetY, 0, smooth && previous === 'atom');
+      c.setLookAt(0, pose.distance * 0.2, pose.distance * 0.98, 0, 0, 0, smooth);
+      return;
+    }
+
+    if (place && selectedZ !== null && diving) {
+      // In die Kachel hineinfliegen
+      const pose = focusPose(place, tileTop * 0.5, 0.9);
+      c.setFocalOffset(0, 0, 0, smooth);
+      c.setLookAt(...pose.position, ...pose.target, smooth);
+      return;
+    }
 
     if (place && selectedZ !== null) {
-      const look = tileLooks(property, layoutInfo(layout).maxHeight)[selectedZ - 1];
-      const pose = focusPose(place, (look?.height ?? 0.3) + 0.6);
+      if (previous === 'atom') {
+        // Zurück aus dem Atom: dicht vor der Kachel beginnen
+        const near = focusPose(place, tileTop * 0.5, 0.9);
+        c.setFocalOffset(0, 0, 0, false);
+        c.setLookAt(...near.position, ...near.target, false);
+      }
+      const pose = focusPose(place, tileTop);
       // Das Infofeld verdeckt rechts bzw. unten einen Teil: Kachel daneben bzw. darüber
       // zeigen. Bei camera-controls schiebt positives x die Kamera nach rechts, positives y
       // nach unten.
@@ -46,17 +87,17 @@ export function CameraRig() {
       return;
     }
 
-    const view = { width, height, top: insets.top, bottom: insets.bottom };
-    const pose = overviewPose(layout, list, view, camera.fov, property !== null);
+    const free = { width, height, top: insets.top, bottom: insets.bottom };
+    const pose = overviewPose(layout, list, free, camera.fov, property !== null);
     c.setFocalOffset(0, pose.offsetY, 0, smooth);
     c.setLookAt(...pose.position, ...pose.target, smooth);
-  }, [layout, property, selectedZ, focusRequest, width, height, camera, insets]);
+  }, [layout, property, selectedZ, focusRequest, width, height, camera, insets, view, diving]);
 
   return (
     <CameraControls
       ref={controls}
       makeDefault
-      minDistance={2}
+      minDistance={0.3}
       maxDistance={140}
       smoothTime={0.55}
       draggingSmoothTime={0.12}
