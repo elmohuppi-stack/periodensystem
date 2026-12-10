@@ -78,6 +78,15 @@ interface TableState {
    */
   enterAtom: (instant?: boolean, target?: DetailView) => void;
   setIsotope: (a: number | null) => void;
+  /** Element und Isotop auf einmal, etwa zum Tochterkern nach einem Zerfall */
+  goToIsotope: (z: number, a: number) => void;
+  /**
+   * Zerfall im Kern: `seq` zählt hoch, wenn einer gezeigt werden soll; `caption` sagt, was
+   * gerade passiert
+   */
+  decay: { seq: number; mode: string | null; playing: boolean; caption: string | null };
+  playDecay: (mode: string) => void;
+  setDecayCaption: (caption: string | null, playing: boolean) => void;
   leaveAtom: () => void;
   setAtomModel: (model: ModelId) => void;
   excite: (electron?: number | null) => void;
@@ -96,10 +105,14 @@ const FRESH_ATOM = {
   aufbau: { step: null, playing: false },
 } as const;
 
+/** Kein Zerfall läuft, keine Bildunterschrift */
+const QUIET = { playing: false, caption: null } as const;
+
 export const useTable = create<TableState>()((set, get) => ({
   view: 'table',
   diving: false,
   isotopeA: null,
+  decay: { seq: 0, mode: null, playing: false, caption: null },
   atomModel: 'bohr',
   jumpLog: [],
   scatter: { total: 0, strong: 0 },
@@ -135,7 +148,7 @@ export const useTable = create<TableState>()((set, get) => ({
     const s = get();
     if (s.selectedZ === null || s.view === target || s.diving) return;
     if (s.view !== 'table' || instant || prefersReducedMotion()) {
-      set({ view: target, tableOpen: false, hoveredZ: null });
+      set({ view: target, tableOpen: false, hoveredZ: null, decay: { ...s.decay, ...QUIET } });
       return;
     }
     set({ diving: true, tableOpen: false, hoveredZ: null });
@@ -145,7 +158,17 @@ export const useTable = create<TableState>()((set, get) => ({
     }, DIVE_MS);
   },
   setIsotope: (isotopeA) => set({ isotopeA }),
-  leaveAtom: () => set({ view: 'table', diving: false, jumpLog: [] }),
+  goToIsotope: (selectedZ, isotopeA) =>
+    set((s) => (s.selectedZ === selectedZ ? { isotopeA } : { selectedZ, isotopeA, ...FRESH_ATOM })),
+  playDecay: (mode) =>
+    set((s) =>
+      s.decay.playing
+        ? s
+        : { decay: { seq: s.decay.seq + 1, mode, playing: true, caption: s.decay.caption } },
+    ),
+  setDecayCaption: (caption, playing) => set((s) => ({ decay: { ...s.decay, caption, playing } })),
+  leaveAtom: () =>
+    set((s) => ({ view: 'table', diving: false, jumpLog: [], decay: { ...s.decay, ...QUIET } })),
   setAtomModel: (atomModel) => set({ atomModel, ...FRESH_ATOM }),
   excite: (electron = null) =>
     set((s) => ({ exciteRequest: { seq: s.exciteRequest.seq + 1, electron } })),

@@ -81,6 +81,9 @@ describe('Tastatur', () => {
   it('Kern: ← → und Pos1/Ende wählen das Isotop', () => {
     expect(resolveKey(press('ArrowLeft'), kern)).toEqual({ kind: 'isotope', step: -1 });
     expect(resolveKey(press('Home'), kern)).toEqual({ kind: 'isotope', step: 'first' });
+    expect(resolveKey(press(' '), kern)).toEqual({ kind: 'decay' });
+    expect(resolveKey(press('z'), kern)).toEqual({ kind: 'decay' });
+    expect(resolveKey(press(' ', false, true), kern)).toBeNull();
   });
 
   it('? öffnet die Hilfe, Esc schließt erst die Hilfe', () => {

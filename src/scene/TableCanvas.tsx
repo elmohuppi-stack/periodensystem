@@ -35,13 +35,7 @@ export function TableCanvas() {
       <directionalLight position={[-10, -6, 4]} intensity={0.4} />
       {atom && <AtomScene key={atom.z} element={atom} />}
       {list && isotope && (
-        <NucleusScene
-          key={isotope.z}
-          z={isotope.z}
-          n={isotope.n}
-          maxN={Math.max(...list.map((i) => i.n))}
-          maxA={Math.max(...list.map((i) => i.a))}
-        />
+        <NucleusScene z={isotope.z} n={isotope.n} maxA={Math.max(...list.map((i) => i.a))} />
       )}
       {view === 'table' && <Tiles />}
       <CameraRig />

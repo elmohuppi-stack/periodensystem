@@ -16,7 +16,9 @@ export type KeyAction =
   | { kind: 'closeTable' }
   | { kind: 'select'; z: number | null }
   | { kind: 'model'; model: ModelId }
-  | { kind: 'isotope'; step: number | 'first' | 'last' };
+  | { kind: 'isotope'; step: number | 'first' | 'last' }
+  /** Den Zerfall des gezeigten Kerns abspielen */
+  | { kind: 'decay' };
 
 export interface KeyContext {
   view: View;
@@ -96,6 +98,7 @@ export function resolveKey(press: KeyPress, ctx: KeyContext): KeyAction | null {
   const edge = key === 'Home' ? 'first' : key === 'End' ? 'last' : null;
 
   if (ctx.view === 'kern') {
+    if ((key === ' ' && !press.onButton) || letter === 'z') return { kind: 'decay' };
     if (step) return { kind: 'isotope', step };
     return edge ? { kind: 'isotope', step: edge } : null;
   }
@@ -136,6 +139,7 @@ export const KEY_HELP: Record<View, { title: string; keys: [readonly string[], s
     keys: [
       [['←', '→'], 'voriges oder nächstes Isotop'],
       [['Pos1', 'Ende'], 'leichtestes oder schwerstes Isotop'],
+      [['Leertaste', 'Z'], 'Zerfall im Kern zeigen'],
       [['↑', 'A', 'Rücktaste'], 'zurück zum Atom'],
       [['Esc'], 'zurück zum Periodensystem'],
       [['⇧←', '⇧→', 'Bild↑', 'Bild↓'], 'voriges oder nächstes Element'],

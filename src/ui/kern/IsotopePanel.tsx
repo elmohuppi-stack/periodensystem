@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { decaySteps, shownDecay } from '../../atom/decay';
 import { type ChemElement, elementByZ } from '../../data/elements';
 import {
   daughter,
@@ -14,6 +15,7 @@ import { useTable } from '../../store';
 import { formatNumber } from '../format';
 import { useIsotopes } from '../useIsotopes';
 import { BindingCurve } from './BindingCurve';
+import { HalfLifeSim } from './HalfLifeSim';
 
 function count(n: number, one: string, many: string): string {
   return `${n === 1 ? 'ein' : n} ${n === 1 ? one : many}`;
@@ -96,6 +98,9 @@ export function IsotopePanel({ element: e }: { element: ChemElement }) {
         </dl>
 
         {!iso.stable && iso.decays.length > 0 && <Decays iso={iso} table={table} />}
+        {!iso.stable && iso.halfLife !== null && (
+          <HalfLifeSim key={`${iso.z}-${iso.a}`} iso={iso} />
+        )}
 
         <h3 className="mt-3 text-xs font-semibold tracking-wide text-gray-400 uppercase">
           Was ist ein Isotop?
@@ -161,17 +166,36 @@ function Stability({ iso }: { iso: Isotope }) {
       ) : (
         'Die Halbwertszeit ist noch nicht gemessen.'
       )}
+      <PlayDecay mode={shownDecay(iso.decays)} big />
     </p>
+  );
+}
+
+/** Knopf, der den Zerfall im Kern abspielt */
+function PlayDecay({ mode, big = false }: { mode: string | null; big?: boolean }) {
+  const playing = useTable((s) => s.decay.playing);
+  if (!mode || decaySteps(mode).length === 0) return null;
+  return (
+    <button
+      type="button"
+      disabled={playing}
+      onClick={() => useTable.getState().playDecay(mode)}
+      title="Zerfall im Kern zeigen (Leertaste)"
+      className={`rounded-lg bg-amber-500/20 text-amber-100 ring-1 ring-amber-400/40 transition-colors hover:bg-amber-500/30 focus-visible:outline-2 focus-visible:outline-blue-400 disabled:opacity-50 ${
+        big
+          ? 'mt-2 flex w-full items-center justify-center gap-1.5 px-3 py-1.5 text-sm font-semibold'
+          : 'shrink-0 px-1.5 py-0.5 text-xs'
+      }`}
+    >
+      <span aria-hidden="true">▶</span>
+      {big ? ' Zerfall im Kern zeigen' : <span className="sr-only">Zeigen</span>}
+    </button>
   );
 }
 
 /** Zerfallsarten mit Anteil und Tochterkern, auf den man springen kann */
 function Decays({ iso, table }: { iso: Isotope; table: IsotopeTable }) {
-  const go = (z: number, a: number) => {
-    const state = useTable.getState();
-    if (state.selectedZ !== z) state.select(z);
-    state.setIsotope(a);
-  };
+  const go = (z: number, a: number) => useTable.getState().goToIsotope(z, a);
 
   return (
     <>
@@ -195,11 +219,14 @@ function Decays({ iso, table }: { iso: Isotope; table: IsotopeTable }) {
                   : `${formatNumber(d.percent, d.percent < 1 ? 3 : 1)} %`;
           return (
             <li key={d.mode} className="rounded-lg bg-white/5 p-2 text-sm leading-snug">
-              <p>
-                <span className="mr-1 font-semibold text-white">{kind.symbol}</span>
-                <span className="text-gray-200">{kind.name}</span>
-                {share && <span className="ml-1 text-xs text-gray-400">({share})</span>}
-              </p>
+              <div className="flex items-start justify-between gap-2">
+                <p>
+                  <span className="mr-1 font-semibold text-white">{kind.symbol}</span>
+                  <span className="text-gray-200">{kind.name}</span>
+                  {share && <span className="ml-1 text-xs text-gray-400">({share})</span>}
+                </p>
+                <PlayDecay mode={d.mode} />
+              </div>
               <p className="mt-0.5 text-xs text-gray-400">{kind.explain}</p>
               {child && childElement && (
                 <p className="mt-1 text-xs text-gray-300">

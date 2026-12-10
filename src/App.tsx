@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { shownDecay } from './atom/decay';
 import { MODELS, type ModelId } from './atom/models';
 import { elementByZ, elements } from './data/elements';
 import { isotopeOf, isotopesNow, loadIsotopes } from './data/isotopes';
@@ -12,6 +13,7 @@ import { Controls } from './ui/Controls';
 import { HoverCard } from './ui/HoverCard';
 import { InfoPanel } from './ui/InfoPanel';
 import { KeyHelp } from './ui/KeyHelp';
+import { DecayCaption } from './ui/kern/DecayCaption';
 import { IsotopePanel } from './ui/kern/IsotopePanel';
 import { IsotopeStrip } from './ui/kern/IsotopeStrip';
 import { Legend } from './ui/Legend';
@@ -154,6 +156,23 @@ export default function App() {
         case 'model':
           state.setAtomModel(action.model);
           break;
+        case 'decay': {
+          const list = state.selectedZ === null ? undefined : isotopesNow()?.get(state.selectedZ);
+          const iso = list ? isotopeOf(list, state.isotopeA) : undefined;
+          if (!iso) break;
+          const mode = shownDecay(iso.decays);
+          const name = `${elementByZ(iso.z)?.name ?? ''}-${iso.a}`;
+          if (mode) state.playDecay(mode);
+          else if (!state.decay.playing) {
+            state.setDecayCaption(
+              iso.stable
+                ? `${name} ist stabil: Dieser Kern zerfällt nicht.`
+                : `Wie ${name} zerfällt, lässt sich hier nicht zeigen.`,
+              false,
+            );
+          }
+          break;
+        }
         case 'isotope': {
           if (state.selectedZ === null) break;
           const next = stepIsotope(state.selectedZ, state.isotopeA, action.step);
@@ -235,7 +254,7 @@ export default function App() {
         </h1>
         <p className="mt-1 hidden text-xs text-gray-400 sm:block md:text-sm">
           {inKern
-            ? '← → Isotop · ↑ zurück zum Atom · ⇧← ⇧→ Element · Esc: Periodensystem'
+            ? '← → Isotop · Leertaste: Zerfall · ↑ zurück zum Atom · ⇧← ⇧→ Element'
             : inDetail
               ? '← → Atommodell · ↓ zum Kern · ↑ zurück · ⇧← ⇧→ Element'
               : 'Klicke auf ein Element oder suche mit / · Pfeiltasten wandern · Enter: Atom · K: Kern'}
@@ -278,6 +297,7 @@ export default function App() {
               {inKern ? <IsotopeStrip element={selected} /> : <ModelTimeline />}
             </div>
             {inKern ? <IsotopePanel element={selected} /> : <AtomPanel element={selected} />}
+            {inKern && <DecayCaption />}
           </>
         ) : (
           <>

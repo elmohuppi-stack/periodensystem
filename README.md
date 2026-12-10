@@ -11,8 +11,8 @@ Foto und Steckbrief öffnen.
 > auf einzelne Elemente. Aus Phase 2 sind die ersten beiden Teile fertig: die
 > Atomansicht mit sechs Atommodellen bis zu den Orbitalen und die Animation des
 > Aufbauprinzips. Dazu kommen die Spektren aller Elemente aus der NIST-Datenbank.
-> Aus Phase 3 ist der erste Teil fertig: der Kern mit allen bekannten Isotopen
-> aus der IAEA-Datenbank. Wie es weitergeht, steht in [PLAN.md](PLAN.md).
+> Phase 3 ist fertig: der Kern mit allen bekannten Isotopen aus der
+> IAEA-Datenbank, Zerfälle zum Zusehen und eine Halbwertszeit-Simulation. Wie es weitergeht, steht in [PLAN.md](PLAN.md).
 
 ## Funktionen
 
@@ -81,6 +81,17 @@ Foto und Steckbrief öffnen.
   - *Zerfall:* jede Zerfallsart mit Anteil und einem Satz dazu, was im Kern
     passiert. Der Tochterkern ist ein Link, so lässt sich etwa die
     Zerfallsreihe von Uran-238 bis zum Blei verfolgen.
+  - *Zerfall zum Zusehen:* „Zerfall im Kern zeigen“ (oder Leertaste) spielt ihn
+    im Kern ab, mit Bildunterschrift zu jedem Schritt. Bei Alpha fliegt ein
+    Heliumkern heraus, bei Beta wird ein Neutron zum Proton (oder umgekehrt)
+    und Elektron oder Positron und Neutrino fliegen davon, beim
+    Elektroneneinfang kommt ein Elektron herein. Danach folgt oft ein
+    Gammablitz. Bei der Spontanspaltung zerbricht der Kern in zwei Bruchstücke.
+    Am Ende wird der Kern zum Tochterkern, so lässt sich eine ganze
+    Zerfallsreihe Schritt für Schritt abspielen.
+  - *Halbwertszeit erleben:* 1000 Kerne zerfallen zufällig, eine
+    Halbwertszeit dauert 2 Sekunden. Darunter wächst die Kurve der übrigen
+    Kerne neben der erwarteten, mit der echten Zeit dazu.
   - *Geschichten* zu 32 bekannten Isotopen, von Deuterium über Kohlenstoff-14
     bis Oganesson-294.
   - *Bindungsenergie-Kurve* aller Elemente mit dem Gipfel bei Eisen und Nickel
@@ -95,7 +106,7 @@ Foto und Steckbrief öffnen.
   - *Atom:* ← und → wechseln das Modell, 1 bis 6 sowie Pos1 und Ende springen
     direkt. ↓ führt tiefer zum Kern, ↑ oder die Rücktaste zurück.
   - *Kern:* ← und → wechseln das Isotop, Pos1 und Ende springen zum leichtesten
-    und schwersten. ↑ führt zurück zum Atom.
+    und schwersten. Leertaste oder Z zeigt den Zerfall. ↑ führt zurück zum Atom.
   - In Atom und Kern blättern ⇧← und ⇧→ (oder Bild↑ und Bild↓) zum
     Nachbarelement, Escape führt ganz zurück zum Periodensystem.
 - **Tabelle:** Alle Elemente stehen auch als HTML-Tabelle bereit, sortierbar
@@ -181,6 +192,7 @@ src/
     orbitals.ts         Slater-Regeln, wasserstoffähnliche Orbitale, Punktwolken
     aufbau.ts           Madelung-Reihenfolge, Hundsche Regel, Ausnahmen
     nucleus.ts          Plätze von Protonen und Neutronen in der Kernansicht
+    decay.ts            Schritte jeder Zerfallsart, zufällige Zerfallszeiten
   scene/              3D-Szene (React Three Fiber)
     Tiles.tsx           Alle Kacheln als zwei InstancedMeshes, Vorderseite im Shader
     labelAtlas.ts       Beschriftung aller Kacheln in einer Textur
@@ -189,10 +201,10 @@ src/
     atom/AtomScene.tsx  Das Atom: Elektronen, Kern, Bahnen, Schalen, Teilchen, Licht
     atom/OrbitalCloud.tsx  Orbitale als Punktwolke im Shader
     atom/OrbitalShape.tsx  Form eines einzelnen Orbitals als Fläche
-    atom/NucleusScene.tsx  Der Kern: Neutronen fliegen beim Isotopwechsel herein und hinaus
+    atom/NucleusScene.tsx  Der Kern: Teilchen kommen und gehen, Zerfälle als Animation
   ui/                 Oberfläche: Suche, Leiste, Legende, Infofeld, Kurzinfo, Tabelle, Spektrum
     atom/               Kopf, Zeitleiste, Infofeld, Energiediagramm, Orbitale und Kästchen-Schema
-    kern/               Isotopen-Leiste, Infofeld zum Isotop, Bindungsenergie-Kurve
+    kern/               Isotopen-Leiste, Infofeld, Bindungsenergie, Halbwertszeit-Simulation
   keyboard.ts         Welche Taste in welcher Ansicht was tut (getestet)
   store.ts            Gemeinsamer Zustand (zustand)
   App.tsx             Setzt alles zusammen, Tastatur und Adressanker
