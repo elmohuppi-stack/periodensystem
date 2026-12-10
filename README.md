@@ -73,7 +73,9 @@ Vor einem Commit sollten `lint`, `typecheck` und `test` grün sein.
 ## In der Spielesammlung
 
 Ausgeliefert wird das Periodensystem wie das Sonnensystem in der
-Spielesammlung, unter `games.elmarhepp.de/games/periodensystem/`. Dort liegt
+Spielesammlung, unter
+[games.elmarhepp.de/games/periodensystem/](https://games.elmarhepp.de/games/periodensystem/).
+Die Übersicht der Sammlung zeigt es als eigene Kachel. Dort liegt
 nur der fertige Build mit relativen Pfaden. Die Links „← Alle Spiele“,
 Impressum und Datenschutz im Kopf zeigen deshalb auf die Sammlung.
 
@@ -85,7 +87,7 @@ git push && ./deploy.sh main elmarhepp
 ```
 
 Das Repo `games` muss dazu neben diesem liegen. Im Commit dort den Commit von
-hier nennen. Die Spielesammlung verlinkt das Periodensystem noch nicht.
+hier nennen.
 
 ## Aufbau
 

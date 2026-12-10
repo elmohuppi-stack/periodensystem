@@ -212,7 +212,7 @@ unter `games.elmarhepp.de/games/periodensystem/` (`npm run to-games`). Kopf mit
 - Für wen ist die Seite gedacht: Schüler, allgemein Interessierte oder Fachleute?
   Das bestimmt die Tiefe der Texte ab Phase 2.
 - Nur Deutsch oder später zweisprachig?
-- Soll die Spielesammlung das Periodensystem auf ihrer Übersicht verlinken?
 
-Entschieden: Ausgeliefert wird in der Spielesammlung, der Stil ist dunkel und
-„kosmisch“ wie beim Sonnensystem.
+Entschieden: Ausgeliefert wird in der Spielesammlung, mit eigener Kachel auf
+ihrer Übersicht (live seit Dezember 2026). Der Stil ist dunkel und „kosmisch“
+wie beim Sonnensystem.
