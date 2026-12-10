@@ -17,6 +17,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "data": "python3 scripts/fetch-elements.py",
+    "data:spectra": "python3 scripts/fetch-spectra.py",
     "to-games": "bash scripts/to-games.sh"
   },
   "dependencies": {

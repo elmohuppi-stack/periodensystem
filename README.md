@@ -10,7 +10,8 @@ Foto und Steckbrief öffnen.
 > Dazu kommen ein Infofeld, eine Suche, eine Tabellenansicht und Links direkt
 > auf einzelne Elemente. Aus Phase 2 sind die ersten beiden Teile fertig: die
 > Atomansicht mit sechs Atommodellen bis zu den Orbitalen und die Animation des
-> Aufbauprinzips. Wie es weitergeht, steht in [PLAN.md](PLAN.md).
+> Aufbauprinzips. Dazu kommen die Spektren aller Elemente aus der NIST-Datenbank.
+> Wie es weitergeht, steht in [PLAN.md](PLAN.md).
 
 ## Funktionen
 
@@ -34,6 +35,9 @@ Foto und Steckbrief öffnen.
   - Zustand, Dichte, Schmelz- und Siedepunkt (in °C und K)
   - Elektronegativität, Atomradius, Ionisierungsenergie und Elektronenaffinität
   - Oxidationsstufen und Entdeckungsjahr
+  - das sichtbare Spektrum: als helle Linien („Leuchten“) oder als dunkle
+    Linien im Regenbogen („Schlucken“), mit Wellenlänge und Farbe unter dem
+    Zeiger
 
   Mit ← und → blättert man zum Nachbarn.
 - **Atomansicht:** „Ins Atom“ im Infofeld (oder Enter) fliegt in die Kachel
@@ -48,7 +52,9 @@ Foto und Steckbrief öffnen.
   - *Bohr:* Bahnen in einer Ebene. Ein Klick auf ein Elektron oder „Elektron
     anregen“ lässt es nach außen springen und zurückfallen, dabei sendet es Licht
     aus. Bei Wasserstoff stimmen Wellenlänge und Farbe, ein Energiediagramm
-    zeigt die Sprünge. Bei allen anderen Elementen ist der Sprung schematisch.
+    zeigt die Sprünge. Darunter steht das gemessene Spektrum von Wasserstoff,
+    das zuletzt ausgesandte Licht ist darin markiert. Bei allen anderen
+    Elementen ist der Sprung schematisch, das echte Spektrum steht daneben.
   - *Schalenmodell:* Kugelschalen K bis Q, die äußerste grün, dazu eine Tabelle
     mit den Elektronen je Schale.
   - *Orbitalmodell:* Punktwolken aus der Aufenthaltswahrscheinlichkeit, farbig
@@ -96,6 +102,7 @@ npm run dev         # Entwicklungsserver auf http://localhost:3001
 | `npm run lint` | Lint und Formatierung prüfen |
 | `npm run format` | Lint- und Formatierungsfehler automatisch beheben |
 | `npm run data` | Elementdaten und Fotos neu holen (siehe unten) |
+| `npm run data:spectra` | Spektrallinien neu holen (siehe unten) |
 | `npm run to-games` | Prüfen, bauen und in die Spielesammlung kopieren (siehe unten) |
 
 Vor einem Commit sollten `lint`, `typecheck` und `test` grün sein.
@@ -129,6 +136,8 @@ src/
     properties.ts     Eigenschaften für die Säulen: Wert, Format, Skala
     tiles.ts          Farbe, Höhe und Wert jeder Kachel
     colorScale.ts     Blaue Farbskala für Werte
+    spectra.json      Sichtbare Spektrallinien (erzeugt von scripts/fetch-spectra.py)
+    spectra.ts        Zugriff auf die Linien
   layout/             Reine Rechnung ohne Three.js, deshalb getestet
     grid.ts             Periode, Gruppe, Block, Zellen, Nachbarn für die Pfeiltasten
     layouts.ts          Plätze der Kacheln je Layout
@@ -150,13 +159,14 @@ src/
     atom/AtomScene.tsx  Das Atom: Elektronen, Kern, Bahnen, Schalen, Teilchen, Licht
     atom/OrbitalCloud.tsx  Orbitale als Punktwolke im Shader
     atom/OrbitalShape.tsx  Form eines einzelnen Orbitals als Fläche
-  ui/                 Oberfläche: Suche, Leiste, Legende, Infofeld, Kurzinfo, Tabelle
+  ui/                 Oberfläche: Suche, Leiste, Legende, Infofeld, Kurzinfo, Tabelle, Spektrum
     atom/               Kopf, Zeitleiste, Infofeld, Energiediagramm, Orbitale und Kästchen-Schema
   store.ts            Gemeinsamer Zustand (zustand)
   App.tsx             Setzt alles zusammen, Tastatur und Adressanker
 public/images/elements/  Fotos, 400 Pixel breit
 scripts/
   fetch-elements.py   Daten und Fotos holen und aufbereiten
+  fetch-spectra.py    Spektrallinien von NIST holen
   to-games.sh         Build in die Spielesammlung kopieren
 ```
 
@@ -180,8 +190,9 @@ Sonnensystem.
 ## Daten und Fotos
 
 `npm run data` holt alles neu und schreibt `src/data/elements.json` und
-`public/images/elements/`. Die Rohantworten liegen in `scripts/.cache/`, das
-nicht im Repo ist. Zum erneuten Holen den Ordner löschen.
+`public/images/elements/`. `npm run data:spectra` holt die Spektrallinien und
+schreibt `src/data/spectra.json`. Die Rohantworten liegen in `scripts/.cache/`,
+das nicht im Repo ist. Zum erneuten Holen den Ordner löschen.
 
 - **Eigenschaften:** [PubChem Periodic Table](https://pubchem.ncbi.nlm.nih.gov/periodic-table/)
   (NIH/NLM), unverändert übernommen. Die Werte schwerer Elemente sind oft
@@ -199,6 +210,13 @@ nicht im Repo ist. Zum erneuten Holen den Ordner löschen.
     allgemeine Laborfotos. Dort steht ein Hinweis statt eines Fotos.
   - Bildunterschriften gibt es dort, wo ein Foto nicht einfach ein Stück des
     Elements zeigt, zum Beispiel leuchtende Gase in Röhren.
+- **Spektrallinien:** [NIST Atomic Spectra Database](https://physics.nist.gov/asd)
+  (Kramida, Ralchenko, Reader und NIST ASD Team). Je Element die Linien des
+  neutralen Atoms zwischen 380 und 750 nm mit gemessener relativer Intensität,
+  Wellenlängen in Luft. Linien, die weniger als 0,08 nm auseinanderliegen,
+  verschmelzen, es bleiben höchstens 80 je Element. Die Intensitäten stammen
+  aus verschiedenen Messungen und sind nur innerhalb eines Elements
+  vergleichbar.
 - **Gruppe 3:** Sie besteht aus Sc, Y, Lu und Lr, wie es die IUPAC 2021
   empfiehlt. Die f-Zeilen reichen von La bis Yb und von Ac bis No.
 

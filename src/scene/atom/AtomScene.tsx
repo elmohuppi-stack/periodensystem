@@ -293,6 +293,7 @@ export function AtomScene({ element: e }: AtomSceneProps) {
           label: jump.photon ? jump.photon.label : `Energie aufgenommen: ${jump.from} → ${jump.to}`,
           color: jump.photon ? jump.photon.color : '#9ca3af',
           photon: jump.photon !== null,
+          wavelength: jump.photon?.wavelength ?? null,
         });
       }
       if (t >= exc.end + PHOTON_LIFE) sim.excitation = null;

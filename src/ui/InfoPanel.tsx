@@ -8,6 +8,7 @@ import {
   STATE_LABEL,
 } from '../data/elements';
 import { ANCIENT_YEAR, type PropertyId, propertyDef } from '../data/properties';
+import { spectrumOf } from '../data/spectra';
 import { block, group, period } from '../layout/grid';
 import { useTable } from '../store';
 import {
@@ -17,6 +18,7 @@ import {
   formatNumber,
   isPredicted,
 } from './format';
+import { SpectrumSection } from './Spectrum';
 
 interface InfoPanelProps {
   element: ChemElement;
@@ -132,6 +134,10 @@ export function InfoPanel({ element: e, onClose }: InfoPanelProps) {
           active={property === 'discovered'}
         />
       </dl>
+
+      <div className="mt-3">
+        <SpectrumSection key={e.z} z={e.z} name={e.name} lines={spectrumOf(e.z)} />
+      </div>
 
       <nav aria-label="Blättern" className="mt-3 flex justify-between gap-2 text-xs">
         {previous ? (

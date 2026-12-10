@@ -13,6 +13,8 @@ export interface JumpEntry {
   to: number;
   label: string;
   color: string;
+  /** Wellenlänge des Lichts in nm, nur bei Wasserstoff berechnet */
+  wavelength: number | null;
   /** Sprung nach innen, bei dem Licht ausgesandt wird */
   photon: boolean;
 }

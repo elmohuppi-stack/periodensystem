@@ -3,8 +3,10 @@ import { SHELL_LETTERS, shellCapacity, shellCounts } from '../../atom/configurat
 import { massNumber } from '../../atom/geometry';
 import { adjacentModel, modelInfo } from '../../atom/models';
 import type { ChemElement } from '../../data/elements';
+import { lineNear, spectrumOf } from '../../data/spectra';
 import { useTable } from '../../store';
 import { formatNumber } from '../format';
+import { SpectrumSection } from '../Spectrum';
 import { EnergyDiagram } from './EnergyDiagram';
 import { AufbauControls, OrbitalDetail } from './Orbitals';
 
@@ -75,14 +77,21 @@ export function AtomPanel({ element: e }: { element: ChemElement }) {
 
         {model !== 'dalton' && model !== 'thomson' && (
           <p className="mt-3 border-t border-white/10 pt-2 text-[11px] leading-snug text-gray-500">
-            Kern: {e.z} {e.z === 1 ? 'Proton' : 'Protonen'} (rot) und etwa {massNumber(e) - e.z}{' '}
-            Neutronen (grau). Nicht maßstabsgetreu: Wäre das Atom ein Fußballstadion, wäre der Kern
-            so groß wie ein Stecknadelkopf.
+            Kern: {nucleusText(e)}. Nicht maßstabsgetreu: Wäre das Atom ein Fußballstadion, wäre der
+            Kern so groß wie ein Stecknadelkopf.
           </p>
         )}
       </div>
     </aside>
   );
+}
+
+/** „26 Protonen (rot) und etwa 30 Neutronen (grau)“; Wasserstoff hat meist kein Neutron */
+function nucleusText(e: ChemElement): string {
+  const neutrons = massNumber(e) - e.z;
+  const protons = e.z === 1 ? '1 Proton (rot)' : `${e.z} Protonen (rot)`;
+  if (neutrons === 0) return `${protons}, meist ohne Neutron`;
+  return `${protons} und etwa ${neutrons} ${neutrons === 1 ? 'Neutron' : 'Neutronen'} (grau)`;
 }
 
 /** Was im gewählten Modell gerade zu sehen ist */
@@ -125,7 +134,12 @@ function ModelDetail({ element: e }: { element: ChemElement }) {
           </p>
         </div>
       );
-    case 'bohr':
+    case 'bohr': {
+      // Das zuletzt ausgesandte sichtbare Licht im gemessenen Spektrum markieren
+      const lastLight = [...jumps]
+        .reverse()
+        .find((j) => j.wavelength !== null && j.wavelength >= 380 && j.wavelength <= 750);
+      const lines = spectrumOf(e.z);
       return (
         <div className={box}>
           {e.z === 1 ? (
@@ -135,16 +149,40 @@ function ModelDetail({ element: e }: { element: ChemElement }) {
                 = 1, ist es ultraviolett und unsichtbar (Lyman-Serie).
               </p>
               <EnergyDiagram jumps={jumps} />
+              <p className="mt-3 mb-1 text-xs text-gray-300">
+                Gemessen: Die vier sichtbaren Linien von Wasserstoff sind genau Bohrs Sprünge auf n
+                = 2.{' '}
+                {lastLight?.wavelength && lineNear(lines, lastLight.wavelength)
+                  ? 'Das gelbe Dreieck zeigt das letzte Licht.'
+                  : 'Rege das Elektron an und sieh, welche Linie es trifft.'}
+              </p>
+              <SpectrumSection
+                z={e.z}
+                name={e.name}
+                lines={lines}
+                highlight={lastLight?.wavelength ?? null}
+                bare
+              />
             </>
           ) : (
-            <p>
-              Bohrs Formel gilt genau nur für Wasserstoff mit seinem einen Elektron. Bei {e.name}{' '}
-              ist der Sprung deshalb nur schematisch, das Licht weiß statt in seiner echten Farbe.
-              Wähle Wasserstoff (H), um echte Farben und Energien zu sehen.
-            </p>
+            <>
+              <p>
+                Bohrs Formel gilt genau nur für Wasserstoff mit seinem einen Elektron. Bei {e.name}{' '}
+                ist der Sprung deshalb nur schematisch, das Licht weiß statt in seiner echten Farbe.
+                Wähle Wasserstoff (H), um echte Farben und Energien zu sehen.
+              </p>
+              {lines.length > 0 && (
+                <p className="mt-2 mb-1 text-xs text-gray-300">
+                  So sieht das echte Licht von {e.name} aus. Diese vielen Linien erklärt erst die
+                  Quantenmechanik.
+                </p>
+              )}
+              <SpectrumSection z={e.z} name={e.name} lines={lines} bare />
+            </>
           )}
         </div>
       );
+    }
     case 'orbitale':
       return <OrbitalDetail element={e} />;
     case 'schalen':

@@ -203,7 +203,7 @@ unter `games.elmarhepp.de/games/periodensystem/` (`npm run to-games`). Kopf mit
 | 1 – Fundament ✅ | Datenpipeline, 3D-Tabelle, 3 Layouts (klassisch, lang, Spirale) mit Übergängen, Eigenschafts-Landschaft, Detailpanel mit Eigenschaften und Foto, Suche, Tabelle | Fertig (Dezember 2026) |
 | 2a – Atommodelle ✅ | Atomansicht mit Flug in die Kachel. Dalton, Thomson, Rutherford mit Streuversuch, Bohr mit Sprüngen und Licht (Wasserstoff mit echten Energien und Energiediagramm), Schalenmodell. Weiches Überblenden zwischen den Modellen | Fertig und live (Dezember 2026) |
 | 2b – Orbitale ✅ | Orbitalmodell als Punktwolken (Slater-Näherung), einzelne Orbitale mit ihrer Form, Aufbauprinzip-Animation mit Kästchen-Schema und Ausnahmen | Fertig und live (Dezember 2026) |
-| 2c – Spektren | Spektrallinien aller Elemente (NIST), Verbindung zum Bohr-Modell | Licht als Fingerabdruck |
+| 2c – Spektren ✅ | Spektrallinien aller Elemente (NIST) als Leuchten und Schlucken, im Infofeld und im Bohr-Modell, das Licht aus Bohrs Sprüngen im gemessenen Spektrum markiert | Fertig (Dezember 2026), noch nicht live |
 | 3 – Kern | Isotopen-Leiste, 3D-Kern, Zerfallsanimationen, Halbwertszeit-Simulation | Isotope auf Wunsch |
 | 4 – Weite Sicht | Nuklidkarte als Landschaft, Zeitleiste, Temperaturregler, Nukleosynthese | Die Zusammenhänge |
 | 5 – Geschichten | Scrollytelling-Touren, Baukasten, Quiz, Feinschliff mobil und barrierefrei | Fertig für die Homepage |
