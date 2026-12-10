@@ -6,8 +6,9 @@ import { useTable } from '../store';
 export function Controls() {
   const layout = useTable((s) => s.layout);
   const property = useTable((s) => s.property);
+  const slider = useTable((s) => s.slider);
   const tableOpen = useTable((s) => s.tableOpen);
-  const { setLayout, setProperty, setTableOpen } = useTable.getState();
+  const { setLayout, setProperty, setSlider, setTableOpen } = useTable.getState();
 
   return (
     <div className="flex flex-wrap items-center gap-1.5 md:gap-2">
@@ -37,8 +38,16 @@ export function Controls() {
       <label className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/50 py-1 pr-1 pl-3 text-xs text-gray-400 backdrop-blur-md">
         <span className="hidden sm:inline">Zeige</span>
         <select
-          value={property ?? ''}
-          onChange={(e) => setProperty((e.target.value || null) as PropertyId | null)}
+          value={slider ? `regler:${slider}` : (property ?? '')}
+          onChange={(e) => {
+            const value = e.target.value;
+            if (value === 'regler:temperatur' || value === 'regler:zeit') {
+              setSlider(value === 'regler:temperatur' ? 'temperatur' : 'zeit');
+            } else {
+              setSlider(null);
+              setProperty((value || null) as PropertyId | null);
+            }
+          }}
           className="cursor-pointer rounded-lg bg-white/10 px-2 py-1 text-xs text-white focus-visible:outline-2 focus-visible:outline-blue-400"
         >
           <option value="" className="bg-[#0f0f2e]">
@@ -50,6 +59,14 @@ export function Controls() {
                 {p.label}
               </option>
             ))}
+          </optgroup>
+          <optgroup label="Mit Regler" className="bg-[#0f0f2e]">
+            <option value="regler:temperatur" className="bg-[#0f0f2e]">
+              Temperatur: fest, flüssig, gasförmig
+            </option>
+            <option value="regler:zeit" className="bg-[#0f0f2e]">
+              Zeitreise: Entdeckung der Elemente
+            </option>
           </optgroup>
         </select>
       </label>

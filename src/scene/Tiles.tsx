@@ -13,7 +13,7 @@ import {
   Vector3,
 } from 'three';
 import { elements } from '../data/elements';
-import { tileLooks } from '../data/tiles';
+import { sliderKey, sliderLooks, tileLooks } from '../data/tiles';
 import { longColumn } from '../layout/grid';
 import { layoutInfo, placements, scattered } from '../layout/layouts';
 import { TileMotion } from '../layout/motion';
@@ -89,10 +89,17 @@ export function Tiles() {
   const label = useRef<InstancedMesh>(null);
   const layout = useTable((s) => s.layout);
   const property = useTable((s) => s.property);
+  const slider = useTable((s) => s.slider);
+  /** Ändert sich nur, wenn der Regler das Bild der Kacheln wirklich ändert */
+  const key = useTable((s) => sliderKey(s.slider, s.kelvin, s.year));
   const gl = useThree((s) => s.gl);
   const maxHeight = layoutInfo(layout).maxHeight;
 
-  const looks = useMemo(() => tileLooks(property, maxHeight), [property, maxHeight]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: key fasst Temperatur und Jahr zusammen
+  const looks = useMemo(() => {
+    const { kelvin, year } = useTable.getState();
+    return slider ? sliderLooks(slider, kelvin, year) : tileLooks(property, maxHeight);
+  }, [property, maxHeight, slider, key]);
   const atlas = useMemo(() => createLabelAtlas(), []);
   const motion = useMemo(() => new TileMotion(scattered(COUNT)), []);
   const clock = useRef(0);
@@ -103,6 +110,10 @@ export function Tiles() {
     () => ({
       height: new Float32Array(COUNT).fill(0.3),
       lift: new Float32Array(COUNT),
+      /** Anteile der Bewegung: flüssig, gasförmig, noch nicht entdeckt (0 bis 1) */
+      fluid: new Float32Array(COUNT),
+      gas: new Float32Array(COUNT),
+      hidden: new Float32Array(COUNT),
       color: Array.from({ length: COUNT }, () => new Color('#000000')),
     }),
     [],
@@ -189,6 +200,8 @@ export function Tiles() {
   const up = useMemo(() => new Vector3(0, 1, 0), []);
   const normal = useMemo(() => new Vector3(), []);
   const shaded = useMemo(() => new Color(), []);
+  const tilt = useMemo(() => new Quaternion(), []);
+  const sideways = useMemo(() => new Vector3(1, 0, 0), []);
 
   useFrame((state, delta) => {
     const now = state.clock.elapsedTime;
@@ -200,6 +213,7 @@ export function Tiles() {
     const { selectedZ, hoveredZ, highlight } = useTable.getState();
     const dims = geometries.face.getAttribute('aDim') as InstancedBufferAttribute;
     const glows = geometries.face.getAttribute('aGlow') as InstancedBufferAttribute;
+    const wave = prefersReducedMotion() ? 0 : 1;
 
     for (let i = 0; i < COUNT; i++) {
       const e = elements[i];
@@ -214,7 +228,15 @@ export function Tiles() {
       const lift = damp(live.lift[i] as number, liftTarget, 10, dt);
       live.lift[i] = lift;
 
-      const dimTarget = highlight !== null && e.category !== highlight ? 1 : 0;
+      const kind = look.motion ?? 'ruhig';
+      const fluid = damp(live.fluid[i] as number, kind === 'fluessig' ? 1 : 0, 3, dt);
+      const gas = damp(live.gas[i] as number, kind === 'gas' ? 1 : 0, 2, dt);
+      const hidden = damp(live.hidden[i] as number, kind === 'verborgen' ? 1 : 0, 4, dt);
+      live.fluid[i] = fluid;
+      live.gas[i] = gas;
+      live.hidden[i] = hidden;
+
+      const dimTarget = Math.max(highlight !== null && e.category !== highlight ? 1 : 0, hidden);
       const dim = damp(dims.getX(i), dimTarget, 8, dt);
       dims.setX(i, dim);
       const glowTarget = z === selectedZ ? 1 : z === hoveredZ ? 0.6 : 0;
@@ -225,14 +247,30 @@ export function Tiles() {
 
       quat.setFromAxisAngle(up, place.ry);
       normal.set(0, 0, 1).applyQuaternion(quat);
-      pos.set(place.x, place.y, place.z).addScaledVector(normal, lift);
-      scale.set(1, 1, height);
+      // Flüssig: wabern und leicht kippen. Gasförmig: nach vorn schweben und treiben.
+      const bob =
+        fluid * (0.08 + 0.07 * Math.sin(now * 2.6 + i * 1.7) * wave) +
+        gas * (1.5 + 0.35 * Math.sin(now * 0.9 + i * 2.3) * wave);
+      pos.set(place.x, place.y, place.z).addScaledVector(normal, lift + bob);
+      if (gas > 0.001 && wave) {
+        pos.x += gas * 0.16 * Math.sin(now * 0.7 + i * 1.3);
+        pos.y += gas * 0.16 * Math.cos(now * 0.6 + i * 2.1);
+      }
+      if (fluid > 0.001 && wave) {
+        quat.multiply(
+          tilt.setFromAxisAngle(sideways, fluid * 0.14 * Math.sin(now * 1.9 + i * 0.8)),
+        );
+        normal.set(0, 0, 1).applyQuaternion(quat);
+      }
+      // Noch nicht entdeckt: klein und flach
+      const size = 1 - 0.55 * hidden;
+      scale.set(size, size, height * (1 - 0.6 * hidden));
       bodyMesh.setMatrixAt(i, matrix.compose(pos, quat, scale));
       shaded.copy(color).multiplyScalar(1 - 0.78 * dim);
       bodyMesh.setColorAt(i, shaded);
 
-      pos.addScaledVector(normal, height + 0.004);
-      scale.set(1, 1, 1);
+      pos.addScaledVector(normal, height * (1 - 0.6 * hidden) + 0.004);
+      scale.set(size, size, 1);
       faceMesh.setMatrixAt(i, matrix.compose(pos, quat, scale));
       faceMesh.setColorAt(i, color);
     }

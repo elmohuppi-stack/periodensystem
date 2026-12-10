@@ -263,7 +263,7 @@
     "meltingPoint": 53.53,
     "boilingPoint": 85.03,
     "density": 0.001696,
-    "discovered": 1670,
+    "discovered": 1886,
     "image": {
       "src": "images/elements/9.jpg",
       "width": 400,
@@ -385,7 +385,7 @@
     "meltingPoint": 933.437,
     "boilingPoint": 2792.0,
     "density": 2.7,
-    "discovered": null,
+    "discovered": 1825,
     "image": {
       "src": "images/elements/13.jpg",
       "width": 400,
@@ -415,7 +415,7 @@
     "meltingPoint": 1687.0,
     "boilingPoint": 3538.0,
     "density": 2.3296,
-    "discovered": 1854,
+    "discovered": 1823,
     "image": {
       "src": "images/elements/14.jpg",
       "width": 400,
@@ -597,7 +597,7 @@
     "meltingPoint": 1115.0,
     "boilingPoint": 1757.0,
     "density": 1.54,
-    "discovered": null,
+    "discovered": 1808,
     "image": {
       "src": "images/elements/20.jpg",
       "width": 400,

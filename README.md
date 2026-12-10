@@ -12,7 +12,8 @@ Foto und Steckbrief öffnen.
 > Atomansicht mit sechs Atommodellen bis zu den Orbitalen und die Animation des
 > Aufbauprinzips. Dazu kommen die Spektren aller Elemente aus der NIST-Datenbank.
 > Phase 3 ist fertig: der Kern mit allen bekannten Isotopen aus der
-> IAEA-Datenbank, Zerfälle zum Zusehen und eine Halbwertszeit-Simulation. Wie es weitergeht, steht in [PLAN.md](PLAN.md).
+> IAEA-Datenbank, Zerfälle zum Zusehen und eine Halbwertszeit-Simulation. Aus
+> Phase 4 gibt es den Temperaturregler und die Zeitreise durch die Entdeckungen. Wie es weitergeht, steht in [PLAN.md](PLAN.md).
 
 ## Funktionen
 
@@ -29,6 +30,16 @@ Foto und Steckbrief öffnen.
   Schmelzpunkt, Siedepunkt und Entdeckungsjahr.
   - Höhe und Helligkeit zeigen den Wert, die Kamera schaut dann schräg von oben.
   - Elemente ohne Messwert bleiben flach und grau.
+- **Temperaturregler** (unter „Zeige“, 0 bis 6000 K): Jede Kachel zeigt, ob das
+  Element bei dieser Temperatur und normalem Luftdruck fest, flüssig oder
+  gasförmig ist. Flüssige Kacheln wabern, gasförmige schweben nach vorn.
+  Knöpfe springen zu Vergleichswerten vom absoluten Nullpunkt bis zur
+  Sonnenoberfläche. Bei Raumtemperatur sieht man: Nur Brom und Quecksilber
+  sind flüssig.
+- **Zeitreise** (unter „Zeige“): Die Elemente erscheinen in der Reihenfolge
+  ihrer Entdeckung, von der Antike bis 2010. 15 Ereignisse erzählen, warum sie
+  in Schüben kamen, von Hennig Brands Phosphor über Mendelejews Lücken bis zur
+  vollen siebten Periode. „Abspielen“ läuft durch und hält an jedem Ereignis.
 - **Infofeld:** Ein Klick auf eine Kachel lässt die Kamera hinfliegen. Das
   Infofeld zeigt:
   - ein Foto mit Namensnennung
@@ -171,7 +182,9 @@ src/
     elements.json     Die 118 Elemente (erzeugt von scripts/fetch-elements.py)
     elements.ts       Typen, Kategorien mit Farben, Quellen
     properties.ts     Eigenschaften für die Säulen: Wert, Format, Skala
-    tiles.ts          Farbe, Höhe und Wert jeder Kachel
+    tiles.ts          Farbe, Höhe, Wert und Bewegung jeder Kachel
+    states.ts         Fest, flüssig oder gasförmig bei einer Temperatur
+    history.ts        Ereignisse der Zeitreise
     colorScale.ts     Blaue Farbskala für Werte
     spectra.json      Sichtbare Spektrallinien (erzeugt von scripts/fetch-spectra.py)
     spectra.ts        Zugriff auf die Linien
@@ -269,6 +282,11 @@ das nicht im Repo ist. Zum erneuten Holen den Ordner löschen.
   Je Isotop Halbwertszeit, natürliche Häufigkeit, Zerfallsarten mit Anteil,
   Bindungsenergie, Spin und Entdeckungsjahr, zusammen 3383 Isotope. Die Datei
   lädt erst, wenn man einen Kern öffnet.
+- **Entdeckungsjahre:** von PubChem, mit vier Korrekturen in
+  `scripts/fetch-elements.py`: Aluminium (1825) und Calcium (1808) standen dort
+  als „seit der Antike“ bekannt, Fluor mit 1670 statt 1886 und Silicium mit
+  1854 statt 1823. Es gilt jeweils das Jahr, in dem das Element zum ersten Mal
+  rein dargestellt wurde.
 - **Gruppe 3:** Sie besteht aus Sc, Y, Lu und Lr, wie es die IUPAC 2021
   empfiehlt. Die f-Zeilen reichen von La bis Yb und von Ac bis No.
 

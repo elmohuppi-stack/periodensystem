@@ -76,6 +76,17 @@ CAPTIONS = {
     100: "Eine Legierung aus Fermium und Ytterbium",
 }
 
+# Entdeckungsjahre, bei denen PubChem offensichtlich danebenliegt: Aluminium und Calcium
+# stehen dort als „seit der Antike“ bekannt (gemeint sind wohl Alaun und Kalk), Fluor mit
+# dem Jahr, in dem man mit Flussspat Glas ätzte. Hier gilt das Jahr, in dem das Element
+# erstmals rein dargestellt wurde.
+DISCOVERY_FIX = {
+    13: 1825,  # Aluminium: Ørsted
+    14: 1823,  # Silicium: Berzelius (PubChem: 1854, Deville)
+    9: 1886,  # Fluor: Moissan
+    20: 1808,  # Calcium: Davy
+}
+
 CATEGORY = {
     "Alkali metal": "alkali",
     "Alkaline earth metal": "erdalkali",
@@ -294,7 +305,7 @@ def main() -> None:
                 "meltingPoint": num(row["MeltingPoint"]),
                 "boilingPoint": num(row["BoilingPoint"]),
                 "density": num(row["Density"]),
-                "discovered": None if year == "Ancient" else int(year),
+                "discovered": DISCOVERY_FIX.get(z, None if year == "Ancient" else int(year)),
                 "image": image,
             }
         )

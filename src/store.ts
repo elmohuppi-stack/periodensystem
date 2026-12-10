@@ -1,8 +1,13 @@
 import { create } from 'zustand';
 import type { ModelId } from './atom/models';
 import type { CategoryId } from './data/elements';
+import { ANTIQUITY } from './data/history';
 import type { PropertyId } from './data/properties';
+import { ROOM_TEMPERATURE } from './data/states';
 import type { LayoutId } from './layout/layouts';
+
+/** Regler über dem Periodensystem: Temperatur oder Zeitreise durch die Entdeckungen */
+export type SliderMode = 'temperatur' | 'zeit';
 
 /** Periodensystem, Atomansicht oder Kern mit Isotopen des gewählten Elements */
 export type View = 'table' | 'atom' | 'kern';
@@ -49,6 +54,14 @@ interface TableState {
   layout: LayoutId;
   /** Eigenschaft, die als Säulen und Farbe gezeigt wird; `null` = Farben nach Kategorie */
   property: PropertyId | null;
+  /** Aktiver Regler; schließt eine Eigenschaft aus */
+  slider: SliderMode | null;
+  kelvin: number;
+  /** Jahr der Zeitreise; ANTIQUITY = nur die seit der Antike bekannten */
+  year: number;
+  setSlider: (slider: SliderMode | null) => void;
+  setKelvin: (kelvin: number) => void;
+  setYear: (year: number) => void;
   /** Ordnungszahl des gewählten Elements */
   selectedZ: number | null;
   hoveredZ: number | null;
@@ -121,6 +134,9 @@ export const useTable = create<TableState>()((set, get) => ({
   exciteRequest: { seq: 0, electron: null },
   layout: 'klassisch',
   property: null,
+  slider: null,
+  kelvin: ROOM_TEMPERATURE,
+  year: ANTIQUITY,
   selectedZ: null,
   hoveredZ: null,
   highlight: null,
@@ -129,7 +145,10 @@ export const useTable = create<TableState>()((set, get) => ({
   focusRequest: 0,
   insets: { top: 0, bottom: 0, right: 0 },
   setLayout: (layout) => set({ layout }),
-  setProperty: (property) => set({ property }),
+  setProperty: (property) => set(property ? { property, slider: null } : { property }),
+  setSlider: (slider) => set(slider ? { slider, property: null } : { slider }),
+  setKelvin: (kelvin) => set({ kelvin }),
+  setYear: (year) => set({ year }),
   select: (selectedZ) => set({ selectedZ, isotopeA: null, ...FRESH_ATOM }),
   hover: (hoveredZ) => set({ hoveredZ }),
   setHighlight: (highlight) => set({ highlight }),

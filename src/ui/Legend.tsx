@@ -2,6 +2,7 @@ import { MISSING_COLOR, RAMP_GRADIENT } from '../data/colorScale';
 import { CATEGORIES } from '../data/elements';
 import { domainOf, propertyDef } from '../data/properties';
 import { useTable } from '../store';
+import { SliderPanel } from './SliderPanel';
 
 /**
  * Legende: ohne Eigenschaft die Kategorien (Überfahren hebt eine hervor), mit Eigenschaft
@@ -10,7 +11,10 @@ import { useTable } from '../store';
 export function Legend() {
   const property = useTable((s) => s.property);
   const highlight = useTable((s) => s.highlight);
+  const slider = useTable((s) => s.slider);
   const setHighlight = useTable.getState().setHighlight;
+
+  if (slider !== null) return <SliderPanel />;
 
   if (property !== null) {
     const def = propertyDef(property);
