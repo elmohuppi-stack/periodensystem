@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
-import { adjacentModel, MODELS, type ModelId } from './atom/models';
+import { MODELS, type ModelId } from './atom/models';
 import { elementByZ, elements } from './data/elements';
-import { type Direction, neighbor } from './layout/grid';
+import { isotopeOf, isotopesNow, loadIsotopes } from './data/isotopes';
+import { resolveKey } from './keyboard';
 import { TableCanvas } from './scene/TableCanvas';
 import { useTable } from './store';
 import { AtomHeader } from './ui/atom/AtomHeader';
@@ -10,6 +11,9 @@ import { ModelTimeline } from './ui/atom/ModelTimeline';
 import { Controls } from './ui/Controls';
 import { HoverCard } from './ui/HoverCard';
 import { InfoPanel } from './ui/InfoPanel';
+import { KeyHelp } from './ui/KeyHelp';
+import { IsotopePanel } from './ui/kern/IsotopePanel';
+import { IsotopeStrip } from './ui/kern/IsotopeStrip';
 import { Legend } from './ui/Legend';
 import { Search } from './ui/Search';
 import { TableView } from './ui/TableView';
@@ -20,32 +24,47 @@ const SAMMLUNG = {
   datenschutz: '../../datenschutz.html',
 } as const;
 
-const ARROWS: Record<string, Direction> = {
-  ArrowLeft: 'left',
-  ArrowRight: 'right',
-  ArrowUp: 'up',
-  ArrowDown: 'down',
-};
-
 interface HashState {
   z: number | null;
   /** Atommodell, wenn die Atomansicht verlinkt ist */
   atom: ModelId | null;
+  /** Kernansicht verlinkt; `isotope` ist die Massenzahl, `null` = das typische */
+  kern: boolean;
+  isotope: number | null;
 }
 
-/** Element und Ansicht aus dem Adressanker, z. B. `#Au`, `#79` oder `#Fe/atom/bohr` */
+/**
+ * Element und Ansicht aus dem Adressanker, z. B. `#Au`, `#79`, `#Fe/atom/bohr` oder
+ * `#C/kern/14`
+ */
 function readHash(): HashState {
-  const [key = '', view, model] = decodeURIComponent(window.location.hash.slice(1))
+  const [key = '', view, detail] = decodeURIComponent(window.location.hash.slice(1))
     .trim()
     .toLowerCase()
     .split('/');
   const hit = key
     ? elements.find((e) => e.symbol.toLowerCase() === key || String(e.z) === key)
     : undefined;
-  if (!hit) return { z: null, atom: null };
-  if (view !== 'atom') return { z: hit.z, atom: null };
-  const known = MODELS.find((m) => m.id === model);
-  return { z: hit.z, atom: known ? known.id : 'bohr' };
+  const none = { atom: null, kern: false, isotope: null };
+  if (!hit) return { z: null, ...none };
+  if (view === 'kern') {
+    const a = Number(detail);
+    return { z: hit.z, ...none, kern: true, isotope: Number.isInteger(a) && a > 0 ? a : null };
+  }
+  if (view !== 'atom') return { z: hit.z, ...none };
+  const known = MODELS.find((m) => m.id === detail);
+  return { z: hit.z, ...none, atom: known ? known.id : 'bohr' };
+}
+
+/** Massenzahl des Isotops einen Schritt weiter bzw. am Rand; `null`, wenn es keins gibt */
+function stepIsotope(z: number, a: number | null, step: number | 'first' | 'last'): number | null {
+  const list = isotopesNow()?.get(z);
+  if (!list) return null;
+  if (step === 'first') return list[0]?.a ?? null;
+  if (step === 'last') return list.at(-1)?.a ?? null;
+  const current = isotopeOf(list, a);
+  const index = current ? list.indexOf(current) : -1;
+  return list[index + step]?.a ?? null;
 }
 
 /** Taste gehört einem Eingabefeld oder Knopf und nicht der Seite */
@@ -62,6 +81,8 @@ export default function App() {
   const view = useTable((s) => s.view);
   const diving = useTable((s) => s.diving);
   const atomModel = useTable((s) => s.atomModel);
+  const isotopeA = useTable((s) => s.isotopeA);
+  const helpOpen = useTable((s) => s.helpOpen);
   const { select } = useTable.getState();
   const selected = selectedZ === null ? undefined : elementByZ(selectedZ);
   const main = useRef<HTMLElement>(null);
@@ -104,41 +125,42 @@ export default function App() {
     return () => observer.disconnect();
   }, [view]);
 
-  // Tastatur: Escape schließt bzw. verlässt das Atom, Pfeiltasten wandern durch das
-  // Periodensystem bzw. die Atommodelle, Enter öffnet das Atom
+  // Tastatur: Welche Taste was tut, steht in keyboard.ts
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key !== 'Escape' && ownedByControl(event.target)) return;
       const state = useTable.getState();
-      if (event.key === 'Escape') {
-        if (state.view === 'atom' || state.diving) state.leaveAtom();
-        else if (state.tableOpen) state.setTableOpen(false);
-        else state.select(null);
-        return;
-      }
-      if (event.altKey || event.ctrlKey || event.metaKey || ownedByControl(event.target)) return;
-
-      if (state.view === 'atom') {
-        const step = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
-        const byNumber = MODELS[Number(event.key) - 1];
-        const next = step ? adjacentModel(state.atomModel, step) : (byNumber?.id ?? null);
-        if (next) {
-          event.preventDefault();
-          state.setAtomModel(next);
-        }
-        return;
-      }
-
-      if (event.key === 'Enter' && state.selectedZ !== null && !state.tableOpen) {
-        if (ownedByControl(event.target, true)) return;
-        event.preventDefault();
-        state.enterAtom();
-        return;
-      }
-      const direction = ARROWS[event.key];
-      if (!direction || state.tableOpen || state.diving) return;
+      const action = resolveKey(
+        { key: event.key, shift: event.shiftKey, onButton: ownedByControl(event.target, true) },
+        state,
+      );
+      if (!action) return;
       event.preventDefault();
-      const next = state.selectedZ === null ? 1 : neighbor(state.selectedZ, direction);
-      if (next !== null) state.select(next);
+      switch (action.kind) {
+        case 'help':
+          state.setHelpOpen(action.open);
+          break;
+        case 'view':
+          if (action.target === 'table') state.leaveAtom();
+          else state.enterAtom(action.instant, action.target);
+          break;
+        case 'closeTable':
+          state.setTableOpen(false);
+          break;
+        case 'select':
+          state.select(action.z);
+          break;
+        case 'model':
+          state.setAtomModel(action.model);
+          break;
+        case 'isotope': {
+          if (state.selectedZ === null) break;
+          const next = stepIsotope(state.selectedZ, state.isotopeA, action.step);
+          if (next !== null) state.setIsotope(next);
+          break;
+        }
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -147,13 +169,17 @@ export default function App() {
   // Auswahl und Ansicht im Adressanker, damit man darauf verlinken kann
   useEffect(() => {
     const fromHash = () => {
-      const { z, atom } = readHash();
+      const { z, atom, kern, isotope } = readHash();
       const state = useTable.getState();
       if (z !== state.selectedZ) state.select(z);
       if (atom && z !== null) {
         if (atom !== state.atomModel) state.setAtomModel(atom);
         state.enterAtom(true);
-      } else if (state.view === 'atom') {
+      } else if (kern && z !== null) {
+        if (isotope !== state.isotopeA) state.setIsotope(isotope);
+        state.enterAtom(true, 'kern');
+        void loadIsotopes();
+      } else if (state.view !== 'table') {
         state.leaveAtom();
       }
     };
@@ -168,12 +194,20 @@ export default function App() {
   useEffect(() => {
     const state = useTable.getState();
     const symbol = state.selectedZ === null ? '' : (elementByZ(state.selectedZ)?.symbol ?? '');
-    const atom = symbol && state.view === 'atom' ? `/atom/${state.atomModel}` : '';
-    const url = `${window.location.pathname}${window.location.search}${symbol ? `#${symbol}${atom}` : ''}`;
+    const detail = !symbol
+      ? ''
+      : state.view === 'atom'
+        ? `/atom/${state.atomModel}`
+        : state.view === 'kern'
+          ? `/kern${state.isotopeA === null ? '' : `/${state.isotopeA}`}`
+          : '';
+    const url = `${window.location.pathname}${window.location.search}${symbol ? `#${symbol}${detail}` : ''}`;
     window.history.replaceState(null, '', url);
-  }, [selectedZ, view, atomModel]);
+  }, [selectedZ, view, atomModel, isotopeA]);
 
-  const inAtom = view === 'atom' && selected !== undefined;
+  /** Atom- oder Kernansicht eines Elements */
+  const inDetail = view !== 'table' && selected !== undefined;
+  const inKern = inDetail && view === 'kern';
 
   return (
     <div className="flex h-full flex-col overflow-hidden bg-[#0a0a1a] text-white">
@@ -200,9 +234,19 @@ export default function App() {
           Interaktives Periodensystem
         </h1>
         <p className="mt-1 hidden text-xs text-gray-400 sm:block md:text-sm">
-          {inAtom
-            ? 'Ziehen dreht, Mausrad zoomt · ← → wechseln das Modell · Esc führt zurück'
-            : 'Klicke auf ein Element oder suche mit / · Pfeiltasten wandern · Ziehen dreht, Mausrad zoomt'}
+          {inKern
+            ? '← → Isotop · ↑ zurück zum Atom · ⇧← ⇧→ Element · Esc: Periodensystem'
+            : inDetail
+              ? '← → Atommodell · ↓ zum Kern · ↑ zurück · ⇧← ⇧→ Element'
+              : 'Klicke auf ein Element oder suche mit / · Pfeiltasten wandern · Enter: Atom · K: Kern'}
+          {' · '}
+          <button
+            type="button"
+            onClick={() => useTable.getState().setHelpOpen(true)}
+            className="rounded underline decoration-gray-600 underline-offset-2 hover:text-gray-200 focus-visible:outline-2 focus-visible:outline-blue-400"
+          >
+            alle Tasten (?)
+          </button>
         </p>
       </header>
 
@@ -211,15 +255,17 @@ export default function App() {
           className="absolute inset-0"
           role="img"
           aria-label={
-            inAtom
-              ? `3D-Ansicht eines ${selected.name}-Atoms im gewählten Atommodell. Die Erklärung steht im Infofeld.`
-              : '3D-Ansicht des Periodensystems. Alle Elemente lassen sich auch über die Suche, die Pfeiltasten oder die Tabelle auswählen.'
+            inKern
+              ? `3D-Ansicht eines ${selected.name}-Kerns aus roten Protonen und grauen Neutronen. Das Isotop wählt die Leiste unten, die Erklärung steht im Infofeld.`
+              : inDetail
+                ? `3D-Ansicht eines ${selected.name}-Atoms im gewählten Atommodell. Die Erklärung steht im Infofeld.`
+                : '3D-Ansicht des Periodensystems. Alle Elemente lassen sich auch über die Suche, die Pfeiltasten oder die Tabelle auswählen.'
           }
         >
           <TableCanvas />
         </div>
 
-        {inAtom ? (
+        {inDetail ? (
           <>
             <div data-inset="top" className="absolute top-2 left-2 z-10 md:top-3 md:left-4">
               <AtomHeader element={selected} />
@@ -229,9 +275,9 @@ export default function App() {
               data-inset="bottom"
               className="absolute inset-x-2 bottom-2 z-10 flex justify-center md:inset-x-4 md:bottom-3"
             >
-              <ModelTimeline />
+              {inKern ? <IsotopeStrip element={selected} /> : <ModelTimeline />}
             </div>
-            <AtomPanel element={selected} />
+            {inKern ? <IsotopePanel element={selected} /> : <AtomPanel element={selected} />}
           </>
         ) : (
           <>
@@ -260,6 +306,8 @@ export default function App() {
             {tableOpen && <TableView />}
           </>
         )}
+
+        {helpOpen && <KeyHelp />}
 
         {/* Abblende beim Flug in die Kachel */}
         <div

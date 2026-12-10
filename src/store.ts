@@ -4,8 +4,11 @@ import type { CategoryId } from './data/elements';
 import type { PropertyId } from './data/properties';
 import type { LayoutId } from './layout/layouts';
 
-/** Periodensystem oder Atomansicht des gewählten Elements */
-export type View = 'table' | 'atom';
+/** Periodensystem, Atomansicht oder Kern mit Isotopen des gewählten Elements */
+export type View = 'table' | 'atom' | 'kern';
+
+/** Ansichten, die ein einzelnes Element zeigen */
+export type DetailView = Exclude<View, 'table'>;
 
 /** Ein Sprung im Bohr-Modell, zum Mitlesen im Infofeld */
 export interface JumpEntry {
@@ -52,6 +55,8 @@ interface TableState {
   /** Kategorie, die in der Legende überfahren wird: Alle anderen treten zurück */
   highlight: CategoryId | null;
   tableOpen: boolean;
+  /** Fenster mit allen Tasten */
+  helpOpen: boolean;
   /** Zählt hoch, wenn die Kamera neu ausgerichtet werden soll */
   focusRequest: number;
   /** Von Bedienelementen verdeckte Pixel über der Szene */
@@ -62,10 +67,17 @@ interface TableState {
   hover: (z: number | null) => void;
   setHighlight: (category: CategoryId | null) => void;
   setTableOpen: (open: boolean) => void;
+  setHelpOpen: (open: boolean) => void;
   refocus: () => void;
   setInsets: (insets: Insets) => void;
-  /** In die Atomansicht des gewählten Elements; `instant` ohne Flug */
-  enterAtom: (instant?: boolean) => void;
+  /** Gewähltes Isotop im Kern (Massenzahl); `null` = das typische */
+  isotopeA: number | null;
+  /**
+   * Vom Periodensystem in Atom oder Kern; ohne `instant` fliegt die Kamera erst in die Kachel.
+   * Zwischen Atom und Kern wird direkt gewechselt.
+   */
+  enterAtom: (instant?: boolean, target?: DetailView) => void;
+  setIsotope: (a: number | null) => void;
   leaveAtom: () => void;
   setAtomModel: (model: ModelId) => void;
   excite: (electron?: number | null) => void;
@@ -87,6 +99,7 @@ const FRESH_ATOM = {
 export const useTable = create<TableState>()((set, get) => ({
   view: 'table',
   diving: false,
+  isotopeA: null,
   atomModel: 'bohr',
   jumpLog: [],
   scatter: { total: 0, strong: 0 },
@@ -99,14 +112,16 @@ export const useTable = create<TableState>()((set, get) => ({
   hoveredZ: null,
   highlight: null,
   tableOpen: false,
+  helpOpen: false,
   focusRequest: 0,
   insets: { top: 0, bottom: 0, right: 0 },
   setLayout: (layout) => set({ layout }),
   setProperty: (property) => set({ property }),
-  select: (selectedZ) => set({ selectedZ, ...FRESH_ATOM }),
+  select: (selectedZ) => set({ selectedZ, isotopeA: null, ...FRESH_ATOM }),
   hover: (hoveredZ) => set({ hoveredZ }),
   setHighlight: (highlight) => set({ highlight }),
   setTableOpen: (tableOpen) => set({ tableOpen }),
+  setHelpOpen: (helpOpen) => set({ helpOpen }),
   refocus: () => set((s) => ({ focusRequest: s.focusRequest + 1 })),
   setInsets: (insets) =>
     set((s) =>
@@ -116,18 +131,20 @@ export const useTable = create<TableState>()((set, get) => ({
         ? s
         : { insets },
     ),
-  enterAtom: (instant = false) => {
+  enterAtom: (instant = false, target = 'atom') => {
     const s = get();
-    if (s.selectedZ === null || s.view === 'atom' || s.diving) return;
-    if (instant || prefersReducedMotion()) set({ view: 'atom', tableOpen: false, hoveredZ: null });
-    else {
-      set({ diving: true, tableOpen: false, hoveredZ: null });
-      // Erst fliegt die Kamera in die Kachel, dann erscheint das Atom
-      setTimeout(() => {
-        if (get().diving) set({ view: 'atom', diving: false });
-      }, DIVE_MS);
+    if (s.selectedZ === null || s.view === target || s.diving) return;
+    if (s.view !== 'table' || instant || prefersReducedMotion()) {
+      set({ view: target, tableOpen: false, hoveredZ: null });
+      return;
     }
+    set({ diving: true, tableOpen: false, hoveredZ: null });
+    // Erst fliegt die Kamera in die Kachel, dann erscheint das Atom bzw. der Kern
+    setTimeout(() => {
+      if (get().diving) set({ view: target, diving: false });
+    }, DIVE_MS);
   },
+  setIsotope: (isotopeA) => set({ isotopeA }),
   leaveAtom: () => set({ view: 'table', diving: false, jumpLog: [] }),
   setAtomModel: (atomModel) => set({ atomModel, ...FRESH_ATOM }),
   excite: (electron = null) =>

@@ -19,6 +19,7 @@ export function ModelTimeline() {
             type="button"
             aria-pressed={active}
             onClick={() => setAtomModel(m.id)}
+            title={`Taste ${k + 1}`}
             className={`flex shrink-0 flex-col items-start rounded-lg px-2.5 py-1 text-left transition-colors focus-visible:outline-2 focus-visible:outline-blue-400 ${
               active
                 ? 'bg-sky-500/25 text-white ring-1 ring-sky-400/60'

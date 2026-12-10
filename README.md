@@ -11,7 +11,8 @@ Foto und Steckbrief öffnen.
 > auf einzelne Elemente. Aus Phase 2 sind die ersten beiden Teile fertig: die
 > Atomansicht mit sechs Atommodellen bis zu den Orbitalen und die Animation des
 > Aufbauprinzips. Dazu kommen die Spektren aller Elemente aus der NIST-Datenbank.
-> Wie es weitergeht, steht in [PLAN.md](PLAN.md).
+> Aus Phase 3 ist der erste Teil fertig: der Kern mit allen bekannten Isotopen
+> aus der IAEA-Datenbank. Wie es weitergeht, steht in [PLAN.md](PLAN.md).
 
 ## Funktionen
 
@@ -69,15 +70,39 @@ Foto und Steckbrief öffnen.
     letzter Schritt, wie die Elektronen wirklich verteilt sind.
 
   In der Atomansicht wechseln ← und → das Modell, Escape führt zurück.
+- **Kern und Isotope:** „Zum Kern“ im Infofeld (oder K) zeigt den Atomkern in
+  3D, rote Protonen und graue Neutronen. Oben wechselt man zwischen Atom und
+  Kern (A und K).
+  - *Isotopen-Leiste:* alle bekannten Isotope des Elements mit Halbwertszeit,
+    stabile hervorgehoben. Beim Wechsel fliegen Neutronen in den Kern hinein
+    oder aus ihm hinaus, die Protonen bleiben. ← und → blättern.
+  - *Steckbrief:* stabil oder radioaktiv mit Halbwertszeit, Anteil in der
+    Natur, Bindungsenergie je Kernteilchen und Entdeckungsjahr.
+  - *Zerfall:* jede Zerfallsart mit Anteil und einem Satz dazu, was im Kern
+    passiert. Der Tochterkern ist ein Link, so lässt sich etwa die
+    Zerfallsreihe von Uran-238 bis zum Blei verfolgen.
+  - *Geschichten* zu 32 bekannten Isotopen, von Deuterium über Kohlenstoff-14
+    bis Oganesson-294.
+  - *Bindungsenergie-Kurve* aller Elemente mit dem Gipfel bei Eisen und Nickel
+    und der Stelle des gewählten Isotops.
 - **Suche:** Mit „/“ springt man ins Suchfeld. Man findet nach Symbol („Au“),
   Ordnungszahl („79“) und nach deutschem oder englischem Namen. Ein Tippfehler
   ist erlaubt.
-- **Tastatur:** Die Pfeiltasten wandern durch das Periodensystem, Enter öffnet
-  das Atom, Escape schließt.
+- **Tastatur:** Die Ansichten liegen wie Ebenen übereinander: Periodensystem,
+  Atom, Kern. „?“ zeigt alle Tasten.
+  - *Periodensystem:* Pfeiltasten wandern, Enter oder Leertaste öffnet das
+    Atom, K den Kern, Escape hebt die Auswahl auf.
+  - *Atom:* ← und → wechseln das Modell, 1 bis 6 sowie Pos1 und Ende springen
+    direkt. ↓ führt tiefer zum Kern, ↑ oder die Rücktaste zurück.
+  - *Kern:* ← und → wechseln das Isotop, Pos1 und Ende springen zum leichtesten
+    und schwersten. ↑ führt zurück zum Atom.
+  - In Atom und Kern blättern ⇧← und ⇧→ (oder Bild↑ und Bild↓) zum
+    Nachbarelement, Escape führt ganz zurück zum Periodensystem.
 - **Tabelle:** Alle Elemente stehen auch als HTML-Tabelle bereit, sortierbar
   nach Nummer, Name oder gewählter Eigenschaft. Sie dient auch Bildschirmlesern.
 - **Links auf Elemente:** `#Au` oder `#79` in der Adresse öffnet Gold,
-  `#Fe/atom/bohr` das Eisenatom im Bohr-Modell.
+  `#Fe/atom/bohr` das Eisenatom im Bohr-Modell, `#C/kern/14` den Kern von
+  Kohlenstoff-14.
 - Auf dem Handy erscheint das Infofeld unten, die Legende wird zu einer
   waagerechten Leiste. In der Atomansicht ist die Erklärung unten eingeklappt.
 - Wer im System weniger Bewegung eingestellt hat
@@ -103,6 +128,7 @@ npm run dev         # Entwicklungsserver auf http://localhost:3001
 | `npm run format` | Lint- und Formatierungsfehler automatisch beheben |
 | `npm run data` | Elementdaten und Fotos neu holen (siehe unten) |
 | `npm run data:spectra` | Spektrallinien neu holen (siehe unten) |
+| `npm run data:isotopes` | Isotope neu holen (siehe unten) |
 | `npm run to-games` | Prüfen, bauen und in die Spielesammlung kopieren (siehe unten) |
 
 Vor einem Commit sollten `lint`, `typecheck` und `test` grün sein.
@@ -138,6 +164,9 @@ src/
     colorScale.ts     Blaue Farbskala für Werte
     spectra.json      Sichtbare Spektrallinien (erzeugt von scripts/fetch-spectra.py)
     spectra.ts        Zugriff auf die Linien
+    isotopes.json     Alle bekannten Isotope (erzeugt von scripts/fetch-isotopes.py)
+    isotopes.ts       Laden, Halbwertszeit auf Deutsch, Zerfallsarten, Tochterkerne
+    notableIsotopes.ts  Geschichten zu bekannten Isotopen
   layout/             Reine Rechnung ohne Three.js, deshalb getestet
     grid.ts             Periode, Gruppe, Block, Zellen, Nachbarn für die Pfeiltasten
     layouts.ts          Plätze der Kacheln je Layout
@@ -146,27 +175,32 @@ src/
   atom/               Reine Rechnung ohne Three.js, deshalb getestet
     configuration.ts    Elektronenkonfiguration, Schalen K bis Q
     geometry.ts         Kern, Bahnradien, Punkte auf Kugeln
-    models.ts           Die fünf Modelle: Texte und Position jedes Elektrons
+    models.ts           Die sechs Modelle: Texte und Position jedes Elektrons
     bohr.ts             Sprünge, Energien von Wasserstoff, Farbe des Lichts
     rutherford.ts       Streuversuch: Flug der Alphateilchen am Kern vorbei
     orbitals.ts         Slater-Regeln, wasserstoffähnliche Orbitale, Punktwolken
     aufbau.ts           Madelung-Reihenfolge, Hundsche Regel, Ausnahmen
+    nucleus.ts          Plätze von Protonen und Neutronen in der Kernansicht
   scene/              3D-Szene (React Three Fiber)
     Tiles.tsx           Alle Kacheln als zwei InstancedMeshes, Vorderseite im Shader
     labelAtlas.ts       Beschriftung aller Kacheln in einer Textur
     CameraRig.tsx       Kamerafahrten (camera-controls)
-    TableCanvas.tsx     Canvas, Licht, Sterne; zeigt Kacheln oder Atom
+    TableCanvas.tsx     Canvas, Licht, Sterne; zeigt Kacheln, Atom oder Kern
     atom/AtomScene.tsx  Das Atom: Elektronen, Kern, Bahnen, Schalen, Teilchen, Licht
     atom/OrbitalCloud.tsx  Orbitale als Punktwolke im Shader
     atom/OrbitalShape.tsx  Form eines einzelnen Orbitals als Fläche
+    atom/NucleusScene.tsx  Der Kern: Neutronen fliegen beim Isotopwechsel herein und hinaus
   ui/                 Oberfläche: Suche, Leiste, Legende, Infofeld, Kurzinfo, Tabelle, Spektrum
     atom/               Kopf, Zeitleiste, Infofeld, Energiediagramm, Orbitale und Kästchen-Schema
+    kern/               Isotopen-Leiste, Infofeld zum Isotop, Bindungsenergie-Kurve
+  keyboard.ts         Welche Taste in welcher Ansicht was tut (getestet)
   store.ts            Gemeinsamer Zustand (zustand)
   App.tsx             Setzt alles zusammen, Tastatur und Adressanker
 public/images/elements/  Fotos, 400 Pixel breit
 scripts/
   fetch-elements.py   Daten und Fotos holen und aufbereiten
   fetch-spectra.py    Spektrallinien von NIST holen
+  fetch-isotopes.py   Isotope von der IAEA holen
   to-games.sh         Build in die Spielesammlung kopieren
 ```
 
@@ -191,7 +225,8 @@ Sonnensystem.
 
 `npm run data` holt alles neu und schreibt `src/data/elements.json` und
 `public/images/elements/`. `npm run data:spectra` holt die Spektrallinien und
-schreibt `src/data/spectra.json`. Die Rohantworten liegen in `scripts/.cache/`,
+schreibt `src/data/spectra.json`, `npm run data:isotopes` die Isotope nach
+`src/data/isotopes.json`. Die Rohantworten liegen in `scripts/.cache/`,
 das nicht im Repo ist. Zum erneuten Holen den Ordner löschen.
 
 - **Eigenschaften:** [PubChem Periodic Table](https://pubchem.ncbi.nlm.nih.gov/periodic-table/)
@@ -217,6 +252,11 @@ das nicht im Repo ist. Zum erneuten Holen den Ordner löschen.
   verschmelzen, es bleiben höchstens 80 je Element. Die Intensitäten stammen
   aus verschiedenen Messungen und sind nur innerhalb eines Elements
   vergleichbar.
+- **Isotope:** [IAEA LiveChart of Nuclides](https://www-nds.iaea.org/relnsd/vcharthtml/VChartHTML.html)
+  (Nuclear Data Section der IAEA, Grundzustände aus NUBASE2020 und AME2020).
+  Je Isotop Halbwertszeit, natürliche Häufigkeit, Zerfallsarten mit Anteil,
+  Bindungsenergie, Spin und Entdeckungsjahr, zusammen 3383 Isotope. Die Datei
+  lädt erst, wenn man einen Kern öffnet.
 - **Gruppe 3:** Sie besteht aus Sc, Y, Lu und Lr, wie es die IUPAC 2021
   empfiehlt. Die f-Zeilen reichen von La bis Yb und von Ac bis No.
 

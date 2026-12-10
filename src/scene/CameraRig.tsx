@@ -3,12 +3,14 @@ import { useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import type { PerspectiveCamera } from 'three';
 import { shellCounts } from '../atom/configuration';
-import { atomExtent } from '../atom/geometry';
+import { atomExtent, massNumber } from '../atom/geometry';
+import { kernExtent } from '../atom/nucleus';
 import { elementByZ, elements } from '../data/elements';
 import { tileLooks } from '../data/tiles';
 import { atomPose, focusPose, overviewPose } from '../layout/camera';
 import { layoutInfo, placements } from '../layout/layouts';
 import { prefersReducedMotion, useTable } from '../store';
+import { useIsotopes } from '../ui/useIsotopes';
 
 /** Ab dieser Breite steht das Infofeld rechts, darunter unten */
 const WIDE = 768;
@@ -33,6 +35,10 @@ export function CameraRig() {
   const width = useThree((s) => s.size.width);
   const height = useThree((s) => s.size.height);
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
+  const isotopes = useIsotopes();
+  /** Größte Massenzahl des Elements: Die Kamera bleibt stehen, wenn das Isotop wechselt */
+  const maxA =
+    selectedZ === null ? 0 : Math.max(0, ...(isotopes?.get(selectedZ)?.map((i) => i.a) ?? []));
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: focusRequest löst bewusst neu aus
   useEffect(() => {
@@ -50,17 +56,19 @@ export function CameraRig() {
     lastView.current = view;
     const element = selectedZ === null ? undefined : elementByZ(selectedZ);
 
-    if (view === 'atom' && element) {
+    if (view !== 'table' && element) {
       const shells = shellCounts(element.electronConfiguration).length;
       const free = { width, height, top: insets.top, bottom: insets.bottom, right: insets.right };
-      const pose = atomPose(atomExtent(element.z, shells), free, camera.fov);
-      if (previous !== 'atom') {
+      const extent =
+        view === 'kern' ? kernExtent(maxA || massNumber(element)) : atomExtent(element.z, shells);
+      const pose = atomPose(extent, free, camera.fov);
+      if (previous === 'table') {
         // Aus der Kachel heraus: dicht am Kern beginnen und zurückweichen
         c.setFocalOffset(0, 0, 0, false);
         c.setLookAt(0, 0.1, 0.8, 0, 0, 0, false);
       }
-      c.setFocalOffset(pose.offsetX, pose.offsetY, 0, smooth && previous === 'atom');
-      const [dx, dy, dz] = oblique ? [0.45, 0.5, 0.74] : [0, 0.2, 0.98];
+      c.setFocalOffset(pose.offsetX, pose.offsetY, 0, smooth && previous !== 'table');
+      const [dx, dy, dz] = oblique && view === 'atom' ? [0.45, 0.5, 0.74] : [0, 0.2, 0.98];
       const d = pose.distance / Math.hypot(dx, dy, dz);
       c.setLookAt(dx * d, dy * d, dz * d, 0, 0, 0, smooth);
       return;
@@ -75,8 +83,8 @@ export function CameraRig() {
     }
 
     if (place && selectedZ !== null) {
-      if (previous === 'atom') {
-        // Zurück aus dem Atom: dicht vor der Kachel beginnen
+      if (previous !== 'table') {
+        // Zurück aus Atom oder Kern: dicht vor der Kachel beginnen
         const near = focusPose(place, tileTop * 0.5, 0.9);
         c.setFocalOffset(0, 0, 0, false);
         c.setLookAt(...near.position, ...near.target, false);
@@ -107,6 +115,7 @@ export function CameraRig() {
     view,
     diving,
     oblique,
+    maxA,
   ]);
 
   return (

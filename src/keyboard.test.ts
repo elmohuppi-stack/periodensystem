@@ -1,0 +1,102 @@
+import { describe, expect, it } from 'vitest';
+import { type KeyContext, resolveKey } from './keyboard';
+
+const table: KeyContext = {
+  view: 'table',
+  diving: false,
+  tableOpen: false,
+  helpOpen: false,
+  selectedZ: 26,
+  atomModel: 'bohr',
+};
+const atom: KeyContext = { ...table, view: 'atom' };
+const kern: KeyContext = { ...table, view: 'kern' };
+const press = (key: string, shift = false, onButton = false) => ({ key, shift, onButton });
+
+describe('Tastatur', () => {
+  it('Periodensystem: Enter und Leertaste ins Atom, K zum Kern, Pfeile wandern', () => {
+    expect(resolveKey(press('Enter'), table)).toEqual({
+      kind: 'view',
+      target: 'atom',
+      instant: false,
+    });
+    expect(resolveKey(press(' '), table)).toEqual({ kind: 'view', target: 'atom', instant: false });
+    expect(resolveKey(press('k'), table)).toEqual({ kind: 'view', target: 'kern', instant: false });
+    expect(resolveKey(press('ArrowRight'), table)).toEqual({ kind: 'select', z: 27 });
+    expect(resolveKey(press('ArrowDown'), { ...table, selectedZ: null })).toEqual({
+      kind: 'select',
+      z: 1,
+    });
+  });
+
+  it('Enter auf einem Knopf gehört dem Knopf', () => {
+    expect(resolveKey(press('Enter', false, true), table)).toBeNull();
+  });
+
+  it('Atom: ← → und Zahlen wählen das Modell, Pos1 und Ende den Rand', () => {
+    expect(resolveKey(press('ArrowRight'), atom)).toEqual({ kind: 'model', model: 'schalen' });
+    expect(resolveKey(press('ArrowLeft'), atom)).toEqual({ kind: 'model', model: 'rutherford' });
+    expect(resolveKey(press('1'), atom)).toEqual({ kind: 'model', model: 'dalton' });
+    expect(resolveKey(press('End'), atom)).toEqual({ kind: 'model', model: 'orbitale' });
+    expect(resolveKey(press('4'), atom)).toBeNull();
+    expect(resolveKey(press('ArrowLeft'), { ...atom, atomModel: 'dalton' })).toBeNull();
+  });
+
+  it('Ebenen: ↓ tiefer, ↑ und Rücktaste zurück, Esc ganz hinaus', () => {
+    expect(resolveKey(press('ArrowDown'), atom)).toEqual({
+      kind: 'view',
+      target: 'kern',
+      instant: true,
+    });
+    expect(resolveKey(press('ArrowUp'), kern)).toEqual({
+      kind: 'view',
+      target: 'atom',
+      instant: true,
+    });
+    expect(resolveKey(press('ArrowUp'), atom)).toEqual({
+      kind: 'view',
+      target: 'table',
+      instant: true,
+    });
+    expect(resolveKey(press('Backspace'), kern)).toEqual({
+      kind: 'view',
+      target: 'atom',
+      instant: true,
+    });
+    expect(resolveKey(press('Escape'), kern)).toEqual({
+      kind: 'view',
+      target: 'table',
+      instant: true,
+    });
+    expect(resolveKey(press('ArrowDown'), kern)).toBeNull();
+  });
+
+  it('⇧ ← → und Bild ↑ ↓ blättern das Element, ohne die Ansicht zu verlassen', () => {
+    expect(resolveKey(press('ArrowRight', true), atom)).toEqual({ kind: 'select', z: 27 });
+    expect(resolveKey(press('PageUp'), kern)).toEqual({ kind: 'select', z: 25 });
+    expect(resolveKey(press('ArrowLeft', true), { ...atom, selectedZ: 1 })).toBeNull();
+    expect(resolveKey(press('PageDown'), { ...kern, selectedZ: 118 })).toBeNull();
+  });
+
+  it('Kern: ← → und Pos1/Ende wählen das Isotop', () => {
+    expect(resolveKey(press('ArrowLeft'), kern)).toEqual({ kind: 'isotope', step: -1 });
+    expect(resolveKey(press('Home'), kern)).toEqual({ kind: 'isotope', step: 'first' });
+  });
+
+  it('? öffnet die Hilfe, Esc schließt erst die Hilfe', () => {
+    expect(resolveKey(press('?'), atom)).toEqual({ kind: 'help', open: true });
+    const help = { ...atom, helpOpen: true };
+    expect(resolveKey(press('Escape'), help)).toEqual({ kind: 'help', open: false });
+    expect(resolveKey(press('ArrowRight'), help)).toBeNull();
+  });
+
+  it('Während des Flugs in die Kachel zählt nur Esc', () => {
+    const diving = { ...table, diving: true };
+    expect(resolveKey(press('ArrowRight'), diving)).toBeNull();
+    expect(resolveKey(press('Escape'), diving)).toEqual({
+      kind: 'view',
+      target: 'table',
+      instant: true,
+    });
+  });
+});

@@ -72,14 +72,28 @@ export function InfoPanel({ element: e, onClose }: InfoPanelProps) {
         </button>
       </div>
 
-      <button
-        type="button"
-        onClick={() => useTable.getState().enterAtom()}
-        className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl bg-linear-to-r from-sky-500/30 to-teal-500/30 px-3 py-2 text-sm font-semibold text-white ring-1 ring-sky-300/40 transition-colors hover:from-sky-500/45 hover:to-teal-500/45 focus-visible:outline-2 focus-visible:outline-blue-400"
-      >
-        <span aria-hidden="true">⚛</span> Ins Atom: fünf Atommodelle
-        <span className="text-xs font-normal text-sky-200">(Enter)</span>
-      </button>
+      <div className="mb-3 grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={() => useTable.getState().enterAtom()}
+          className="flex flex-col items-center rounded-xl bg-linear-to-r from-sky-500/30 to-teal-500/30 px-2 py-2 text-sm font-semibold text-white ring-1 ring-sky-300/40 transition-colors hover:from-sky-500/45 hover:to-teal-500/45 focus-visible:outline-2 focus-visible:outline-blue-400"
+        >
+          <span>
+            <span aria-hidden="true">⚛</span> Ins Atom
+          </span>
+          <span className="text-[11px] font-normal text-sky-200">sechs Atommodelle (Enter)</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => useTable.getState().enterAtom(false, 'kern')}
+          className="flex flex-col items-center rounded-xl bg-linear-to-r from-rose-500/25 to-slate-500/30 px-2 py-2 text-sm font-semibold text-white ring-1 ring-rose-300/40 transition-colors hover:from-rose-500/40 hover:to-slate-500/45 focus-visible:outline-2 focus-visible:outline-blue-400"
+        >
+          <span>
+            <span aria-hidden="true">●</span> Zum Kern
+          </span>
+          <span className="text-[11px] font-normal text-rose-200">Isotope und Zerfall (K)</span>
+        </button>
+      </div>
 
       <Photo element={e} />
 

@@ -1,15 +1,22 @@
 import { Stars } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
 import { elementByZ } from '../data/elements';
+import { isotopeOf } from '../data/isotopes';
 import { useTable } from '../store';
+import { useIsotopes } from '../ui/useIsotopes';
 import { AtomScene } from './atom/AtomScene';
+import { NucleusScene } from './atom/NucleusScene';
 import { CameraRig } from './CameraRig';
 import { Tiles } from './Tiles';
 
 export function TableCanvas() {
   const view = useTable((s) => s.view);
   const selectedZ = useTable((s) => s.selectedZ);
+  const isotopeA = useTable((s) => s.isotopeA);
   const atom = view === 'atom' && selectedZ !== null ? elementByZ(selectedZ) : undefined;
+  const table = useIsotopes();
+  const list = view === 'kern' && selectedZ !== null ? table?.get(selectedZ) : undefined;
+  const isotope = list ? isotopeOf(list, isotopeA) : undefined;
 
   return (
     <Canvas
@@ -26,7 +33,17 @@ export function TableCanvas() {
       <ambientLight intensity={1.1} />
       <directionalLight position={[6, 10, 14]} intensity={1.5} />
       <directionalLight position={[-10, -6, 4]} intensity={0.4} />
-      {atom ? <AtomScene key={atom.z} element={atom} /> : <Tiles />}
+      {atom && <AtomScene key={atom.z} element={atom} />}
+      {list && isotope && (
+        <NucleusScene
+          key={isotope.z}
+          z={isotope.z}
+          n={isotope.n}
+          maxN={Math.max(...list.map((i) => i.n))}
+          maxA={Math.max(...list.map((i) => i.a))}
+        />
+      )}
+      {view === 'table' && <Tiles />}
       <CameraRig />
     </Canvas>
   );

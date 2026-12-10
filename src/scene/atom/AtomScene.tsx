@@ -133,7 +133,7 @@ interface AtomSceneProps {
 }
 
 /**
- * Das Atom eines Elements in fünf historischen Modellen. Beim Wechsel gleiten Elektronen,
+ * Das Atom eines Elements in sechs historischen Modellen. Beim Wechsel gleiten Elektronen,
  * Kern und Kugeln weich ins neue Modell. Alles Bewegte wird pro Bild direkt in die
  * Instanzen geschrieben, ohne React.
  */
