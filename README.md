@@ -13,9 +13,9 @@ Foto und Steckbrief öffnen.
 > Aufbauprinzips. Dazu kommen die Spektren aller Elemente aus der NIST-Datenbank.
 > Phase 3 ist fertig: der Kern mit allen bekannten Isotopen aus der
 > IAEA-Datenbank, Zerfälle zum Zusehen und eine Halbwertszeit-Simulation. Aus
-> Phase 4 gibt es den Temperaturregler, die Zeitreise durch die Entdeckungen
-> und die Herkunft der Elemente aus dem All. Wie es weitergeht, steht in
-> [PLAN.md](PLAN.md).
+> Phase 4 ist fertig: Temperaturregler, Zeitreise durch die Entdeckungen,
+> Herkunft der Elemente aus dem All und die Nuklidkarte als 3D-Landschaft. Wie
+> es weitergeht, steht in [PLAN.md](PLAN.md).
 
 ## Funktionen
 
@@ -118,6 +118,22 @@ Foto und Steckbrief öffnen.
     bis Oganesson-294.
   - *Bindungsenergie-Kurve* aller Elemente mit dem Gipfel bei Eisen und Nickel
     und der Stelle des gewählten Isotops.
+- **Nuklidkarte** (Knopf unten oder N): alle 3383 bekannten Atomkerne als
+  Säulenlandschaft, Neutronen nach rechts, Protonen nach oben.
+  - *Tal der Stabilität:* Je länger ein Kern lebt, desto tiefer liegt er. Die
+    244 stabilen Kerne liegen unten im Tal, zu den Rändern hin wird es steil.
+    Die Farbe zeigt die häufigste Zerfallsart, wie auf gedruckten
+    Nuklidkarten.
+  - *Bindungsenergie:* Alternativ zeigt die Tiefe, wie fest ein Kern
+    zusammenhält; am tiefsten liegen Eisen und Nickel.
+  - *Magische Zahlen* (2, 8, 20, 28, 50, 82, 126) als Linien, dazu die
+    vorhergesagte *Insel der Stabilität* bei 114 Protonen und 184 Neutronen.
+  - *Zerfallsreihe:* Für den gewählten Kern zeichnet „Zerfallsreihe“ (oder
+    Leertaste) den Weg bis zum stabilen Ende, etwa die 14 Zerfälle von Uran-238
+    zu Blei-206. Jeder Schritt ist ein Link.
+  - Klick oder Pfeiltasten wählen einen Kern, das Infofeld führt von dort in
+    den Kern oder das Atom. Umgekehrt zeigt „Auf der Nuklidkarte zeigen“ im
+    Kern das gewählte Isotop zwischen allen anderen.
 - **Suche:** Mit „/“ springt man ins Suchfeld. Man findet nach Symbol („Au“),
   Ordnungszahl („79“) und nach deutschem oder englischem Namen. Ein Tippfehler
   ist erlaubt.
@@ -131,11 +147,15 @@ Foto und Steckbrief öffnen.
     und schwersten. Leertaste oder Z zeigt den Zerfall. ↑ führt zurück zum Atom.
   - In Atom und Kern blättern ⇧← und ⇧→ (oder Bild↑ und Bild↓) zum
     Nachbarelement, Escape führt ganz zurück zum Periodensystem.
+  - *Nuklidkarte:* N öffnet sie von überall. ← und → nehmen ein Neutron weg
+    oder dazu, ↑ und ↓ ein Proton. Leertaste oder Z zeigt die Zerfallsreihe,
+    Enter oder K den Kern, Escape oder die Rücktaste führen zurück.
 - **Tabelle:** Alle Elemente stehen auch als HTML-Tabelle bereit, sortierbar
   nach Nummer, Name oder gewählter Eigenschaft. Sie dient auch Bildschirmlesern.
 - **Links auf Elemente:** `#Au` oder `#79` in der Adresse öffnet Gold,
   `#Fe/atom/bohr` das Eisenatom im Bohr-Modell, `#C/kern/14` den Kern von
-  Kohlenstoff-14.
+  Kohlenstoff-14, `#karte` die Nuklidkarte und `#U/karte/238` darauf
+  Uran-238.
 - Auf dem Handy erscheint das Infofeld unten, die Legende wird zu einer
   waagerechten Leiste. In der Atomansicht ist die Erklärung unten eingeklappt.
 - Wer im System weniger Bewegung eingestellt hat
@@ -220,6 +240,7 @@ src/
     aufbau.ts           Madelung-Reihenfolge, Hundsche Regel, Ausnahmen
     nucleus.ts          Plätze von Protonen und Neutronen in der Kernansicht
     decay.ts            Schritte jeder Zerfallsart, zufällige Zerfallszeiten
+    chart.ts            Nuklidkarte: Höhe, Farbe nach Zerfallsart, Zerfallsreihen
   scene/              3D-Szene (React Three Fiber)
     Tiles.tsx           Alle Kacheln als zwei InstancedMeshes, Vorderseite im Shader
     labelAtlas.ts       Beschriftung aller Kacheln in einer Textur
@@ -229,9 +250,12 @@ src/
     atom/OrbitalCloud.tsx  Orbitale als Punktwolke im Shader
     atom/OrbitalShape.tsx  Form eines einzelnen Orbitals als Fläche
     atom/NucleusScene.tsx  Der Kern: Teilchen kommen und gehen, Zerfälle als Animation
+    chart/NuclideChart.tsx  Nuklidkarte: alle Kerne als ein InstancedMesh
   ui/                 Oberfläche: Suche, Leiste, Legende, Infofeld, Kurzinfo, Tabelle, Spektrum
     atom/               Kopf, Zeitleiste, Infofeld, Energiediagramm, Orbitale und Kästchen-Schema
     kern/               Isotopen-Leiste, Infofeld, Bindungsenergie, Halbwertszeit-Simulation
+    chart/              Nuklidkarte: Legende, Infofeld mit Zerfallsreihe, Kurzinfo
+    Origin.tsx          Herkunft im Infofeld und kleine Animation je Quelle
   keyboard.ts         Welche Taste in welcher Ansicht was tut (getestet)
   store.ts            Gemeinsamer Zustand (zustand)
   App.tsx             Setzt alles zusammen, Tastatur und Adressanker
@@ -332,6 +356,11 @@ Die sechs Quellen der Herkunft haben eigene Farben aus derselben Palette, in
 einer Reihenfolge, in der benachbarte Streifen auch bei Farbschwäche
 unterscheidbar bleiben (mindestens ΔE 12,8). Das Labor ist grau. Zwischen den
 Streifen liegt eine schmale dunkle Fuge.
+
+Die Nuklidkarte färbt nach Zerfallsart: Beta-minus blau, Beta-plus und
+Elektroneneinfang magenta, Alpha gelb, Spaltung violett, ausgesandte Protonen
+oder Neutronen grün, stabile Kerne weiß. Jedes Farbpaar, das auf der Karte
+aneinanderstößt, ist auch bei Farbschwäche unterscheidbar geprüft.
 
 ## Lizenz
 

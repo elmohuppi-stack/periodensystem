@@ -1,3 +1,4 @@
+import { loadIsotopes } from '../data/isotopes';
 import { PROPERTIES, type PropertyId } from '../data/properties';
 import { LAYOUTS } from '../layout/layouts';
 import { type SliderMode, useTable } from '../store';
@@ -82,6 +83,18 @@ export function Controls() {
         className="rounded-xl border border-white/10 bg-black/50 px-3 py-1.5 text-xs text-gray-300 backdrop-blur-md transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-blue-400"
       >
         Tabelle
+      </button>
+
+      <button
+        type="button"
+        onClick={() => {
+          useTable.getState().openChart();
+          void loadIsotopes();
+        }}
+        title="Alle bekannten Atomkerne als 3D-Landschaft (N)"
+        className="rounded-xl border border-white/10 bg-black/50 px-3 py-1.5 text-xs text-gray-300 backdrop-blur-md transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-blue-400"
+      >
+        Nuklidkarte
       </button>
     </div>
   );

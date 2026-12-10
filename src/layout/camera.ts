@@ -153,3 +153,37 @@ export function atomPose(
     offsetY: ((view.bottom - view.top) / 2) * perPixel,
   };
 }
+
+/** Breite und Höhe der Nuklidkarte in Szeneneinheiten: N bis 180, Z bis 120 */
+const CHART_SIZE = { width: 92, height: 62 } as const;
+
+/**
+ * Nuklidkarte steil von vorn unten: Die Farben lesen sich wie eine Karte, die Höhen sieht
+ * man an den Flanken. Auf schmalen Bildschirmen bleibt die Kamera näher, man
+ * kann verschieben und zoomen.
+ */
+export function chartPose(
+  view: Viewport & { right: number },
+  fovDeg: number,
+  lift: number,
+  /** Gewählter Kern in der Ebene der Karte: Passt die Karte nicht ganz hinein, steht er in der Mitte */
+  focus: [number, number] | null = null,
+): AtomPose & { position: Vec3; target: Vec3 } {
+  const t = Math.tan(((fovDeg / 2) * Math.PI) / 180);
+  const freeHeight = Math.max(view.height - view.top - view.bottom, view.height * 0.3);
+  const freeWidth = Math.max(view.width - view.right, view.width * 0.4);
+  const aspect = freeWidth / view.height;
+  const byHeight = (CHART_SIZE.height * 0.92) / (2 * t * (freeHeight / view.height));
+  const byWidth = CHART_SIZE.width / (2 * t * aspect);
+  const wanted = Math.max(byHeight, byWidth) * 1.12;
+  const distance = Math.min(170, wanted);
+  const perPixel = (2 * distance * t) / view.height;
+  const target: Vec3 = focus && wanted > distance ? [focus[0], focus[1], lift] : [0, 0, lift];
+  return {
+    distance,
+    position: along(target, normalize([-0.12, -0.42, 0.9]), distance),
+    target,
+    offsetX: (view.right / 2) * perPixel,
+    offsetY: ((view.bottom - view.top) / 2) * perPixel,
+  };
+}

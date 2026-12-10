@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { ChartMode } from './atom/chart';
 import type { ModelId } from './atom/models';
 import type { CategoryId } from './data/elements';
 import { ANTIQUITY } from './data/history';
@@ -13,11 +14,14 @@ import type { LayoutId } from './layout/layouts';
  */
 export type SliderMode = 'temperatur' | 'zeit' | 'herkunft';
 
-/** Periodensystem, Atomansicht oder Kern mit Isotopen des gewählten Elements */
-export type View = 'table' | 'atom' | 'kern';
+/**
+ * Periodensystem, Atomansicht, Kern mit Isotopen des gewählten Elements oder die
+ * Nuklidkarte mit allen Kernen
+ */
+export type View = 'table' | 'atom' | 'kern' | 'karte';
 
 /** Ansichten, die ein einzelnes Element zeigen */
-export type DetailView = Exclude<View, 'table'>;
+export type DetailView = 'atom' | 'kern';
 
 /** Ein Sprung im Bohr-Modell, zum Mitlesen im Infofeld */
 export interface JumpEntry {
@@ -108,6 +112,19 @@ interface TableState {
   playDecay: (mode: string) => void;
   setDecayCaption: (caption: string | null, playing: boolean) => void;
   leaveAtom: () => void;
+  /** Nuklidkarte öffnen; Element und Isotop bleiben gewählt und werden dort markiert */
+  openChart: () => void;
+  chartMode: ChartMode;
+  setChartMode: (mode: ChartMode) => void;
+  /** Kern unter der Maus auf der Nuklidkarte */
+  chartHover: { z: number; n: number } | null;
+  setChartHover: (hover: { z: number; n: number } | null) => void;
+  /** Zerfallsreihe des gewählten Kerns auf der Karte zeigen */
+  chainShown: boolean;
+  setChainShown: (shown: boolean) => void;
+  /** Magische Zahlen auf der Karte hervorheben */
+  magicShown: boolean;
+  setMagicShown: (shown: boolean) => void;
   setAtomModel: (model: ModelId) => void;
   excite: (electron?: number | null) => void;
   addJump: (jump: JumpEntry) => void;
@@ -196,7 +213,29 @@ export const useTable = create<TableState>()((set, get) => ({
     ),
   setDecayCaption: (caption, playing) => set((s) => ({ decay: { ...s.decay, caption, playing } })),
   leaveAtom: () =>
-    set((s) => ({ view: 'table', diving: false, jumpLog: [], decay: { ...s.decay, ...QUIET } })),
+    set((s) => ({
+      view: 'table',
+      diving: false,
+      jumpLog: [],
+      chartHover: null,
+      decay: { ...s.decay, ...QUIET },
+    })),
+  openChart: () =>
+    set((s) => ({
+      view: 'karte',
+      diving: false,
+      tableOpen: false,
+      hoveredZ: null,
+      decay: { ...s.decay, ...QUIET },
+    })),
+  chartMode: 'halbwertszeit',
+  setChartMode: (chartMode) => set({ chartMode }),
+  chartHover: null,
+  setChartHover: (chartHover) => set({ chartHover }),
+  chainShown: false,
+  setChainShown: (chainShown) => set({ chainShown }),
+  magicShown: true,
+  setMagicShown: (magicShown) => set({ magicShown }),
   setAtomModel: (atomModel) => set({ atomModel, ...FRESH_ATOM }),
   excite: (electron = null) =>
     set((s) => ({ exciteRequest: { seq: s.exciteRequest.seq + 1, electron } })),

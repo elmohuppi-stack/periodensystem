@@ -67,6 +67,15 @@ export function IsotopePanel({ element: e }: { element: ChemElement }) {
 
       <Stability iso={iso} />
 
+      <button
+        type="button"
+        onClick={() => useTable.getState().openChart()}
+        title="Diesen Kern zwischen allen anderen zeigen (N)"
+        className="mt-2 w-full rounded-lg bg-white/5 px-2 py-1 text-xs text-gray-300 ring-1 ring-white/10 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-blue-400"
+      >
+        ▦ Auf der Nuklidkarte zeigen
+      </button>
+
       <div className={`${open ? '' : 'hidden'} md:block`}>
         {story && (
           <p className="mt-3 rounded-lg bg-amber-400/10 p-2.5 text-sm leading-relaxed text-amber-50 ring-1 ring-amber-300/20">

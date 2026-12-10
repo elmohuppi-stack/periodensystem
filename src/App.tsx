@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { neighborNuclide } from './atom/chart';
 import { shownDecay } from './atom/decay';
 import { MODELS, type ModelId } from './atom/models';
 import { elementByZ, elements } from './data/elements';
@@ -10,6 +11,9 @@ import { AtomHeader } from './ui/atom/AtomHeader';
 import { AtomPanel } from './ui/atom/AtomPanel';
 import { ModelTimeline } from './ui/atom/ModelTimeline';
 import { Controls } from './ui/Controls';
+import { ChartHover } from './ui/chart/ChartHover';
+import { ChartPanel } from './ui/chart/ChartPanel';
+import { NuclidePanel } from './ui/chart/NuclidePanel';
 import { HoverCard } from './ui/HoverCard';
 import { InfoPanel } from './ui/InfoPanel';
 import { KeyHelp } from './ui/KeyHelp';
@@ -19,6 +23,7 @@ import { IsotopeStrip } from './ui/kern/IsotopeStrip';
 import { Legend } from './ui/Legend';
 import { Search } from './ui/Search';
 import { TableView } from './ui/TableView';
+import { useIsotopes } from './ui/useIsotopes';
 
 const SAMMLUNG = {
   uebersicht: '../../index.html',
@@ -33,11 +38,13 @@ interface HashState {
   /** Kernansicht verlinkt; `isotope` ist die Massenzahl, `null` = das typische */
   kern: boolean;
   isotope: number | null;
+  /** Nuklidkarte verlinkt, ggf. mit markiertem Kern */
+  karte: boolean;
 }
 
 /**
- * Element und Ansicht aus dem Adressanker, z. B. `#Au`, `#79`, `#Fe/atom/bohr` oder
- * `#C/kern/14`
+ * Element und Ansicht aus dem Adressanker, z. B. `#Au`, `#79`, `#Fe/atom/bohr`,
+ * `#C/kern/14`, `#karte` oder `#U/karte/238`
  */
 function readHash(): HashState {
   const [key = '', view, detail] = decodeURIComponent(window.location.hash.slice(1))
@@ -47,8 +54,14 @@ function readHash(): HashState {
   const hit = key
     ? elements.find((e) => e.symbol.toLowerCase() === key || String(e.z) === key)
     : undefined;
-  const none = { atom: null, kern: false, isotope: null };
+  const none = { atom: null, kern: false, isotope: null, karte: false };
+  if (key === 'karte') return { z: null, ...none, karte: true };
   if (!hit) return { z: null, ...none };
+  if (view === 'kern' || view === 'karte') {
+    const a = Number(detail);
+    const isotope = Number.isInteger(a) && a > 0 ? a : null;
+    if (view === 'karte') return { z: hit.z, ...none, karte: true, isotope };
+  }
   if (view === 'kern') {
     const a = Number(detail);
     return { z: hit.z, ...none, kern: true, isotope: Number.isInteger(a) && a > 0 ? a : null };
@@ -85,6 +98,7 @@ export default function App() {
   const atomModel = useTable((s) => s.atomModel);
   const isotopeA = useTable((s) => s.isotopeA);
   const helpOpen = useTable((s) => s.helpOpen);
+  const isotopes = useIsotopes();
   const { select } = useTable.getState();
   const selected = selectedZ === null ? undefined : elementByZ(selectedZ);
   const main = useRef<HTMLElement>(null);
@@ -125,7 +139,7 @@ export default function App() {
     for (const el of root.querySelectorAll('[data-inset]')) observer.observe(el);
     measure();
     return () => observer.disconnect();
-  }, [view]);
+  }, [view, isotopes]);
 
   // Tastatur: Welche Taste was tut, steht in keyboard.ts
   useEffect(() => {
@@ -145,7 +159,28 @@ export default function App() {
           break;
         case 'view':
           if (action.target === 'table') state.leaveAtom();
-          else state.enterAtom(action.instant, action.target);
+          else if (action.target === 'karte') {
+            state.openChart();
+            void loadIsotopes();
+          } else state.enterAtom(action.instant, action.target);
+          break;
+        case 'chartMove': {
+          const all = isotopesNow();
+          if (!all) break;
+          const list = all.get(state.selectedZ ?? 26);
+          const current = list
+            ? isotopeOf(list, state.selectedZ === null ? null : state.isotopeA)
+            : undefined;
+          if (!current) break;
+          const next =
+            state.selectedZ === null
+              ? current
+              : neighborNuclide(all, current, action.dz, action.dn);
+          if (next) state.goToIsotope(next.z, next.a);
+          break;
+        }
+        case 'chain':
+          state.setChainShown(!state.chainShown);
           break;
         case 'closeTable':
           state.setTableOpen(false);
@@ -188,10 +223,14 @@ export default function App() {
   // Auswahl und Ansicht im Adressanker, damit man darauf verlinken kann
   useEffect(() => {
     const fromHash = () => {
-      const { z, atom, kern, isotope } = readHash();
+      const { z, atom, kern, isotope, karte } = readHash();
       const state = useTable.getState();
       if (z !== state.selectedZ) state.select(z);
-      if (atom && z !== null) {
+      if (karte) {
+        if (z !== null && isotope !== state.isotopeA) state.setIsotope(isotope);
+        state.openChart();
+        void loadIsotopes();
+      } else if (atom && z !== null) {
         if (atom !== state.atomModel) state.setAtomModel(atom);
         state.enterAtom(true);
       } else if (kern && z !== null) {
@@ -215,18 +254,22 @@ export default function App() {
     const symbol = state.selectedZ === null ? '' : (elementByZ(state.selectedZ)?.symbol ?? '');
     const detail = !symbol
       ? ''
-      : state.view === 'atom'
-        ? `/atom/${state.atomModel}`
-        : state.view === 'kern'
-          ? `/kern${state.isotopeA === null ? '' : `/${state.isotopeA}`}`
-          : '';
-    const url = `${window.location.pathname}${window.location.search}${symbol ? `#${symbol}${detail}` : ''}`;
+      : state.view === 'karte'
+        ? `/karte${state.isotopeA === null ? '' : `/${state.isotopeA}`}`
+        : state.view === 'atom'
+          ? `/atom/${state.atomModel}`
+          : state.view === 'kern'
+            ? `/kern${state.isotopeA === null ? '' : `/${state.isotopeA}`}`
+            : '';
+    const anchor = symbol ? `#${symbol}${detail}` : state.view === 'karte' ? '#karte' : '';
+    const url = `${window.location.pathname}${window.location.search}${anchor}`;
     window.history.replaceState(null, '', url);
   }, [selectedZ, view, atomModel, isotopeA]);
 
   /** Atom- oder Kernansicht eines Elements */
-  const inDetail = view !== 'table' && selected !== undefined;
+  const inDetail = (view === 'atom' || view === 'kern') && selected !== undefined;
   const inKern = inDetail && view === 'kern';
+  const inChart = view === 'karte';
 
   return (
     <div className="flex h-full flex-col overflow-hidden bg-[#0a0a1a] text-white">
@@ -253,11 +296,13 @@ export default function App() {
           Interaktives Periodensystem
         </h1>
         <p className="mt-1 hidden text-xs text-gray-400 sm:block md:text-sm">
-          {inKern
-            ? '← → Isotop · Leertaste: Zerfall · ↑ zurück zum Atom · ⇧← ⇧→ Element'
-            : inDetail
-              ? '← → Atommodell · ↓ zum Kern · ↑ zurück · ⇧← ⇧→ Element'
-              : 'Klicke auf ein Element oder suche mit / · Pfeiltasten wandern · Enter: Atom · K: Kern'}
+          {inChart
+            ? '← → Neutronen · ↑ ↓ Protonen · Leertaste: Zerfallsreihe · K: Kern · Esc zurück'
+            : inKern
+              ? '← → Isotop · Leertaste: Zerfall · ↑ zurück zum Atom · ⇧← ⇧→ Element'
+              : inDetail
+                ? '← → Atommodell · ↓ zum Kern · ↑ zurück · ⇧← ⇧→ Element'
+                : 'Klicke auf ein Element oder suche mit / · Pfeiltasten wandern · Enter: Atom · K: Kern'}
           {' · '}
           <button
             type="button"
@@ -274,17 +319,35 @@ export default function App() {
           className="absolute inset-0"
           role="img"
           aria-label={
-            inKern
-              ? `3D-Ansicht eines ${selected.name}-Kerns aus roten Protonen und grauen Neutronen. Das Isotop wählt die Leiste unten, die Erklärung steht im Infofeld.`
-              : inDetail
-                ? `3D-Ansicht eines ${selected.name}-Atoms im gewählten Atommodell. Die Erklärung steht im Infofeld.`
-                : '3D-Ansicht des Periodensystems. Alle Elemente lassen sich auch über die Suche, die Pfeiltasten oder die Tabelle auswählen.'
+            inChart
+              ? '3D-Nuklidkarte: alle bekannten Atomkerne als Säulen, Neutronen nach rechts, Protonen nach oben. Stabile Kerne liegen unten im Tal. Mit den Pfeiltasten wandert man von Kern zu Kern, das Infofeld beschreibt den gewählten.'
+              : inKern
+                ? `3D-Ansicht eines ${selected.name}-Kerns aus roten Protonen und grauen Neutronen. Das Isotop wählt die Leiste unten, die Erklärung steht im Infofeld.`
+                : inDetail
+                  ? `3D-Ansicht eines ${selected.name}-Atoms im gewählten Atommodell. Die Erklärung steht im Infofeld.`
+                  : '3D-Ansicht des Periodensystems. Alle Elemente lassen sich auch über die Suche, die Pfeiltasten oder die Tabelle auswählen.'
           }
         >
           <TableCanvas />
         </div>
 
-        {inDetail ? (
+        {inChart ? (
+          isotopes && (
+            <>
+              <div
+                ref={bottomBar}
+                data-inset="bottom"
+                className="pointer-events-none absolute inset-x-2 bottom-2 z-10 flex justify-center md:inset-x-4 md:bottom-3 md:justify-start"
+              >
+                <div className="pointer-events-auto w-full md:w-auto">
+                  <ChartPanel table={isotopes} />
+                </div>
+              </div>
+              <NuclidePanel table={isotopes} />
+              <ChartHover table={isotopes} />
+            </>
+          )
+        ) : inDetail ? (
           <>
             <div data-inset="top" className="absolute top-2 left-2 z-10 md:top-3 md:left-4">
               <AtomHeader element={selected} />

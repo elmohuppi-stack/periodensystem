@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { KEY_HELP } from '../keyboard';
 import { useTable, type View } from '../store';
 
-const ORDER: View[] = ['table', 'atom', 'kern'];
+const ORDER: View[] = ['table', 'atom', 'kern', 'karte'];
 
 /** Fenster mit allen Tasten; die der aktuellen Ansicht stehen oben. „?“ öffnet und schließt es. */
 export function KeyHelp() {
@@ -48,7 +48,7 @@ export function KeyHelp() {
       </div>
       <p className="mt-1 text-xs text-gray-400">
         Die Ansichten liegen wie Ebenen übereinander: Periodensystem, Atom, Kern. ↓ geht eine Ebene
-        tiefer, ↑ eine zurück.
+        tiefer, ↑ eine zurück. Die Nuklidkarte mit allen Kernen öffnet N.
       </p>
       {views.map((v, k) => (
         <section key={v} className="mt-3">

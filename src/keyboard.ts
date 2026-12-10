@@ -3,7 +3,8 @@
  * getestet ist; App führt die Aktionen aus.
  *
  * Die Ansichten liegen übereinander wie Ebenen: Periodensystem → Atom → Kern. ↓ geht eine
- * Ebene tiefer, ↑ eine zurück, Escape ganz zurück zum Periodensystem.
+ * Ebene tiefer, ↑ eine zurück, Escape ganz zurück zum Periodensystem. Die Nuklidkarte (N)
+ * liegt daneben: Dort wandern die Pfeiltasten von Kern zu Kern.
  */
 import { adjacentModel, MODELS, type ModelId } from './atom/models';
 import { elementByZ } from './data/elements';
@@ -18,7 +19,11 @@ export type KeyAction =
   | { kind: 'model'; model: ModelId }
   | { kind: 'isotope'; step: number | 'first' | 'last' }
   /** Den Zerfall des gezeigten Kerns abspielen */
-  | { kind: 'decay' };
+  | { kind: 'decay' }
+  /** Auf der Nuklidkarte zum Nachbarkern: mehr oder weniger Protonen bzw. Neutronen */
+  | { kind: 'chartMove'; dz: number; dn: number }
+  /** Zerfallsreihe auf der Nuklidkarte ein- oder ausblenden */
+  | { kind: 'chain' };
 
 export interface KeyContext {
   view: View;
@@ -66,13 +71,34 @@ export function resolveKey(press: KeyPress, ctx: KeyContext): KeyAction | null {
     if (letter === 'k' && ctx.selectedZ !== null) {
       return { kind: 'view', target: 'kern', instant: false };
     }
+    if (letter === 'n') return { kind: 'view', target: 'karte', instant: true };
     const direction = ARROWS[key];
     if (!direction) return null;
     const z = ctx.selectedZ === null ? 1 : neighbor(ctx.selectedZ, direction);
     return z === null ? null : { kind: 'select', z };
   }
 
+  if (ctx.view === 'karte') {
+    if (key === 'Backspace') return { kind: 'view', target: 'table', instant: true };
+    const move: Record<string, [number, number]> = {
+      ArrowLeft: [0, -1],
+      ArrowRight: [0, 1],
+      ArrowUp: [1, 0],
+      ArrowDown: [-1, 0],
+    };
+    const delta = move[key];
+    if (delta) return { kind: 'chartMove', dz: delta[0], dn: delta[1] };
+    if (ctx.selectedZ === null) return null;
+    if ((key === 'Enter' && !press.onButton) || letter === 'k') {
+      return { kind: 'view', target: 'kern', instant: true };
+    }
+    if (letter === 'a') return { kind: 'view', target: 'atom', instant: true };
+    if ((key === ' ' && !press.onButton) || letter === 'z') return { kind: 'chain' };
+    return null;
+  }
+
   // Atom und Kern
+  if (letter === 'n') return { kind: 'view', target: 'karte', instant: true };
   if (letter === 'a' && ctx.view !== 'atom') return { kind: 'view', target: 'atom', instant: true };
   if (letter === 'k' && ctx.view !== 'kern') return { kind: 'view', target: 'kern', instant: true };
   if (key === 'ArrowDown' && ctx.view === 'atom') {
@@ -120,6 +146,7 @@ export const KEY_HELP: Record<View, { title: string; keys: [readonly string[], s
       [['←', '→', '↑', '↓'], 'von Element zu Element'],
       [['Enter', 'Leertaste'], 'ins Atom'],
       [['K'], 'zum Kern'],
+      [['N'], 'Nuklidkarte mit allen Kernen'],
       [['/'], 'suchen'],
       [['Esc'], 'Auswahl aufheben'],
     ],
@@ -140,9 +167,21 @@ export const KEY_HELP: Record<View, { title: string; keys: [readonly string[], s
       [['←', '→'], 'voriges oder nächstes Isotop'],
       [['Pos1', 'Ende'], 'leichtestes oder schwerstes Isotop'],
       [['Leertaste', 'Z'], 'Zerfall im Kern zeigen'],
+      [['N'], 'zur Nuklidkarte'],
       [['↑', 'A', 'Rücktaste'], 'zurück zum Atom'],
       [['Esc'], 'zurück zum Periodensystem'],
       [['⇧←', '⇧→', 'Bild↑', 'Bild↓'], 'voriges oder nächstes Element'],
+    ],
+  },
+  karte: {
+    title: 'Nuklidkarte',
+    keys: [
+      [['←', '→'], 'ein Neutron weniger oder mehr'],
+      [['↑', '↓'], 'ein Proton mehr oder weniger'],
+      [['Leertaste', 'Z'], 'Zerfallsreihe des Kerns zeigen'],
+      [['Enter', 'K'], 'zum Kern'],
+      [['A'], 'ins Atom'],
+      [['Rücktaste', 'Esc'], 'zurück zum Periodensystem'],
     ],
   },
 };

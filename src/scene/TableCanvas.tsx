@@ -7,6 +7,7 @@ import { useIsotopes } from '../ui/useIsotopes';
 import { AtomScene } from './atom/AtomScene';
 import { NucleusScene } from './atom/NucleusScene';
 import { CameraRig } from './CameraRig';
+import { NuclideChart } from './chart/NuclideChart';
 import { Tiles } from './Tiles';
 
 export function TableCanvas() {
@@ -38,6 +39,7 @@ export function TableCanvas() {
         <NucleusScene z={isotope.z} n={isotope.n} maxA={Math.max(...list.map((i) => i.a))} />
       )}
       {view === 'table' && <Tiles />}
+      {view === 'karte' && table && <NuclideChart table={table} />}
       <CameraRig />
     </Canvas>
   );

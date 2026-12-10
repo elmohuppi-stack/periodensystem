@@ -207,8 +207,8 @@ unter `games.elmarhepp.de/games/periodensystem/` (`npm run to-games`). Kopf mit
 | 3a – Kern und Isotope ✅ | Isotope aller Elemente (IAEA), Isotopen-Leiste, 3D-Kern mit fliegenden Neutronen, Steckbrief mit Zerfallsarten und Tochterkern als Link, Geschichten zu bekannten Isotopen, Bindungsenergie-Kurve | Fertig und live (Dezember 2026) |
 | 3b – Zerfall ✅ | Zerfallsanimationen (α, β⁻, β⁺, γ, Elektroneneinfang, Spaltung, Teilchen-Emission), danach wird der Kern zum Tochterkern; Halbwertszeit-Simulation mit 1000 Kernen und Zerfallskurve | Fertig und live (Dezember 2026) |
 | 4a – Regler ✅ | Temperaturregler (fest, flüssig, gasförmig, 0 bis 6000 K) und Zeitreise durch die Entdeckungen mit 15 Ereignissen; Entdeckungsjahre von Al, Ca, F und Si korrigiert | Fertig und live (Dezember 2026) |
-| 4b – Herkunft ✅ | Nukleosynthese: Kacheln in Streifen nach Ursprung (Urknall, kosmische Strahlung, sterbende Sterne, Supernovae, Weiße Zwerge, Neutronensterne, Labor), eine Quelle als Säulen, kleine Animation je Quelle, Rundgang, Herkunft im Infofeld | Fertig (Dezember 2026), noch nicht live |
-| 4c – Nuklidkarte | Alle Isotope als 3D-Landschaft: Tal der Stabilität, magische Zahlen, Insel der Stabilität | Die Zusammenhänge |
+| 4b – Herkunft ✅ | Nukleosynthese: Kacheln in Streifen nach Ursprung (Urknall, kosmische Strahlung, sterbende Sterne, Supernovae, Weiße Zwerge, Neutronensterne, Labor), eine Quelle als Säulen, kleine Animation je Quelle, Rundgang, Herkunft im Infofeld | Fertig und live (Dezember 2026) |
+| 4c – Nuklidkarte ✅ | Alle 3383 Kerne als 3D-Landschaft: Tal der Stabilität nach Halbwertszeit oder Bindungsenergie, Farbe nach Zerfallsart, magische Zahlen, Insel der Stabilität, Zerfallsreihen als Pfad, Tastatur und Links in beide Richtungen | Fertig (Dezember 2026), noch nicht live |
 | 5 – Geschichten | Scrollytelling-Touren, Baukasten, Quiz, Feinschliff mobil und barrierefrei | Fertig für die Homepage |
 
 ---

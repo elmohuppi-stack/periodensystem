@@ -11,6 +11,7 @@ const table: KeyContext = {
 };
 const atom: KeyContext = { ...table, view: 'atom' };
 const kern: KeyContext = { ...table, view: 'kern' };
+const karte: KeyContext = { ...table, view: 'karte' };
 const press = (key: string, shift = false, onButton = false) => ({ key, shift, onButton });
 
 describe('Tastatur', () => {
@@ -101,5 +102,32 @@ describe('Tastatur', () => {
       target: 'table',
       instant: true,
     });
+  });
+
+  it('Nuklidkarte: N öffnet sie, Pfeile wandern von Kern zu Kern', () => {
+    const open = { kind: 'view', target: 'karte', instant: true };
+    expect(resolveKey(press('n'), table)).toEqual(open);
+    expect(resolveKey(press('n'), { ...table, selectedZ: null })).toEqual(open);
+    expect(resolveKey(press('N'), kern)).toEqual(open);
+    expect(resolveKey(press('ArrowRight'), karte)).toEqual({ kind: 'chartMove', dz: 0, dn: 1 });
+    expect(resolveKey(press('ArrowUp'), karte)).toEqual({ kind: 'chartMove', dz: 1, dn: 0 });
+    expect(resolveKey(press('ArrowDown'), karte)).toEqual({ kind: 'chartMove', dz: -1, dn: 0 });
+    expect(resolveKey(press(' '), karte)).toEqual({ kind: 'chain' });
+    expect(resolveKey(press('Enter'), karte)).toEqual({
+      kind: 'view',
+      target: 'kern',
+      instant: true,
+    });
+    expect(resolveKey(press('Escape'), karte)).toEqual({
+      kind: 'view',
+      target: 'table',
+      instant: true,
+    });
+    expect(resolveKey(press('Backspace'), karte)).toEqual({
+      kind: 'view',
+      target: 'table',
+      instant: true,
+    });
+    expect(resolveKey(press('Enter'), { ...karte, selectedZ: null })).toBeNull();
   });
 });
