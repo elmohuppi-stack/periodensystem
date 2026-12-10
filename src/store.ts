@@ -8,6 +8,7 @@ import type { SourceId } from './data/origins';
 import type { PropertyId } from './data/properties';
 import { ROOM_TEMPERATURE } from './data/states';
 import type { LayoutId } from './layout/layouts';
+import type { QuizState } from './quiz/quiz';
 
 /**
  * Ansichten mit eigenem Bedienfeld statt Legende: Temperatur, Zeitreise durch die
@@ -134,6 +135,12 @@ interface TableState {
   /** Auswahl der Touren offen */
   tourMenuOpen: boolean;
   setTourMenuOpen: (open: boolean) => void;
+  /** Laufendes Quiz; `null` = keins */
+  quiz: QuizState | null;
+  setQuiz: (quiz: QuizState | null) => void;
+  /** Auswahl der Quiz-Stufe offen */
+  quizMenuOpen: boolean;
+  setQuizMenuOpen: (open: boolean) => void;
   /** Magische Zahlen auf der Karte hervorheben */
   magicShown: boolean;
   setMagicShown: (shown: boolean) => void;
@@ -262,6 +269,10 @@ export const useTable = create<TableState>()((set, get) => ({
   setTour: (tour) => set({ tour }),
   tourMenuOpen: false,
   setTourMenuOpen: (tourMenuOpen) => set({ tourMenuOpen }),
+  quiz: null,
+  setQuiz: (quiz) => set({ quiz }),
+  quizMenuOpen: false,
+  setQuizMenuOpen: (quizMenuOpen) => set({ quizMenuOpen }),
   setMagicShown: (magicShown) => set({ magicShown }),
   setAtomModel: (atomModel) => set({ atomModel, ...FRESH_ATOM }),
   excite: (electron = null) =>

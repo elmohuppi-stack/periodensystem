@@ -8,6 +8,7 @@ export function goToStep(id: TourId, step: number): void {
   const tour = tourInfo(id);
   const target = tour.steps[step];
   if (!target) return;
+  useTable.getState().setQuiz(null);
   useTable.getState().setTour({ id, step });
   applyScene(target.scene);
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type KeyContext, resolveKey } from './keyboard';
+import { answerQuiz, type QuizState } from './quiz/quiz';
 
 const table: KeyContext = {
   view: 'table',
@@ -158,5 +159,46 @@ describe('Tastatur', () => {
       instant: true,
     });
     expect(resolveKey(press('ArrowRight'), bau)).toBeNull();
+  });
+
+  it('Quiz: Q öffnet die Auswahl, Pfeile markieren, Enter antwortet, dann weiter', () => {
+    const quiz: QuizState = {
+      level: 'leicht',
+      questions: [{ kind: 'finde', z: 26, bySymbol: false }],
+      index: 0,
+      answers: [],
+    };
+    const playing: KeyContext = { ...table, quiz, selectedZ: null };
+    expect(resolveKey(press('q'), table)).toEqual({ kind: 'quizMenu', open: true });
+    expect(resolveKey(press('Escape'), { ...table, quizMenuOpen: true })).toEqual({
+      kind: 'quizMenu',
+      open: false,
+    });
+    expect(resolveKey(press('ArrowDown'), playing)).toEqual({ kind: 'select', z: 1 });
+    expect(resolveKey(press('Enter'), { ...playing, selectedZ: 27 })).toEqual({
+      kind: 'quizAnswer',
+      z: 27,
+    });
+    // Im Quiz öffnen K, N und B keine andere Ansicht
+    expect(resolveKey(press('k'), { ...playing, selectedZ: 27 })).toBeNull();
+    expect(resolveKey(press('b'), playing)).toBeNull();
+    const answered = { ...playing, quiz: answerQuiz(quiz, 27) };
+    expect(resolveKey(press('Enter'), answered)).toEqual({ kind: 'quizNext' });
+    expect(resolveKey(press('Enter', false, true), answered)).toBeNull();
+    expect(resolveKey(press('Escape'), answered)).toEqual({ kind: 'endQuiz' });
+  });
+
+  it('Quiz, Trend: Pfeile springen zwischen den beiden Kandidaten', () => {
+    const quiz: QuizState = {
+      level: 'leicht',
+      questions: [
+        { kind: 'trend', property: 'atomicRadius', pair: [11, 17], axis: 'periode', answer: 11 },
+      ],
+      index: 0,
+      answers: [],
+    };
+    const playing: KeyContext = { ...table, quiz, selectedZ: null };
+    expect(resolveKey(press('ArrowLeft'), playing)).toEqual({ kind: 'select', z: 11 });
+    expect(resolveKey(press('ArrowRight'), playing)).toEqual({ kind: 'select', z: 17 });
   });
 });

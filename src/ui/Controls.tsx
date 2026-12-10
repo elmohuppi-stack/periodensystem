@@ -117,6 +117,15 @@ export function Controls() {
       >
         Touren
       </button>
+
+      <button
+        type="button"
+        onClick={() => useTable.getState().setQuizMenuOpen(true)}
+        title="Zehn Fragen auf dem Periodensystem (Q)"
+        className="rounded-xl border border-sky-300/30 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-100 backdrop-blur-md transition-colors hover:bg-sky-500/30 focus-visible:outline-2 focus-visible:outline-blue-400"
+      >
+        Quiz
+      </button>
     </div>
   );
 }

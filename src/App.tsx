@@ -6,6 +6,7 @@ import { MODELS, type ModelId } from './atom/models';
 import { elementByZ, elements } from './data/elements';
 import { isotopeOf, isotopesNow, loadIsotopes } from './data/isotopes';
 import { resolveKey } from './keyboard';
+import { advanceQuiz, endQuiz, giveAnswer } from './quiz/run';
 import { TableCanvas } from './scene/TableCanvas';
 import { useTable } from './store';
 import { AtomHeader } from './ui/atom/AtomHeader';
@@ -23,6 +24,7 @@ import { DecayCaption } from './ui/kern/DecayCaption';
 import { IsotopePanel } from './ui/kern/IsotopePanel';
 import { IsotopeStrip } from './ui/kern/IsotopeStrip';
 import { Legend } from './ui/Legend';
+import { QuizMenu, QuizPanel } from './ui/Quiz';
 import { Search } from './ui/Search';
 import { TableView } from './ui/TableView';
 import { endTour, TourMenu, TourPanel } from './ui/Tour';
@@ -109,6 +111,9 @@ export default function App() {
   const build = useTable((s) => s.build);
   const touring = useTable((s) => s.tour !== null);
   const tourMenuOpen = useTable((s) => s.tourMenuOpen);
+  const quizMenuOpen = useTable((s) => s.quizMenuOpen);
+  /** Quiz läuft: Das Periodensystem ist das Spielfeld */
+  const quizzing = useTable((s) => s.quiz !== null && s.view === 'table');
   const { select } = useTable.getState();
   const selected = selectedZ === null ? undefined : elementByZ(selectedZ);
   const main = useRef<HTMLElement>(null);
@@ -149,7 +154,7 @@ export default function App() {
     for (const el of root.querySelectorAll('[data-inset]')) observer.observe(el);
     measure();
     return () => observer.disconnect();
-  }, [view, isotopes, touring]);
+  }, [view, isotopes, touring, quizzing]);
 
   // Tastatur: Welche Taste was tut, steht in keyboard.ts
   useEffect(() => {
@@ -204,6 +209,18 @@ export default function App() {
         case 'endTour':
           endTour();
           break;
+        case 'quizMenu':
+          state.setQuizMenuOpen(action.open);
+          break;
+        case 'quizAnswer':
+          giveAnswer(action.z);
+          break;
+        case 'quizNext':
+          advanceQuiz();
+          break;
+        case 'endQuiz':
+          endQuiz();
+          break;
         case 'closeTable':
           state.setTableOpen(false);
           break;
@@ -242,6 +259,11 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  // Das Quiz spielt auf dem Periodensystem: Wer die Ansicht verlässt, beendet es
+  useEffect(() => {
+    if (view !== 'table' && useTable.getState().quiz) endQuiz();
+  }, [view]);
+
   // Auswahl und Ansicht im Adressanker, damit man darauf verlinken kann
   useEffect(() => {
     const fromHash = () => {
@@ -276,7 +298,9 @@ export default function App() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: die Abhängigkeiten lösen nur aus
   useEffect(() => {
     const state = useTable.getState();
-    const symbol = state.selectedZ === null ? '' : (elementByZ(state.selectedZ)?.symbol ?? '');
+    // Im Quiz ist die Auswahl nur die Markierung der Tastatur: Sie verriete das Element
+    const symbol =
+      state.selectedZ === null || state.quiz ? '' : (elementByZ(state.selectedZ)?.symbol ?? '');
     const detail = !symbol
       ? ''
       : state.view === 'karte'
@@ -296,7 +320,7 @@ export default function App() {
             : '';
     const url = `${window.location.pathname}${window.location.search}${anchor}`;
     window.history.replaceState(null, '', url);
-  }, [selectedZ, view, atomModel, isotopeA, build]);
+  }, [selectedZ, view, atomModel, isotopeA, build, quizzing]);
 
   /** Atom- oder Kernansicht eines Elements */
   const inDetail = (view === 'atom' || view === 'kern') && selected !== undefined;
@@ -329,15 +353,17 @@ export default function App() {
           Interaktives Periodensystem
         </h1>
         <p className="mt-1 hidden text-xs text-gray-400 sm:block md:text-sm">
-          {inBuilder
-            ? 'P, N, E: Teilchen dazu · mit Umschalt weg · Esc zurück'
-            : inChart
-              ? '← → Neutronen · ↑ ↓ Protonen · Leertaste: Zerfallsreihe · K: Kern · Esc zurück'
-              : inKern
-                ? '← → Isotop · Leertaste: Zerfall · ↑ zurück zum Atom · ⇧← ⇧→ Element'
-                : inDetail
-                  ? '← → Atommodell · ↓ zum Kern · ↑ zurück · ⇧← ⇧→ Element'
-                  : 'Klicke auf ein Element oder suche mit / · Pfeiltasten wandern · Enter: Atom · K: Kern'}
+          {quizzing
+            ? 'Klicke auf die richtige Kachel · Pfeiltasten markieren, Enter wählt · Esc beendet das Quiz'
+            : inBuilder
+              ? 'P, N, E: Teilchen dazu · mit Umschalt weg · Esc zurück'
+              : inChart
+                ? '← → Neutronen · ↑ ↓ Protonen · Leertaste: Zerfallsreihe · K: Kern · Esc zurück'
+                : inKern
+                  ? '← → Isotop · Leertaste: Zerfall · ↑ zurück zum Atom · ⇧← ⇧→ Element'
+                  : inDetail
+                    ? '← → Atommodell · ↓ zum Kern · ↑ zurück · ⇧← ⇧→ Element'
+                    : 'Klicke auf ein Element oder suche mit / · Pfeiltasten wandern · Enter: Atom · K: Kern'}
           {' · '}
           <button
             type="button"
@@ -354,15 +380,17 @@ export default function App() {
           className="absolute inset-0"
           role="img"
           aria-label={
-            inBuilder
-              ? `Atom-Baukasten in 3D: ${build.p} Protonen und ${build.n} Neutronen im Kern, ${build.e} Elektronen auf Schalen. Was daraus wird, steht im Infofeld.`
-              : inChart
-                ? '3D-Nuklidkarte: alle bekannten Atomkerne als Säulen, Neutronen nach rechts, Protonen nach oben. Stabile Kerne liegen unten im Tal. Mit den Pfeiltasten wandert man von Kern zu Kern, das Infofeld beschreibt den gewählten.'
-                : inKern
-                  ? `3D-Ansicht eines ${selected.name}-Kerns aus roten Protonen und grauen Neutronen. Das Isotop wählt die Leiste unten, die Erklärung steht im Infofeld.`
-                  : inDetail
-                    ? `3D-Ansicht eines ${selected.name}-Atoms im gewählten Atommodell. Die Erklärung steht im Infofeld.`
-                    : '3D-Ansicht des Periodensystems. Alle Elemente lassen sich auch über die Suche, die Pfeiltasten oder die Tabelle auswählen.'
+            quizzing
+              ? '3D-Periodensystem als Spielfeld für das Quiz. Frage und Rückmeldung stehen im Quizfeld unten.'
+              : inBuilder
+                ? `Atom-Baukasten in 3D: ${build.p} Protonen und ${build.n} Neutronen im Kern, ${build.e} Elektronen auf Schalen. Was daraus wird, steht im Infofeld.`
+                : inChart
+                  ? '3D-Nuklidkarte: alle bekannten Atomkerne als Säulen, Neutronen nach rechts, Protonen nach oben. Stabile Kerne liegen unten im Tal. Mit den Pfeiltasten wandert man von Kern zu Kern, das Infofeld beschreibt den gewählten.'
+                  : inKern
+                    ? `3D-Ansicht eines ${selected.name}-Kerns aus roten Protonen und grauen Neutronen. Das Isotop wählt die Leiste unten, die Erklärung steht im Infofeld.`
+                    : inDetail
+                      ? `3D-Ansicht eines ${selected.name}-Atoms im gewählten Atommodell. Die Erklärung steht im Infofeld.`
+                      : '3D-Ansicht des Periodensystems. Alle Elemente lassen sich auch über die Suche, die Pfeiltasten oder die Tabelle auswählen.'
           }
         >
           <TableCanvas />
@@ -415,35 +443,50 @@ export default function App() {
           </>
         ) : (
           <>
-            <div
-              data-inset="top"
-              className={`absolute top-2 left-2 z-10 w-48 md:top-3 md:left-4 md:w-64 ${touring ? 'hidden xl:block' : ''}`}
-            >
-              <Search onSelect={select} />
-            </div>
+            {!quizzing && (
+              <div
+                data-inset="top"
+                className={`absolute top-2 left-2 z-10 w-48 md:top-3 md:left-4 md:w-64 ${touring ? 'hidden xl:block' : ''}`}
+              >
+                <Search onSelect={select} />
+              </div>
+            )}
 
             <div
               ref={bottomBar}
               data-inset="bottom"
               className="pointer-events-none absolute inset-x-2 bottom-2 z-10 flex flex-col gap-1.5 md:inset-x-4 md:bottom-3 md:flex-row md:flex-wrap md:items-end md:justify-center md:gap-3"
             >
-              <div className="pointer-events-auto">
-                <Legend />
-              </div>
-              <div className="pointer-events-auto">
-                <Controls />
-              </div>
+              {quizzing ? (
+                <div className="pointer-events-auto flex w-full justify-center">
+                  <QuizPanel />
+                </div>
+              ) : (
+                <>
+                  <div className="pointer-events-auto">
+                    <Legend />
+                  </div>
+                  <div className="pointer-events-auto">
+                    <Controls />
+                  </div>
+                </>
+              )}
             </div>
 
-            <HoverCard />
-            {selected && <InfoPanel element={selected} onClose={() => select(null)} />}
-            {tableOpen && <TableView />}
+            {!quizzing && (
+              <>
+                <HoverCard />
+                {selected && <InfoPanel element={selected} onClose={() => select(null)} />}
+                {tableOpen && <TableView />}
+              </>
+            )}
           </>
         )}
 
         <TourPanel />
         {helpOpen && <KeyHelp />}
         {tourMenuOpen && <TourMenu />}
+        {quizMenuOpen && <QuizMenu />}
 
         {/* Abblende beim Flug in die Kachel */}
         <div

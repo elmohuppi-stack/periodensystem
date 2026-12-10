@@ -2,12 +2,12 @@ import { useEffect, useRef } from 'react';
 import { KEY_HELP } from '../keyboard';
 import { useTable, type View } from '../store';
 
-const ORDER: View[] = ['table', 'atom', 'kern', 'karte', 'baukasten'];
+const ORDER: (View | 'quiz')[] = ['table', 'atom', 'kern', 'karte', 'baukasten', 'quiz'];
 
 /** Fenster mit allen Tasten; die der aktuellen Ansicht stehen oben. „?“ öffnet und schließt es. */
 export function KeyHelp() {
   const dialog = useRef<HTMLDialogElement>(null);
-  const view = useTable((s) => s.view);
+  const view = useTable((s): View | 'quiz' => (s.quiz ? 'quiz' : s.view));
   const close = () => useTable.getState().setHelpOpen(false);
   const views = [view, ...ORDER.filter((v) => v !== view)];
 

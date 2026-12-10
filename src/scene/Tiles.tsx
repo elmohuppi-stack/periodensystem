@@ -18,6 +18,9 @@ import { originLooks, sliderKey, sliderLooks, tileLooks } from '../data/tiles';
 import { longColumn } from '../layout/grid';
 import { layoutInfo, placements, scattered } from '../layout/layouts';
 import { TileMotion } from '../layout/motion';
+import { quizLooks } from '../quiz/looks';
+import { quizPhase } from '../quiz/quiz';
+import { giveAnswer } from '../quiz/run';
 import { pointer, prefersReducedMotion, useTable } from '../store';
 import { ATLAS_COLUMNS, ATLAS_ROWS, createLabelAtlas } from './labelAtlas';
 
@@ -32,6 +35,7 @@ uniform vec2 uGrid;
 attribute vec2 aCell;
 attribute float aDim;
 attribute float aGlow;
+attribute float aBlank;
 attribute vec4 aStopsA;
 attribute vec2 aStopsB;
 attribute float aStripe;
@@ -43,9 +47,11 @@ varying vec2 vAtlasUv;
 varying vec3 vColor;
 varying float vDim;
 varying float vGlow;
+varying float vBlank;
 
 void main() {
   vUv = uv;
+  vBlank = aBlank;
   // Zelle in der Beschriftungstextur; hier statt im Fragment-Shader gerechnet, wo Rundung
   // bei mod() die Zelle der ersten Spalte verfehlen kann
   vAtlasUv = (aCell + vec2(uv.x, 1.0 - uv.y)) / uGrid;
@@ -74,6 +80,7 @@ varying vec2 vAtlasUv;
 varying vec3 vColor;
 varying float vDim;
 varying float vGlow;
+varying float vBlank;
 
 // Herkunft: Streifen von links nach rechts, so breit wie der Anteil der Quelle. Die Grenzen
 // sind aufsummierte Anteile; leere Quellen haben Breite null und verschwinden.
@@ -95,7 +102,7 @@ float seam(float stop, float x) {
 }
 
 void main() {
-  float text = texture2D(uAtlas, vAtlasUv).a;
+  float text = texture2D(uAtlas, vAtlasUv).a * (1.0 - vBlank);
 
   float x = clamp(vUv.x, 0.0, 0.9999);
   vec3 tint = mix(vColor, stripeColor(x), vStripe);
@@ -133,15 +140,19 @@ export function Tiles() {
   const slider = useTable((s) => s.slider);
   /** Ändert sich nur, wenn der Regler das Bild der Kacheln wirklich ändert */
   const key = useTable((s) => sliderKey(s.slider, s.kelvin, s.year, s.sourceFocus));
+  const quiz = useTable((s) => s.quiz);
+  /** Quiz auf „leicht“: Kacheln zeigen nur ihr Symbol */
+  const symbolOnly = quiz !== null && quiz.level === 'leicht' && quizPhase(quiz) !== 'ende';
   const gl = useThree((s) => s.gl);
   const maxHeight = layoutInfo(layout).maxHeight;
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: key fasst Temperatur und Jahr zusammen
   const looks = useMemo(() => {
     const { kelvin, year, sourceFocus } = useTable.getState();
+    if (quiz) return quizLooks(quiz, maxHeight);
     if (slider === 'herkunft') return originLooks(sourceFocus, maxHeight);
     return slider ? sliderLooks(slider, kelvin, year) : tileLooks(property, maxHeight);
-  }, [property, maxHeight, slider, key]);
+  }, [property, maxHeight, slider, key, quiz]);
   const atlas = useMemo(() => createLabelAtlas(), []);
   const motion = useMemo(() => new TileMotion(scattered(COUNT)), []);
   const clock = useRef(0);
@@ -173,6 +184,7 @@ export function Tiles() {
     face.setAttribute('aCell', new InstancedBufferAttribute(cells, 2));
     face.setAttribute('aDim', new InstancedBufferAttribute(new Float32Array(COUNT), 1));
     face.setAttribute('aGlow', new InstancedBufferAttribute(new Float32Array(COUNT), 1));
+    face.setAttribute('aBlank', new InstancedBufferAttribute(new Float32Array(COUNT), 1));
     // Grenzen der Herkunftsstreifen: aufsummierte Anteile der Quellen 1 bis 6, von 0 bis 1
     const stopsA = new Float32Array(COUNT * 4);
     const stopsB = new Float32Array(COUNT * 2);
@@ -212,8 +224,11 @@ export function Tiles() {
   }, [atlas, gl]);
 
   useEffect(() => {
-    atlas.draw(looks.map((l) => l.valueText));
-  }, [atlas, looks]);
+    atlas.draw(
+      looks.map((l) => l.valueText),
+      symbolOnly,
+    );
+  }, [atlas, looks, symbolOnly]);
 
   useEffect(
     () => () => {
@@ -272,6 +287,7 @@ export function Tiles() {
     const dims = geometries.face.getAttribute('aDim') as InstancedBufferAttribute;
     const glows = geometries.face.getAttribute('aGlow') as InstancedBufferAttribute;
     const stripes = geometries.face.getAttribute('aStripe') as InstancedBufferAttribute;
+    const blanks = geometries.face.getAttribute('aBlank') as InstancedBufferAttribute;
     const wave = prefersReducedMotion() ? 0 : 1;
 
     for (let i = 0; i < COUNT; i++) {
@@ -283,7 +299,8 @@ export function Tiles() {
 
       const height = damp(live.height[i] as number, look.height, 6, dt);
       live.height[i] = height;
-      const liftTarget = z === selectedZ ? SELECT_LIFT : z === hoveredZ ? HOVER_LIFT : 0;
+      const liftTarget =
+        z === selectedZ || look.raised ? SELECT_LIFT : z === hoveredZ ? HOVER_LIFT : 0;
       const lift = damp(live.lift[i] as number, liftTarget, 10, dt);
       live.lift[i] = lift;
 
@@ -296,6 +313,7 @@ export function Tiles() {
       live.hidden[i] = hidden;
 
       stripes.setX(i, damp(stripes.getX(i), look.stripes ? 1 : 0, 6, dt));
+      blanks.setX(i, damp(blanks.getX(i), look.blank ? 1 : 0, 8, dt));
       const dimTarget = Math.max(
         highlight !== null && e.category !== highlight ? 1 : 0,
         hidden,
@@ -303,7 +321,7 @@ export function Tiles() {
       );
       const dim = damp(dims.getX(i), dimTarget, 8, dt);
       dims.setX(i, dim);
-      const glowTarget = z === selectedZ ? 1 : z === hoveredZ ? 0.6 : 0;
+      const glowTarget = z === selectedZ || look.raised ? 1 : z === hoveredZ ? 0.6 : 0;
       glows.setX(i, damp(glows.getX(i), glowTarget, 10, dt));
 
       const color = live.color[i] as Color;
@@ -346,6 +364,7 @@ export function Tiles() {
     dims.needsUpdate = true;
     glows.needsUpdate = true;
     stripes.needsUpdate = true;
+    blanks.needsUpdate = true;
     // Die Kacheln bewegen sich: Hülle für die Mauserkennung neu berechnen
     bodyMesh.computeBoundingSphere();
   });
@@ -368,7 +387,9 @@ export function Tiles() {
   const onClick = (event: ThreeEvent<MouseEvent>) => {
     if (event.instanceId === undefined || event.delta > 4) return;
     event.stopPropagation();
-    useTable.getState().select(event.instanceId + 1);
+    // Im Quiz ist der Klick die Antwort
+    if (useTable.getState().quiz) giveAnswer(event.instanceId + 1);
+    else useTable.getState().select(event.instanceId + 1);
   };
 
   return (

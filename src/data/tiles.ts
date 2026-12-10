@@ -24,6 +24,10 @@ export interface TileLook {
   dim?: boolean;
   /** Fläche in Streifen nach Herkunft statt in einer Farbe */
   stripes?: boolean;
+  /** Ohne Beschriftung, etwa im Quiz, wo man die Lage kennen soll */
+  blank?: boolean;
+  /** Hebt sich nach vorn wie eine ausgewählte Kachel */
+  raised?: boolean;
 }
 
 export type TileMotionKind = 'ruhig' | 'fluessig' | 'gas' | 'verborgen';

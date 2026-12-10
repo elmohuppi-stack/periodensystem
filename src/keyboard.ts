@@ -9,6 +9,7 @@
 import { adjacentModel, MODELS, type ModelId } from './atom/models';
 import { elementByZ } from './data/elements';
 import { type Direction, neighbor } from './layout/grid';
+import { currentQuestion, type QuizState, quizPhase } from './quiz/quiz';
 import type { View } from './store';
 
 export type KeyAction =
@@ -29,7 +30,15 @@ export type KeyAction =
   /** Laufende Tour beenden */
   | { kind: 'endTour' }
   /** Baukasten: ein Teilchen dazu oder weg */
-  | { kind: 'build'; particle: 'p' | 'n' | 'e'; delta: number };
+  | { kind: 'build'; particle: 'p' | 'n' | 'e'; delta: number }
+  /** Auswahl des Quiz öffnen oder schließen */
+  | { kind: 'quizMenu'; open: boolean }
+  /** Im Quiz die markierte Kachel als Antwort geben */
+  | { kind: 'quizAnswer'; z: number }
+  /** Im Quiz zur nächsten Frage */
+  | { kind: 'quizNext' }
+  /** Quiz beenden */
+  | { kind: 'endQuiz' };
 
 export interface KeyContext {
   view: View;
@@ -41,6 +50,9 @@ export interface KeyContext {
   /** Eine Tour läuft */
   tour?: unknown;
   tourMenuOpen?: boolean;
+  /** Laufendes Quiz */
+  quiz?: QuizState | null;
+  quizMenuOpen?: boolean;
 }
 
 export interface KeyPress {
@@ -64,16 +76,20 @@ export function resolveKey(press: KeyPress, ctx: KeyContext): KeyAction | null {
   if (key === 'Escape') {
     if (ctx.helpOpen) return { kind: 'help', open: false };
     if (ctx.tourMenuOpen) return { kind: 'tourMenu', open: false };
+    if (ctx.quizMenuOpen) return { kind: 'quizMenu', open: false };
     if (ctx.tour) return { kind: 'endTour' };
+    if (ctx.quiz) return { kind: 'endQuiz' };
     if (ctx.view !== 'table' || ctx.diving) return { kind: 'view', target: 'table', instant: true };
     if (ctx.tableOpen) return { kind: 'closeTable' };
     return ctx.selectedZ === null ? null : { kind: 'select', z: null };
   }
   if (key === '?') return { kind: 'help', open: !ctx.helpOpen };
-  if (ctx.helpOpen || ctx.tourMenuOpen || ctx.diving) return null;
+  if (ctx.helpOpen || ctx.tourMenuOpen || ctx.quizMenuOpen || ctx.diving) return null;
 
   const letter = key.toLowerCase();
   if (letter === 't') return { kind: 'tourMenu', open: true };
+  if (letter === 'q') return { kind: 'quizMenu', open: true };
+  if (ctx.quiz) return quizKey(press, ctx, ctx.quiz);
 
   if (ctx.view === 'table') {
     if (ctx.tableOpen) return null;
@@ -159,8 +175,33 @@ export function resolveKey(press: KeyPress, ctx: KeyContext): KeyAction | null {
   return pick && pick.id !== ctx.atomModel ? { kind: 'model', model: pick.id } : null;
 }
 
+/**
+ * Im Quiz: Pfeiltasten markieren eine Kachel, Enter oder Leertaste wählt sie. Beim Trend
+ * springen die Pfeile zwischen den beiden Kandidaten. Nach der Antwort geht Enter weiter.
+ */
+function quizKey(press: KeyPress, ctx: KeyContext, quiz: QuizState): KeyAction | null {
+  const { key } = press;
+  const confirm = (key === 'Enter' || key === ' ') && !press.onButton;
+  const phase = quizPhase(quiz);
+  if (phase === 'antwort') return confirm ? { kind: 'quizNext' } : null;
+  if (phase !== 'frage') return null;
+  if (confirm && ctx.selectedZ !== null) return { kind: 'quizAnswer', z: ctx.selectedZ };
+  const direction = ARROWS[key];
+  if (!direction) return null;
+  const question = currentQuestion(quiz);
+  if (question?.kind === 'trend') {
+    const [first, second] = question.pair;
+    return { kind: 'select', z: direction === 'left' || direction === 'up' ? first : second };
+  }
+  const z = ctx.selectedZ === null ? 1 : neighbor(ctx.selectedZ, direction);
+  return z === null ? null : { kind: 'select', z };
+}
+
 /** Tasten zum Nachlesen im Hilfefenster, je Ansicht: Tasten mit gleicher Wirkung und was sie tun */
-export const KEY_HELP: Record<View, { title: string; keys: [readonly string[], string][] }> = {
+export const KEY_HELP: Record<
+  View | 'quiz',
+  { title: string; keys: [readonly string[], string][] }
+> = {
   table: {
     title: 'Periodensystem',
     keys: [
@@ -169,6 +210,7 @@ export const KEY_HELP: Record<View, { title: string; keys: [readonly string[], s
       [['K'], 'zum Kern'],
       [['N'], 'Nuklidkarte mit allen Kernen'],
       [['T'], 'geführte Touren'],
+      [['Q'], 'Quiz'],
       [['B'], 'Atom-Baukasten'],
       [['/'], 'suchen'],
       [['Esc'], 'Auswahl aufheben'],
@@ -213,6 +255,15 @@ export const KEY_HELP: Record<View, { title: string; keys: [readonly string[], s
       [['P', 'N', 'E'], 'Proton, Neutron oder Elektron dazu'],
       [['⇧P', '⇧N', '⇧E'], 'wieder wegnehmen'],
       [['Rücktaste', 'Esc'], 'zurück zum Periodensystem'],
+    ],
+  },
+  quiz: {
+    title: 'Quiz',
+    keys: [
+      [['←', '→', '↑', '↓'], 'Kachel markieren'],
+      [['Enter', 'Leertaste'], 'markierte Kachel wählen, danach weiter'],
+      [['Q'], 'neue Runde wählen'],
+      [['Esc'], 'Quiz beenden'],
     ],
   },
 };

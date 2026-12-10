@@ -211,8 +211,8 @@ unter `games.elmarhepp.de/games/periodensystem/` (`npm run to-games`). Kopf mit
 | 4b – Herkunft ✅ | Nukleosynthese: Kacheln in Streifen nach Ursprung (Urknall, kosmische Strahlung, sterbende Sterne, Supernovae, Weiße Zwerge, Neutronensterne, Labor), eine Quelle als Säulen, kleine Animation je Quelle, Rundgang, Herkunft im Infofeld | Fertig und live (Dezember 2026) |
 | 4c – Nuklidkarte ✅ | Alle 3383 Kerne als 3D-Landschaft: Tal der Stabilität nach Halbwertszeit oder Bindungsenergie, Farbe nach Zerfallsart, magische Zahlen, Insel der Stabilität, Zerfallsreihen als Pfad, Tastatur und Links in beide Richtungen | Fertig und live (Dezember 2026) |
 | 5a – Touren ✅ | Fünf geführte Touren in Schritten (Aufbau des Periodensystems, Gold, Radioaktivität, Trends, Edelgase); jeder Schritt stellt die Szene selbst ein. Statt Scrollen „Weiter“ und „Zurück“, weil das Mausrad die 3D-Szene zoomt | Fertig (Dezember 2026), live |
-| 5b – Baukasten ✅ | Atom aus Protonen, Neutronen und Elektronen zusammenbauen: Element, Isotop, Ladung und Stabilität erkennen, mit neun kleinen Aufgaben. Statt Ziehen mit der Maus Knöpfe und die Tasten P, N und E, weil das auch auf dem Handy und mit der Tastatur geht | Fertig (Dezember 2026), noch nicht live |
-| 5c – Quiz | „Finde das Element“ auf der 3D-Tabelle, Trends schätzen | Spielerisch üben |
+| 5b – Baukasten ✅ | Atom aus Protonen, Neutronen und Elektronen zusammenbauen: Element, Isotop, Ladung und Stabilität erkennen, mit neun kleinen Aufgaben. Statt Ziehen mit der Maus Knöpfe und die Tasten P, N und E, weil das auch auf dem Handy und mit der Tastatur geht | Fertig (Dezember 2026), live |
+| 5c – Quiz ✅ | Zehn Fragen je Runde auf der 3D-Tabelle: Element finden, Rätsel aus dem Alltag, Gruppe erkennen, Trend schätzen. Zwei Stufen (leicht mit Symbolen, schwer auf leeren Kacheln), nach jeder Antwort eine Erklärung, beim Trend stehen danach alle Kacheln als Säulen. Beste Runde im Browser gespeichert | Fertig (Dezember 2026), noch nicht live |
 | 5d – Feinschliff | Mobil und barrierefrei durchgehen, Ladezeiten, Element des Tages | Fertig für die Homepage |
 
 ---

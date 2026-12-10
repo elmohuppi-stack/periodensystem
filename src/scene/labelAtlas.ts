@@ -13,8 +13,11 @@ const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';
 
 export interface LabelAtlas {
   texture: CanvasTexture;
-  /** Zeichnet alle Zellen neu, `values[i]` unter das Element mit Index i */
-  draw: (values: readonly (string | null)[]) => void;
+  /**
+   * Zeichnet alle Zellen neu, `values[i]` unter das Element mit Index i. Mit `symbolOnly`
+   * nur das Symbol, ohne Ordnungszahl und Namen (Quiz auf der Stufe „leicht“).
+   */
+  draw: (values: readonly (string | null)[], symbolOnly?: boolean) => void;
 }
 
 /** Schriftgröße, bei der `text` höchstens `width` Pixel breit ist */
@@ -46,7 +49,7 @@ export function createLabelAtlas(): LabelAtlas {
   texture.minFilter = LinearMipmapLinearFilter;
   texture.generateMipmaps = true;
 
-  const draw = (values: readonly (string | null)[]) => {
+  const draw = (values: readonly (string | null)[], symbolOnly = false) => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = '#ffffff';
     elements.forEach((e, i) => {
@@ -55,11 +58,13 @@ export function createLabelAtlas(): LabelAtlas {
       const value = values[i] ?? null;
       const inner = CELL - 24;
 
-      ctx.globalAlpha = 0.8;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-      ctx.font = `600 30px ${FONT}`;
-      ctx.fillText(String(e.z), x0 + 14, y0 + 22);
+      if (!symbolOnly) {
+        ctx.globalAlpha = 0.8;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.font = `600 30px ${FONT}`;
+        ctx.fillText(String(e.z), x0 + 14, y0 + 22);
+      }
 
       ctx.globalAlpha = 1;
       ctx.textAlign = 'center';
@@ -67,9 +72,11 @@ export function createLabelAtlas(): LabelAtlas {
       ctx.font = fitFont(ctx, e.symbol, 700, value ? 70 : 80, inner);
       ctx.fillText(e.symbol, x0 + CELL / 2, y0 + CELL * (value ? 0.46 : 0.52));
 
-      ctx.globalAlpha = 0.85;
-      ctx.font = fitFont(ctx, e.name, 500, 24, inner);
-      ctx.fillText(e.name, x0 + CELL / 2, y0 + CELL * (value ? 0.71 : 0.8));
+      if (!symbolOnly) {
+        ctx.globalAlpha = 0.85;
+        ctx.font = fitFont(ctx, e.name, 500, 24, inner);
+        ctx.fillText(e.name, x0 + CELL / 2, y0 + CELL * (value ? 0.71 : 0.8));
+      }
 
       if (value) {
         ctx.globalAlpha = 1;

@@ -15,7 +15,7 @@ Foto und Steckbrief öffnen.
 > IAEA-Datenbank, Zerfälle zum Zusehen und eine Halbwertszeit-Simulation. Aus
 > Phase 4 ist fertig: Temperaturregler, Zeitreise durch die Entdeckungen,
 > Herkunft der Elemente aus dem All und die Nuklidkarte als 3D-Landschaft. Aus
-> Phase 5 gibt es fünf geführte Touren und den Atom-Baukasten. Wie es weitergeht, steht in
+> Phase 5 gibt es fünf geführte Touren, den Atom-Baukasten und ein Quiz. Wie es weitergeht, steht in
 > [PLAN.md](PLAN.md).
 
 ## Funktionen
@@ -158,6 +158,13 @@ Foto und Steckbrief öffnen.
   und zeigt ihn auf Wunsch in der Kernansicht. Eine volle Außenschale leuchtet
   grün. Neun kleine Aufgaben führen vom Wasserstoff bis zum Kern, den es nicht
   gibt.
+- **Quiz** (Knopf „Quiz“ oder Q): zehn Fragen auf dem Periodensystem selbst.
+  „Wo steht Eisen?“, Rätsel aus dem Alltag („Steckt in Knochen, Zähnen und
+  Kreide“), „Finde ein Edelgas“ und Trends wie „Welches Atom ist größer?“. Auf
+  der Stufe „leicht“ zeigen die Kacheln ihr Symbol, auf „schwer“ sind sie leer.
+  Nach jeder Antwort wird die richtige Kachel grün und ein Satz erklärt, warum;
+  beim Trend stehen danach alle Kacheln als Säulen. Die beste Runde merkt sich
+  der Browser.
 - **Suche:** Mit „/“ springt man ins Suchfeld. Man findet nach Symbol („Au“),
   Ordnungszahl („79“) und nach deutschem oder englischem Namen. Ein Tippfehler
   ist erlaubt.
@@ -176,6 +183,8 @@ Foto und Steckbrief öffnen.
     Enter oder K den Kern, Escape oder die Rücktaste führen zurück.
   - *Baukasten:* B öffnet ihn vom Periodensystem aus. P, N und E fügen ein
     Proton, Neutron oder Elektron hinzu, mit Umschalt nimmt man eins weg.
+  - *Quiz:* Q öffnet die Auswahl. Pfeiltasten markieren eine Kachel, Enter
+    wählt sie und führt danach weiter, Escape beendet das Quiz.
 - **Tabelle:** Alle Elemente stehen auch als HTML-Tabelle bereit, sortierbar
   nach Nummer, Name oder gewählter Eigenschaft. Sie dient auch Bildschirmlesern.
 - **Links auf Elemente:** `#Au` oder `#79` in der Adresse öffnet Gold,
@@ -286,9 +295,11 @@ src/
     builder/            Baukasten: Leiste mit den Teilchen, Infofeld mit Aufgaben
     Origin.tsx          Herkunft im Infofeld und kleine Animation je Quelle
     Tour.tsx            Auswahl der Touren und Karte mit dem laufenden Schritt
+    Quiz.tsx            Auswahl der Stufe und Quizfeld mit Frage, Rückmeldung und Ergebnis
   keyboard.ts         Welche Taste in welcher Ansicht was tut (getestet)
   store.ts            Gemeinsamer Zustand (zustand)
   tours/              Touren: Texte und Szenen je Schritt, Szene herstellen (getestet)
+  quiz/               Quiz: Fragen, Antworten, Rückmeldung, Aussehen der Kacheln (getestet)
   App.tsx             Setzt alles zusammen, Tastatur und Adressanker
 public/images/elements/  Fotos, 400 Pixel breit
 scripts/

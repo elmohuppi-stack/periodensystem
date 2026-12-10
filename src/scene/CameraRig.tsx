@@ -12,6 +12,7 @@ import { isotopeOf } from '../data/isotopes';
 import { tileLooks } from '../data/tiles';
 import { atomPose, chartPose, focusPose, overviewPose } from '../layout/camera';
 import { layoutInfo, placements } from '../layout/layouts';
+import { quizColumns } from '../quiz/looks';
 import { prefersReducedMotion, useTable } from '../store';
 import { useIsotopes } from '../ui/useIsotopes';
 
@@ -30,6 +31,9 @@ export function CameraRig() {
   const focusRequest = useTable((s) => s.focusRequest);
   const insets = useTable((s) => s.insets);
   const view = useTable((s) => s.view);
+  /** Im Quiz ist die Auswahl nur eine Markierung: Die Kamera bleibt beim Überblick */
+  const quizzing = useTable((s) => s.quiz !== null);
+  const quizColumnsShown = useTable((s) => (s.quiz ? quizColumns(s.quiz) : false));
   const diving = useTable((s) => s.diving);
   /** Orbitale von schräg oben, damit auch die in der waagerechten Ebene zu sehen sind */
   const oblique = useTable((s) => s.atomModel === 'orbitale');
@@ -117,7 +121,7 @@ export function CameraRig() {
       return;
     }
 
-    if (place && selectedZ !== null) {
+    if (place && selectedZ !== null && !quizzing) {
       if (previous !== 'table') {
         // Zurück aus Atom oder Kern: dicht vor der Kachel beginnen
         const near = focusPose(place, tileTop * 0.5, 0.9);
@@ -135,7 +139,13 @@ export function CameraRig() {
     }
 
     const free = { width, height, top: insets.top, bottom: insets.bottom };
-    const pose = overviewPose(layout, list, free, camera.fov, property !== null);
+    const pose = overviewPose(
+      layout,
+      list,
+      free,
+      camera.fov,
+      property !== null || quizColumnsShown,
+    );
     c.setFocalOffset(0, pose.offsetY, 0, smooth);
     c.setLookAt(...pose.position, ...pose.target, smooth);
   }, [
@@ -153,6 +163,8 @@ export function CameraRig() {
     maxA,
     isotopes,
     build,
+    quizzing,
+    quizColumnsShown,
   ]);
 
   return (
