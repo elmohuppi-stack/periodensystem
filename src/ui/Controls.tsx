@@ -109,6 +109,14 @@ export function Controls() {
         Baukasten
       </button>
 
+      <a
+        href="werkbank/"
+        title="Chemie-Werkbank: Bindung, Moleküle bauen, Gestalt"
+        className="rounded-xl border border-teal-300/30 bg-teal-500/15 px-3 py-1.5 text-xs font-semibold text-teal-100 backdrop-blur-md transition-colors hover:bg-teal-500/30 focus-visible:outline-2 focus-visible:outline-blue-400"
+      >
+        Werkbank
+      </a>
+
       <button
         type="button"
         onClick={() => useTable.getState().setTourMenuOpen(true)}

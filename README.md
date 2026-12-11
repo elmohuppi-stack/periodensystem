@@ -290,7 +290,8 @@ Adressen: `werkbank/#bindung/Na/Cl`, `werkbank/#mulde/N2`,
 `werkbank/#trainer/schwefeldioxid`, `werkbank/#ballons/2/2` (Bindungen, freie
 Paare), `werkbank/#pfeile/tetrachlormethan`, `werkbank/#flaeche/wasser`,
 `werkbank/#quiz2`. Das Infofeld des Periodensystems verlinkt jedes
-Element mit „Wie bindet …?“.
+Element mit „Wie bindet …?“. Die untere Leiste des Periodensystems führt mit
+„Werkbank“ zur Startseite der Werkbank.
 
 ## Schnellstart
 
