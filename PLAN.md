@@ -67,6 +67,11 @@ Aufbau: Links steht die 3D-Szene, rechts ein Panel mit Reitern. Ein
   (Daten von NIST) – der „Fingerabdruck“ des Elements
 
 ### 2.2 Ebene „Kristall“
+
+> Verlegt in die Chemie-Werkbank (PLAN-CHEMIE.md, Idee ST5): Kristalle gehören
+> dort zu „Zwischen den Molekülen“ und zu den Salzen. Hier bleibt die Ebene
+> offen.
+
 - Kristallstruktur in 3D, drehbar: kubisch-raumzentriert, kubisch-flächenzentriert,
   hexagonal dichteste Packung, Diamant, Graphit
 - Bei Kohlenstoff, Phosphor, Sauerstoff und anderen ein Umschalter zwischen den

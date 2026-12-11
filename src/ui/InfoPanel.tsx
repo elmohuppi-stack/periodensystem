@@ -95,6 +95,15 @@ export function InfoPanel({ element: e, onClose }: InfoPanelProps) {
           <span className="text-[11px] font-normal text-rose-200">Isotope und Zerfall (K)</span>
         </button>
       </div>
+      <a
+        href={`werkbank/#bindung/${e.symbol}`}
+        className="mb-3 flex items-center justify-between rounded-xl bg-white/5 px-3 py-1.5 text-xs text-gray-300 ring-1 ring-white/10 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-blue-400"
+      >
+        <span>
+          Wie bindet {e.name}? <span className="text-gray-500">In der Chemie-Werkbank</span>
+        </span>
+        <span aria-hidden="true">→</span>
+      </a>
 
       <Photo element={e} />
 

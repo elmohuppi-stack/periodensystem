@@ -1,0 +1,791 @@
+# Chemie-Werkbank – Plan
+
+Ziel: Vom Periodensystem weiter zur Chemie selbst. Man baut Moleküle aus
+Atomen, sieht sie in allen Darstellungen, lässt Bindungen entstehen und
+brechen und versteht dabei, *warum* Stoffe so sind, wie sie sind. Ein
+Chemiebuch, in dem jede Abbildung lebt.
+
+Leitidee: **Die Leiter der Stoffe.** Das Periodensystem endet heute beim Atom.
+Die Werkbank setzt die Leiter nach oben fort:
+
+```
+Kern → Atom → Bindung → Molekül → Stoff → Reaktion
+└─ Periodensystem ─┘   └──────── Chemie-Werkbank ────────┘
+```
+
+Der Atom-Baukasten baut ein Atom aus Teilchen. Die Werkbank baut mit
+denselben Handgriffen ein Molekül aus Atomen und einen Stoff aus Molekülen.
+
+## Stand des Plans
+
+Dieser Plan wächst in Stufen.
+
+| Stufe | Inhalt | Stand |
+|---|---|---|
+| 1 | Lehrbücher gesichtet, Ideen gesammelt, Phasen grob | fertig (Dezember 2026) |
+| 2 | Zielgruppe entschieden. Lernweg, Fehlvorstellungen, Übungen, Kapitelplan, erste Phasen im Detail | fertig (Dezember 2026) |
+| 2.1 | Durchsicht: fachliche Fehler behoben, Bindung vor Galerie, Bauen in 2D, Lücken im Stoff, Voraussetzungen je Kapitel, Kürzel und Vorrang je Idee, Rückmeldung und fachliche Durchsicht eingeplant | fertig (Dezember 2026), diese Fassung |
+| 3 | Phase C im Detail: Regeln der Werkbank, Konventionen der Lewis-Formeln, Liste der Aufgaben | offen |
+| 4 | Liste der Reaktionen und Mechanismen mit Quellen | offen |
+| 5 | Phasen D bis J im Detail, jeweils vor Baubeginn | offen |
+
+Entschieden:
+- **Zielgruppe:** Schüler und Studienanfänger (Dezember 2026).
+- **Ort:** eine zweite Seite im Repository des Periodensystems, ausgeliefert
+  unter `games.elmarhepp.de/games/periodensystem/werkbank/`. Sie teilt Daten
+  und Code, lädt aber getrennt. Eine eigene Kachel in der Spielesammlung kommt
+  erst, wenn die Werkbank genug zeigt. Lässt sich später abspalten (Dezember
+  2026, mit dem Auftrag zur Umsetzung).
+- **Reihenfolge:** Bindung (Phase A) vor der Galerie (Phase B), siehe
+  Abschnitt 7 (Dezember 2026).
+- **Lehrplan:** am Klett-Gesamtband ausgerichtet, nicht auf ein Bundesland
+  zugeschnitten (Dezember 2026).
+
+Noch zu entscheiden: siehe Abschnitt 9.
+
+---
+
+## 1. Für wen und wie wir erklären
+
+### 1.1 Zielgruppe
+
+- **Schüler** von der ersten Begegnung mit Bindungen (etwa Klasse 8 bis 10)
+  bis zum Abitur
+- **Studienanfänger** im ersten Semester, auch im Nebenfach (Biologie,
+  Medizin, Physik, Ingenieure)
+- Am Rand: **Lehrer**, die eine Szene im Unterricht an die Wand werfen
+- Nicht: Chemiker im Beruf. Ein Werkzeug für die Forschung wird das nicht.
+
+### 1.2 Zwei Tiefen mit festem Ausgangsniveau
+
+Jede Szene gibt es in zwei Tiefen, umschaltbar. Die Szene selbst bleibt
+dieselbe, nur Text, Zahlen und Zusatzanzeigen ändern sich.
+
+| Tiefe | Für wen | Was vorausgesetzt wird | Wie geschrieben wird |
+|---|---|---|---|
+| **Einstieg** | Mittelstufe, Klasse 8 bis 10 | Teilchenmodell, Atombau mit Kern und Schalen, Ionen, Elementsymbole, das Periodensystem lesen | Kurze Sätze, Fachbegriffe nur mit Erklärung, Zahlen gerundet, keine Gleichungen |
+| **Vertiefung** | Oberstufe und erstes Semester | Dazu: Elektronegativität, Stoffmenge, Orbitale als Begriff | Fachbegriffe, genaue Zahlen mit Einheit, Gleichungen, Näherungen werden benannt |
+
+### 1.3 Was daraus folgt
+
+- **Voraussetzungen je Kapitel.** Jedes Kapitel nennt, was man vorher kennen
+  sollte, mit Link dorthin („Elektronegativität → im Periodensystem“). Im
+  Kapitelplan (Abschnitt 4) steht das in einer eigenen Spalte.
+- **Auffindbar über das Schulbuch.** Die Reihenfolge der Kapitel ist unsere
+  eigene: Sie beginnt mit der Bindung, weil alles andere darauf aufbaut. Damit
+  man sein Thema trotzdem sofort findet, trägt jedes Kapitel die Stichworte
+  der Schulbücher („Ionenbindung“, „EPA-Modell“, „Elektronenpaarbindung“) und
+  ist danach durchsuchbar.
+- **Jeder Fachbegriff wird beim ersten Auftreten erklärt** und steht im
+  Glossar, mit Sprung in die Szene, die ihn zeigt.
+- **Das Handy zählt.** Schüler lernen am Handy. Jede Szene muss dort
+  bedienbar sein, jeder Griff hat einen Knopf.
+- **Üben gehört dazu.** Schüler wollen wissen, ob sie es können. Darum
+  Aufgaben und Trainer für die typischen Klausurthemen (UE).
+
+### 1.4 Wie eine Szene erklärt
+
+Jede Szene folgt demselben Ablauf in vier Schritten:
+
+1. **Vermuten:** Die Szene beginnt mit einer Frage. „Was glaubst du: Welcher
+   der vier Stoffe verdampft zuerst?“
+2. **Ausprobieren:** Man macht es selbst und sieht, was passiert.
+3. **Verstehen:** Ein Satz erklärt, warum. „Genauer“ öffnet die Vertiefung.
+4. **Prüfen:** Eine kleine Aufgabe zeigt, ob es sitzt.
+
+Wer erst rät und dann überrascht wird, behält mehr als jemand, der nur
+zusieht. Das gilt auch für die Touren der Werkbank: Anders als im
+Periodensystem beginnt ein Tourschritt, wo es passt, mit der Vermutungsfrage
+und zeigt erst danach die Antwort.
+
+### 1.5 Fehlvorstellungen, die wir gezielt angehen
+
+Viele Schüler bringen falsche Bilder mit, die sich hartnäckig halten. Jede
+der folgenden bekommt eine Szene, in der man den Irrtum selbst bemerkt.
+
+| Fehlvorstellung | Was stimmt | Szene |
+|---|---|---|
+| „Wenn eine Bindung bricht, wird Energie frei.“ | Brechen kostet immer Energie. Frei wird sie nur, wenn eine neue Bindung entsteht | BI2, RE2 |
+| „Kochsalz besteht aus NaCl-Molekülen.“ | Es ist ein Gitter. Jedes Ion hat sechs Nachbarn der anderen Sorte | BI4 |
+| „Atome wollen eine volle Schale.“ | Ein Natrium-Ion zu bilden kostet Energie. Der Gewinn kommt erst aus dem Gitter | BI4 |
+| „Eine Bindung ist ein Stab zwischen zwei Kugeln.“ | Es ist eine Elektronenwolke zwischen den Kernen, die beide anzieht | BI1, GE1 |
+| „Bindungen sind entweder ionisch oder kovalent.“ | Es gibt alle Übergänge dazwischen | BI1, BI3 |
+| „Die Faustregel zur Elektronegativität entscheidet immer.“ | Sie ist eine Faustregel: HF liegt über der Grenze und ist kovalent, NaH liegt darunter und ist ein Salz | BI1, BI3 |
+| „Polare Bindungen machen ein polares Molekül.“ | Bei CO₂ heben sich die Bindungen auf | GE3 |
+| „Eine Doppelbindung ist doppelt so stark.“ | Fast nie. Bei Kohlenstoff ist sie schwächer als zwei Einfachbindungen (C–C 345, C=C 611 kJ/mol), bei Stickstoff stärker (N–N 160, N=N 418 kJ/mol) | BI2, OR2 |
+| „Benzol klappt zwischen zwei Formeln hin und her.“ | Es gibt nur eine Form, sie liegt dazwischen | OR4 |
+| „Beim Sieden zerfällt Wasser in Wasserstoff und Sauerstoff.“ | Die Moleküle bleiben ganz. Nur die Kräfte zwischen ihnen reißen | ST1 |
+| „Im Gleichgewicht passiert nichts mehr.“ | Hin- und Rückreaktion laufen weiter, nur gleich schnell | RE4 |
+| „Ein Katalysator verschiebt das Gleichgewicht.“ | Er macht nur beide Richtungen schneller | RE3, RE5 |
+| „Was Wärme schluckt, läuft nicht von selbst.“ | Die Kühlkompresse beweist das Gegenteil: Unordnung zählt mit | RE6 |
+| „Oxidation braucht Sauerstoff.“ | Oxidation heißt: Elektronen abgeben | SR3 |
+| „Säuren sind ätzende Flüssigkeiten.“ | Eine Säure ist ein Teilchen, das ein Proton abgibt. Auch Zitronensaft und Sprudel | SR1 |
+
+Die Bindungsenthalpien in der Tabelle stammen aus OpenStax Chemistry 2e,
+Abschnitt 7.5.
+
+---
+
+## 2. Was die Lehrbücher vorgeben
+
+Angesehen habe ich die Inhaltsverzeichnisse von drei Büchern. Texte und Bilder
+übernehmen wir nicht, nur die Reihenfolge der Themen und, mit Quellenangabe,
+einzelne Messwerte.
+
+| Buch | Stufe | Was es für uns hergibt |
+|---|---|---|
+| Elemente Chemie Oberstufe (Klett, 2026) | Schule, Oberstufe | 16 Kapitel, sehr alltagsnah. Liefert die Liste der Mechanismen und viele Geschichten (Aspirin, Seife, E10, Haber) |
+| Mortimer/Müller, Chemie – Das Basiswissen der Chemie (Thieme) | Studium, 1. Jahr | Sauberer Aufbau der Bindung: Kap. 7 Ionenbindung, 8 kovalente Bindung, 9 Molekülstruktur und Molekülorbitale, 11 Flüssigkeiten, 12 Feststoffe |
+| OpenStax Chemistry 2e | Studium, 1. Jahr. Lizenz CC BY-NC-SA 4.0, nicht CC BY | Kap. 7 Bindung und Geometrie, 8 Valenzbindung, Hybridorbitale, Molekülorbitale, 10 Flüssigkeiten und Feststoffe, 12–17 Kinetik bis Elektrochemie. Wir nehmen daraus nur Messwerte mit Quellenangabe, keine Texte und Bilder |
+
+Alle drei gehen denselben Weg, und der wird das Rückgrat der Werkbank:
+
+1. **Bindungsarten:** Ionenbindung mit Gitterenergie, Elektronenpaarbindung,
+   Metallbindung, Übergänge dazwischen über die Elektronegativität
+2. **Formeln und Gestalt:** Lewis-Formeln, Formalladungen, Mesomerie,
+   Elektronenpaar-Abstoßung, Polarität
+3. **Orbitale in Bindungen:** Hybridorbitale, σ- und π-Bindung,
+   Molekülorbitale, delokalisierte Elektronen (Benzol)
+4. **Zwischen den Teilchen:** zwischenmolekulare Kräfte, Wasserstoffbrücken,
+   Flüssigkeiten, Kristallgitter
+5. **Reaktionen:** Energie, Entropie, Geschwindigkeit, Gleichgewicht,
+   Säure-Base, Redox und Elektrochemie
+6. **Organische Chemie:** Stoffklassen, funktionelle Gruppen, Isomerie,
+   Reaktionsmechanismen, Kunststoffe, Naturstoffe, Farbstoffe
+7. **Komplexe** (Klett Kapitel 14, Mortimer 30): in mehreren Ländern
+   Abiturthema
+
+Zwei Fundstücke aus dem Klett-Buch:
+- Es hat einen eigenen Abschnitt „Moleküldarstellungen mit Tablet und PC“
+  (7.5). Der Bedarf ist also im Unterricht schon da.
+- Kapitel 7 und 8 nennen genau die Mechanismen, die sich als Animation lohnen:
+  radikalische Substitution, nucleophile Substitution, Eliminierung,
+  elektrophile Addition, Veresterung (Addition-Eliminierung), elektrophile
+  Substitution am Benzol.
+
+Nicht gelesen: Das Inhaltsverzeichnis von Clayden, *Organic Chemistry* ließ
+sich nicht abrufen. Bestätigt ist nur, dass das Buch Mechanismen durchgehend
+mit gebogenen Pfeilen („curly arrows“) erklärt. Diese Idee steckt in OC6.
+
+### Was es schon gibt, und wo die Lücke ist
+
+| Werkzeug | Was es kann | Was fehlt |
+|---|---|---|
+| PhET (Build a Molecule, Molecule Shapes, Molecule Polarity, Reactants, Products and Leftovers) | Einzelne, sehr gute Mini-Simulationen | Kein Zusammenhang zwischen ihnen, kein roter Faden |
+| MolView | Zeichnen, 3D-Ansicht, Suche in PubChem, Ladungsflächen, Spektren | Ein Betrachter für Leute, die schon wissen, was sie suchen. Erklärt nichts |
+| ChemTube3D (Universität Liverpool) | Hunderte animierte Mechanismen, Orbitale, Kristalle | Zum Ansehen, nicht zum Selbermachen. Lizenz CC BY-NC-SA: nichts übernehmen |
+| ChemCollective Virtual Lab | Laborversuche mit Lösungen | Zeigt Gläser und Messwerte, keine Moleküle |
+
+Die Lücke: **Bauen, Verstehen und Erzählen in einem.** Kein Werkzeug führt in
+einer durchgehenden Szene vom Atom über die Bindung und das Molekül zum Stoff
+und zur Reaktion, erklärt dabei und lässt alles anfassen.
+
+Daraus folgt auch: Ein reiner Molekül-Betrachter wäre nichts Neues. Die erste
+Auslieferung muss schon erklären (Abschnitt 7).
+
+---
+
+## 3. Ideen
+
+Jede Idee hat ein Kürzel, auf das Kapitelplan (Abschnitt 4) und Phasen
+(Abschnitt 7) verweisen. Nur hier steht, was eine Idee ist; die anderen
+Abschnitte nennen nur das Kürzel. So laufen die Listen nicht auseinander,
+wenn der Plan wächst.
+
+Vorrang: **M** = muss (ohne sie ist das Kapitel nicht rund), **S** = soll,
+**K** = kann (fällt als Erstes weg, wenn die Zeit knapp wird). ★ markiert,
+was es so noch nirgends gibt oder was besonders gut zu unserem Periodensystem
+passt.
+
+### 3.1 Die Werkbank selbst (WB)
+
+- **WB1 Das Periodensystem als Vorratsregal ★ (M):** Die Tabelle klappt an
+  den Rand und wird zur Palette. Ein Griff auf eine Kachel holt ein Atom auf
+  den Tisch, mit seinen Außenelektronen als Punkte.
+- **WB2 Zeichnen in 2D, das Molekül faltet sich in 3D ★ (M):** Man baut auf
+  einer Ebene, so wie auf Papier: Atome setzen, Striche ziehen, freie
+  Elektronenpaare erscheinen von selbst. Daneben faltet sich das 3D-Molekül
+  laufend in seine echte Gestalt. Das ist leichter zu bedienen als Ziehen im
+  Raum, geht auf dem Handy und übt genau das, was in Klausuren verlangt wird.
+  Den Übergang von der Zeichnung zum räumlichen Molekül sieht man selbst.
+- **WB3 Bauen mit Regeln (M):** Ein Strich zwischen zwei Atomen wird zur
+  Bindung, wenn beide noch Elektronen frei haben. Ein zweiter Strich macht
+  eine Doppelbindung. Fehlende Wasserstoffe füllt ein Knopf auf. Für
+  koordinative Bindungen (NH₄⁺, H₃O⁺, CO), bei denen ein Partner beide
+  Elektronen stellt, gibt es einen eigenen Griff mit Formalladung. Die
+  genauen Regeln legt Stufe 3 fest.
+- **WB4 Die Formel schreibt mit ★ (M):** Unter der Zeichnung stehen live
+  Summenformel, molare Masse und Name. Wie im Atom-Baukasten erkennt die
+  Werkbank, was man gebaut hat: „Das ist Ethanol.“
+- **WB5 Ampel für die Oktettregel (S):** Jedes Atom zeigt, ob seine Schale
+  voll ist. Erfüllt leuchtet es ruhig, sonst pulsiert es. Radikale und Ionen
+  sind erlaubt, werden aber benannt.
+- **WB6 Aufgaben wie im Baukasten (M):** „Baue Wasser“, „Baue alle drei
+  Isomere von C₃H₈O“, „Baue ein Molekül mit Dreifachbindung“.
+
+### 3.2 Bindung verstehen (BI; Mortimer 7–9, OpenStax 7)
+
+- **BI1 Tauziehen um Elektronen ★ (M):** Zwei Atome, dazwischen die
+  gemeinsame Elektronenwolke. Zwei Elemente wählen oder einen Regler
+  schieben: Die Wolke wandert stufenlos von der Mitte (unpolar) zu einer
+  Seite (polar) bis ganz hinüber (Ionen). Man sieht: Die Bindungsarten sind
+  keine Schubladen, sondern ein Übergang. Die Faustregel des Schulbuchs
+  erscheint als weiche Zonen, und zwei Ausnahmen zeigen ihre Grenzen: HF
+  (Differenz 1,78, trotzdem kovalent) und NaH (Differenz 1,27, trotzdem ein
+  Salz).
+- **BI2 Die Bindung als Mulde (M):** Man zieht zwei Atome auseinander und
+  wieder zusammen. Dazu läuft die Energiekurve mit: zu nah stoßen sie sich
+  ab, zu weit hält nichts mehr, in der Mulde liegen Bindungslänge und
+  Bindungsenergie. Loslassen, und das Molekül schwingt. Mit genug Schwung
+  fliegen die Atome auseinander. Fünf Moleküle von H₂ bis N₂ zeigen:
+  Mehrfachbindungen sind kürzer und tiefer, aber nicht doppelt so tief.
+- **BI3 Das Bindungsdreieck (S, Vertiefung):** Zwei Elemente wählen, ein
+  Punkt landet im Dreieck aus metallisch, ionisch und kovalent
+  (Van-Arkel-Ketelaar-Dreieck: Mittelwert und Differenz der
+  Elektronegativität). Grenzen, ehrlich benannt: Mit den Pauling-Werten
+  liegen Gold (2,54) und Kohlenstoff (2,55) gleichauf, Kupfer und Silicium
+  haben beide 1,90. Das Dreieck zeigt darum nur den fließenden Übergang. Das
+  Urteil „welche Bindung?“ kommt aus der Regel des Schulbuchs: Metall mit
+  Metall, Metall mit Nichtmetall, Nichtmetall mit Nichtmetall, dazu die
+  Differenz der Elektronegativität.
+- **BI4 Salz entsteht (M):** Natrium gibt sein Elektron an Chlor ab, die
+  Ionen ordnen sich zum Würfelgitter. Die Energiebilanz läuft als Treppe mit
+  (Born-Haber-Kreisprozess): Natrium verdampfen, ionisieren, Chlor spalten,
+  Elektron aufnehmen, Gitter bilden. Man sieht: Die Ionen allein kosten
+  Energie, erst das Gitter bringt den Gewinn. Die Gitterenergie lässt sich
+  nicht direkt messen, man bestimmt sie genau über diese Treppe; so zeigt es
+  auch die Szene.
+- **BI5 Elektronensee im Metall (M):** Atomrümpfe im Gitter, dazwischen frei
+  bewegliche Elektronen. Spannung anlegen: Strom fließt. Draufschlagen: Die
+  Schichten gleiten, nichts bricht. Dasselbe beim Salzkristall: Gleiche
+  Ladungen treffen aufeinander, er springt.
+- **BI6 Salzformeln aufstellen (M):** Die Ionenladung steht im
+  Periodensystem: Gruppe 1 gibt eins ab, Gruppe 2 zwei, Gruppe 17 nimmt eins
+  auf. Ionen als Bausteine mit Ladungszacken, die nur zusammenpassen, wenn
+  sich die Ladungen aufheben: So entstehen NaCl, MgCl₂ und Al₂O₃. Eine
+  Kernkompetenz der Mittelstufe, die genau ans Periodensystem anknüpft.
+
+### 3.3 Gestalt und Darstellung (GE; Klett 7.4 und 7.5, OpenStax 7.6)
+
+- **GE1 Die Formel-Linse ★ (M):** Ein Regler führt ein und dasselbe Molekül
+  durch alle Schreibweisen, mit fließendem Übergang: Summenformel →
+  Lewis-Formel → Keilstrichformel → Skelettformel → Kugel-Stab → Kalotten →
+  Ladungsfläche → Orbitale. Man sieht, was jede Darstellung zeigt und was sie
+  verschweigt.
+- **GE2 Luftballons am Zentralatom (M):** Elektronenpaare stoßen sich ab wie
+  Ballons an einem Knoten (im Schulbuch: EPA-Modell). Man fügt Paare hinzu,
+  sie rücken in Echtzeit auseinander, und die Form bekommt ihren Namen:
+  linear, gewinkelt, trigonal, tetraedrisch. Freie Paare brauchen mehr Platz
+  und drücken die Winkel zusammen (Wasser 104,5°).
+- **GE3 Polarität als Pfeile (M):** Jede polare Bindung trägt einen Pfeil,
+  die Summe ergibt das Dipolmoment. Bei CO₂ heben sie sich auf, bei Wasser
+  nicht. Bewusst nicht dabei: der Wasserstrahl am geladenen Stab. Dieser
+  Versuch gilt in der Fachdidaktik selbst als missverstanden, die Ablenkung
+  kommt nicht einfach von ausgerichteten Dipolen.
+- **GE4 Ladungsfläche (S):** Die Oberfläche des Moleküls in Rot und Blau, je
+  nachdem, wo Elektronen überwiegen. Daran sieht man sofort, wo ein
+  Reaktionspartner angreift.
+
+### 3.4 Orbitale in Bindungen (OR; Mortimer 9, OpenStax 8, Klett 13)
+
+Die Punktwolken aus der Atomansicht verwenden wir weiter. Dieses Kapitel ist
+vor allem Vertiefung; der Einstieg zeigt nur die Bilder.
+
+- **OR1 Orbital-Mischpult ★ (M):** Ein s- und drei p-Orbitale auf vier
+  Reglern. Zusammenschieben, und sie verschmelzen zu vier sp³-Keulen. Mit
+  zwei p entsteht sp², mit einem sp. Die Form des Moleküls ergibt sich
+  daraus.
+- **OR2 σ und π (M):** Zwei Atome nähern sich, die Keulen überlappen frontal
+  (σ), dann seitlich (π). Die π-Bindung verhindert die Drehung: Darum gibt
+  es cis und trans.
+- **OR3 Molekülorbitale als Treppe (S):** Zwei Wasserstoffatome ergeben ein
+  bindendes und ein antibindendes Orbital. Elektronen einfüllen wie beim
+  Aufbauprinzip. Bei He₂ hebt sich alles auf: Darum gibt es das Molekül
+  nicht. Bei O₂ bleiben zwei Elektronen ungepaart: Darum bleibt flüssiger
+  Sauerstoff an einem Magneten hängen.
+- **OR4 Benzol (M):** Erst Kekulés zwei Formeln, dann verschmelzen die sechs
+  p-Orbitale zu einem Ring über und unter dem Molekül (Klett 8.2–8.5).
+- **OR5 Farbe aus der Kette ★ (K):** Ein Regler verlängert eine Kette aus
+  abwechselnden Einfach- und Doppelbindungen, und die verschluckte Farbe
+  wandert von Ultraviolett ins Sichtbare (Klett 12 „Struktur und Farbe“).
+  Gerechnet wird mit dem Elektronengas-Modell. Das trifft die Farbe bei
+  Cyaninfarbstoffen gut, bei Polyenen wie Carotin nur den Trend. Die Szene
+  rechnet deshalb mit Cyaninen und zeigt Carotin als Beispiel ohne
+  Rechnung.
+
+### 3.5 Zwischen den Molekülen (ST; Mortimer 11–12, OpenStax 10)
+
+- **ST1 Der Tropfen ★ (M):** Ein Kasten voller Moleküle und der
+  Temperaturregler, den es schon gibt. Wasserstoffbrücken blitzen auf und
+  reißen. Beim Abkühlen rastet Wasser in ein Gitter mit Löchern ein: Darum
+  schwimmt Eis.
+- **ST2 Wettsieden (M):** Methan, Ammoniak, Wasser und Ethanol nebeneinander
+  erhitzen. Wer zuerst verdampft und warum, zeigen die Kräfte zwischen den
+  Molekülen.
+- **ST3 Salz löst sich (M):** Wassermoleküle drehen sich mit der passenden
+  Seite zum Ion, zerren es aus dem Gitter und hüllen es ein.
+- **ST4 Öl, Wasser, Seife (S):** Öl und Wasser trennen sich. Seifenmoleküle
+  setzen sich an die Grenze und packen das Öl in Kugeln ein (Klett 11).
+- **ST5 Kristalle zum Durchfliegen (S):** Kochsalz, Diamant, Graphit, Eis,
+  Metalle (kubisch und hexagonal dichtest gepackt). Elementarzelle
+  hervorheben, Schichten abheben, Lücken zeigen. Damit ist die
+  „Kristall-Ebene“ aus dem Plan des Periodensystems hierher verlegt.
+
+### 3.6 Reaktionen: lösen und knüpfen (RE; OpenStax 4, 5, 12, 13; Klett 1 und 2)
+
+- **RE1 Der Reaktionstisch ★ (M):** Zwei Stoffe auf den Tisch legen und
+  zünden. Bindungen brechen, Atome sortieren sich neu, neue Bindungen
+  entstehen. Ein Zähler zeigt: Kein Atom geht verloren.
+- **RE2 Energiekonto (M):** Jede gebrochene Bindung kostet, jede neue zahlt
+  zurück. Das Konto läuft mit und endet im Plus (exotherm) oder Minus
+  (endotherm), gerechnet aus Bindungsenthalpien.
+- **RE3 Der Berg dazwischen (M):** Die Reaktion als Weg über einen Pass. Ein
+  Schieber fährt das Molekül den Weg entlang, oben steht der
+  Übergangszustand. Ein Katalysator gräbt einen Tunnel.
+- **RE4 Teilchenkasten für Tempo und Gleichgewicht (M):** Viele Teilchen
+  stoßen zusammen, nur schnelle und richtig gedrehte reagieren. Regler für
+  Temperatur, Konzentration und Druck. Hin- und Rückreaktion pendeln sich
+  ein, und jede Störung wird ausgeglichen (Le Chatelier).
+- **RE5 Haber-Bosch als Spiel (S):** Druck und Temperatur so einstellen, dass
+  möglichst viel Ammoniak pro Stunde entsteht. Hohe Temperatur macht schnell,
+  aber verschiebt das Gleichgewicht zurück: der echte Zielkonflikt der
+  Technik (Klett 2.15).
+- **RE6 Die Kühlkompresse (S):** Ein Salz löst sich und schluckt dabei Wärme,
+  trotzdem läuft es von selbst. Die Teilchen verteilen sich, die Unordnung
+  wächst. Energie und Entropie als zwei Waagschalen, die zusammen
+  entscheiden (Klett 1.9 bis 1.12). Vertiefung: freie Enthalpie.
+
+### 3.7 Organische Chemie (OC; Klett 5–8)
+
+- **OC1 Kohlenstoff-Lego (M):** Die Kette wächst mit einem Regler von Methan
+  an aufwärts. Siedepunkt und Zustand ändern sich mit.
+- **OC2 Molekül-Garderobe ★ (M):** An ein Grundgerüst andere „Köpfe“
+  stecken: –H, –OH, –CHO, –COOH, –NH₂. Name, Siedepunkt, Löslichkeit und
+  Geruch wechseln mit: aus Ethan wird Ethanol, aus Ethanol Essigsäure.
+- **OC3 Isomeren-Zoo (S):** Alle Moleküle zu einer Summenformel
+  nebeneinander. Gleiche Atome, andere Stoffe.
+- **OC4 Der Spiegel (S):** Ein Molekül und sein Spiegelbild. Man versucht,
+  sie zur Deckung zu drehen, und scheitert. Dazu die Geschichten: Carvon
+  riecht in der einen Form nach Minze, in der anderen nach Kümmel.
+- **OC5 Drehen und Klappen (K):** Butan um die mittlere Bindung drehen, dazu
+  läuft die Energiekurve. Cyclohexan klappt vom Sessel in den anderen
+  Sessel.
+- **OC6 Mechanismen-Kino mit gebogenen Pfeilen ★ (M):** Die sechs
+  Mechanismen aus dem Schulbuch als Animation zum Mitmachen. Man setzt den
+  Pfeil selbst: von wo kommt das Elektronenpaar, wohin geht es? Stimmt der
+  Pfeil, läuft der Schritt in 3D ab, mit wandernder Elektronenwolke und dem
+  Energieberg darunter. Bei der nucleophilen Substitution klappt das Molekül
+  um wie ein Regenschirm.
+
+### 3.8 Säuren, Basen, Elektronen (SR; Klett 3 und 4, OpenStax 14 und 17)
+
+- **SR1 Protonen-Pingpong (M):** Säure und Base werfen sich ein Proton zu.
+  Starke Säuren geben es fast immer ab, schwache holen es oft zurück. Ein
+  Zähler zeigt den pH-Wert als das, was er ist: ein Maß für die
+  Oxonium-Ionen.
+- **SR2 Titrierplatz (M):** Tropfen für Tropfen aus der Bürette, die Kurve
+  zeichnet sich mit, der Indikator schlägt um. Ein Puffer daneben zeigt, wie
+  er die Kurve flach hält.
+- **SR3 Elektronen-Wasserfall ★ (M):** Die Spannungsreihe als Höhenstufen.
+  Elektronen fallen vom unedlen zum edlen Metall, die Fallhöhe ist die
+  Spannung. Aus zwei Elementen baut man eine eigene Batterie und liest die
+  Spannung ab.
+- **SR4 Im Akku (S):** Lithium-Ionen wandern beim Laden und Entladen zwischen
+  den Schichten hin und her.
+- **SR5 Elektrolyse und Rost (S):** Der Wasserfall rückwärts, mit Strom
+  bergauf.
+- **SR6 Komplexe (S):** Ein Metall-Ion in der Mitte, ringsum Liganden, die je
+  ein Elektronenpaar spenden. Ligandentausch mit Farbwechsel (das tiefblaue
+  Kupfer-Ammin-Ion) und der Komplex im Hämoglobin (Klett 14).
+
+### 3.9 Große Moleküle und Alltag (GM; Klett 9–12)
+
+- **GM1 Reißverschluss (M):** Monomere reihen sich zur Kette, aus Ethen wird
+  Polyethen. Fäden nebeneinander, vernetzt oder verknäuelt: Darum ist ein
+  Kunststoff weich, hart oder gummiartig.
+- **GM2 Zucker schließt den Ring (S):** Stärke und Cellulose bestehen beide
+  aus Glucose. Sie unterscheiden sich in der Stellung der Verknüpfung (α oder
+  β), und daran hängt, ob wir sie verdauen können.
+- **GM3 Vom Baustein zum Eiweiß (S):** Aminosäuren verbinden sich, die Kette
+  faltet sich zu Spirale und Faltblatt. Erhitzen löst die Faltung: das
+  gekochte Ei.
+- **GM4 DNA (K):** Zwei Wasserstoffbrücken zwischen A und T, drei zwischen G
+  und C.
+- **GM5 Fette (S):** Glycerin und drei Fettsäuren. Doppelbindungen knicken
+  die Ketten: Darum ist Öl flüssig und Butter fest (Klett 10.1 bis 10.4).
+- **GM6 Treibhaus im Kleinen (S):** CO₂ verbiegt sich im Takt der
+  Wärmestrahlung und nimmt sie auf, Stickstoff und Sauerstoff können das
+  nicht.
+
+### 3.10 Das lebende Buch (BU)
+
+- **BU1 Kapitel statt Menü (M):** Die Werkbank hat ein Inhaltsverzeichnis wie
+  ein Buch (Abschnitt 4). Jedes Kapitel hat eine Tour, Szenen zum Anfassen
+  und am Ende ein kurzes Quiz.
+- **BU2 Zwei Tiefen (M):** „Einstieg“ und „Vertiefung“, siehe 1.2.
+- **BU3 Molekül-Galerie (M):** Koffein, Aspirin, Zucker, Vanillin, Capsaicin,
+  Ozon, CO₂ und viele mehr mit Steckbrief, drehbar in mehreren
+  Darstellungen. Dazu ein „Molekül des Tages“ (K).
+- **BU4 Laborbuch ★ (S):** Alles, was man gebaut oder ausgelöst hat, landet
+  in einem Sammelalbum: „Entdeckt: 37 von 200 Molekülen, 9 von 30
+  Reaktionen“.
+- **BU5 Molekül-Detektiv (K):** Ein unbekannter Stoff, dazu Hinweise aus der
+  Analytik (Klett 16): Welche Schwingungen zeigt er, in welche Bruchstücke
+  zerfällt er? Wer kombiniert, findet das Molekül.
+- **BU6 Spickzettel (S):** Zu jedem Kapitel eine Seite mit dem Wichtigsten,
+  zum Drucken oder als Bild fürs Handy.
+- **BU7 Glossar (M):** Jeder Fachbegriff in einem Satz, mit Sprung in die
+  Szene, die ihn zeigt.
+
+### 3.11 Üben für Klausur und Abitur (UE)
+
+Das sind die Handgriffe, die in Klausuren verlangt werden und die man nur
+durch Wiederholen lernt. Jeder Trainer erzeugt beliebig viele Aufgaben, sagt
+bei einem Fehler, welche Regel verletzt ist, und merkt sich, was noch nicht
+sitzt.
+
+- **UE1 Lewis-Formel-Trainer (M):** Außenelektronen zählen, auf Bindungen und
+  freie Paare verteilen, Formalladungen bestimmen. Die Werkbank prüft jeden
+  Schritt.
+- **UE2 Salzformel-Trainer (M):** Zwei Elemente, welche Formel hat das Salz?
+  Baut auf BI6 auf.
+- **UE3 Oxidationszahlen-Trainer ★ (M):** Ein Molekül erscheint, man tippt die
+  Atome an und vergibt die Zahlen. Die Elektronen jeder Bindung wandern
+  sichtbar zum Partner mit der höheren Elektronegativität: So sieht man,
+  woher die Regel kommt (Klett 4.2 und 6.15).
+- **UE4 Redoxgleichung in Schritten (M):** Teilgleichungen aufstellen,
+  Elektronen ausgleichen, Ladungen und Atome prüfen. Genau die Schrittfolge,
+  die das Schulbuch als Methode lehrt (Klett 4.3).
+- **UE5 Namen-Trainer (S):** Vom Namen zum Molekül und zurück. Die längste
+  Kette färbt sich ein, die Nummern erscheinen (Klett 5.6). Setzt die
+  deutsche Nomenklatur voraus (Abschnitt 6.2).
+- **UE6 Die Mol-Waage ★ (M):** Ein Stoff liegt auf der Waage. Der Zoom führt
+  hinein bis zu den Teilchen und zählt sie: 18 g Wasser sind ein Mol.
+  Stoffmenge, molare Masse und Konzentration als Bild statt als Formel.
+- **UE7 Gleichung ausgleichen (M):** Atome links und rechts auf einer Waage,
+  die Zahlen vor den Formeln stellt man selbst ein.
+- **UE8 Bindungsart schätzen (S):** Zwei Elemente, welche Bindung? Als neue
+  Frageart im Quiz, das es im Periodensystem schon gibt.
+- **UE9 Wiederholen (K):** Was man falsch hatte, kommt nach ein paar Tagen
+  wieder.
+
+### 3.12 Werkzeuge zum Nachschlagen und für den Unterricht (WZ)
+
+- **WZ1 Messen (S):** Abstände und Winkel durch Anklicken der Atome.
+- **WZ2 Tabellen (S):** Bindungslängen und -enthalpien, pKₛ-Werte,
+  Standardpotenziale, jeweils mit Quelle und Sprung in die passende Szene.
+- **WZ3 Rechner (K):** molare Masse, Stoffmenge, Konzentration.
+- **WZ4 Tafelmodus für Lehrer (S):** große Schrift, Bedienfelder
+  ausgeblendet, jede Szene mit ihrem Zustand als Link.
+- **WZ5 Für Fortgeschrittene (K):** Eingabe per SMILES, Diederwinkel,
+  Symmetrie.
+
+---
+
+## 4. Das Buch: Kapitelplan
+
+So findet ein Schüler sein Thema. Jedes Kapitel hat eine Leitfrage, eine Tour
+und ein Quiz. Die Stichworte der Schulbücher machen es auffindbar (1.3).
+
+| Nr. | Kapitel und Leitfrage | Ideen | Vorher kennen | Stichworte im Schulbuch | Phase |
+|---|---|---|---|---|---|
+| 1 | **Bindung:** Warum halten Atome zusammen? | BI1, BI2, BI3 | Atombau, Elektronegativität (Periodensystem) | Elektronenpaarbindung, polare Bindung, Elektronegativität | A |
+| 2 | **Salze und Metalle:** Wie wird aus Atomen ein Kristall? | BI4, BI5, BI6, UE2 | Ionen, Kapitel 1 | Ionenbindung, Gitterenergie, Metallbindung | A |
+| 3 | **Moleküle:** Wie liest und schreibt man ein Molekül? | WB1–WB6, GE1, UE1 | Kapitel 1 | Lewis-Formel, Valenzstrichformel, Oktettregel, Formalladung | C |
+| 4 | **Gestalt:** Warum ist Wasser gewinkelt? | GE2, GE3, GE4 | Kapitel 3 | EPA-Modell, VSEPR, Dipol | C |
+| 5 | **Orbitale:** Was ist eine Bindung wirklich? | OR1–OR5 | Orbitale (Atomansicht des Periodensystems), Kapitel 4 | Hybridisierung, σ- und π-Bindung, Mesomerie | D |
+| 6 | **Stoffe:** Warum siedet Wasser erst bei 100 °C? | ST1–ST5 | Kapitel 4 | zwischenmolekulare Kräfte, Wasserstoffbrücken, Van-der-Waals-Kräfte | E |
+| 7 | **Rechnen:** Wie viele Teilchen sind das? | UE6, UE7 | Atommasse (Periodensystem) | Stoffmenge, molare Masse, Konzentration | F |
+| 8 | **Energie:** Woher kommt die Wärme einer Reaktion? | RE1, RE2, RE3, RE6 | Kapitel 1, 7 | Enthalpie, exotherm, endotherm, Aktivierungsenergie, Entropie | F |
+| 9 | **Tempo und Gleichgewicht:** Warum hört eine Reaktion nicht einfach auf? | RE4, RE5 | Kapitel 8 | Reaktionsgeschwindigkeit, Katalyse, Massenwirkungsgesetz, Le Chatelier | F |
+| 10 | **Säuren und Basen:** Was misst der pH-Wert? | SR1, SR2 | Kapitel 7, 9 | Brønsted, Protolyse, pH-Wert, Puffer, Titration | G |
+| 11 | **Redox und Strom:** Wie kommt Strom aus Chemie? | UE3, UE4, SR3, SR4, SR5 | Kapitel 1 | Oxidationszahl, Spannungsreihe, galvanische Zelle, Elektrolyse | G |
+| 12 | **Komplexe:** Warum ist Kupfer-Ammin tiefblau? | SR6 | Kapitel 3, 10 | Komplexverbindung, Ligand, Koordinationszahl | G |
+| 13 | **Kohlenstoff:** Warum gibt es Millionen organischer Stoffe? | OC1–OC5, UE5 | Kapitel 3, 4 | homologe Reihe, funktionelle Gruppe, Isomerie, Chiralität | H |
+| 14 | **Mechanismen:** Wie läuft eine Reaktion Schritt für Schritt? | OC6 | Kapitel 13, 8 | Substitution, Addition, Eliminierung | H |
+| 15 | **Große Moleküle:** Woraus bestehen Kunststoff, Zucker, Fett und Eiweiß? | GM1–GM6 | Kapitel 13 | Polymerisation, Kohlenhydrate, Fette, Proteine | I |
+| 16 | **Stoffe erkennen:** Wie findet man heraus, was in einer Probe ist? | BU5 | Kapitel 13 | Analytik, Spektroskopie | J |
+
+---
+
+## 5. Wie die zwei Seiten zusammenhängen
+
+Die Werkbank ist eine zweite Seite im selben Repository (entschieden, siehe
+oben). Verbunden werden beide über Links in beide Richtungen:
+
+- Im Periodensystem: Im Infofeld jedes Elements führt „Wie bindet Natrium?“
+  in die Werkbank, mit dem Element schon gewählt (`werkbank/#bindung/Na`).
+  Später: „Moleküle mit Natrium“.
+- In der Werkbank: Jedes Atom führt zurück zu seinem Element im
+  Periodensystem.
+- Gemeinsam genutzt: Elementdaten, Kopf und Stil, Touren- und Quiz-Technik.
+- Das Periodensystem wird durch die Werkbank nicht größer: Die Seiten laden
+  getrennt.
+
+---
+
+## 6. Daten und Technik
+
+Wie bisher: Alle Daten werden beim Build zu statischen JSON-Dateien oder
+liegen als geprüfte Tabellen im Code, zur Laufzeit gibt es keine fremden
+Aufrufe.
+
+### 6.1 Daten
+
+| Was | Woher | Stand |
+|---|---|---|
+| Elektronegativität, Ionisierungsenergie, Elektronenaffinität | Schon vorhanden (PubChem) | fertig |
+| Bindungsenthalpien | OpenStax Chemistry 2e, Abschnitt 7.5 (nur Zahlen, mit Quellenangabe) | geprüft (Dezember 2026) |
+| Bindungslängen und Schwingungen zweiatomiger Moleküle | NIST Chemistry WebBook (Huber und Herzberg) | geprüft (Dezember 2026) |
+| Treppe für Kochsalz | NIST Chemistry WebBook: Bildungsenthalpien von Na(g), Cl(g) und NaCl(s), Ionisierungsenergie von Na, Elektronenaffinität von Cl | geprüft (Dezember 2026) |
+| 3D-Strukturen von rund 200 Molekülen | PubChem (3D-Konformere, mit Teilladungen) | Abruf und Nutzungsregeln in Phase B prüfen |
+| Deutsche Namen der Moleküle | Selbst gepflegt, siehe 6.2. PubChem liefert nur englische | offen |
+| Kristallstrukturen | Aus Elementarzellen selbst erzeugt (wenige Zahlen je Gitter) | machbar ohne Quelle |
+| pKₛ-Werte, Standardpotenziale | Quelle in Phase G festlegen | offen |
+| Texte | Selbst geschrieben | – |
+
+### 6.2 Konventionen, die vor dem Bauen feststehen müssen
+
+Schulbücher schreiben manches verschieden. Damit die Werkbank dem Buch eines
+Schülers nicht widerspricht, legen wir vorher fest, wie wir es halten, und
+nennen die andere Schreibweise dazu.
+
+- **Lewis-Formeln mit Formalladungen oder erweitertem Oktett:** Ozon,
+  Salpetersäure, Schwefelsäure und Phosphorsäure stehen schon in der ersten
+  Galerie. Schulbücher zeichnen H₂SO₄ mit Doppelbindungen am Schwefel oder
+  mit Einfachbindungen und Ladungen. Entscheidung in Stufe 3, vor Phase B.
+- **Mesomerie:** Grenzformeln mit Doppelpfeil, dazu die Wolke, die zeigt,
+  dass es nur eine Form gibt.
+- **Namen:** die Nomenklatur der aktuellen Schulbücher (Propan-2-ol statt
+  2-Propanol), Trivialnamen dazu, wo sie üblich sind (Essigsäure und
+  Ethansäure).
+- **Farben der Atome:** wie in jedem Schulbuch (Kohlenstoff dunkelgrau,
+  Wasserstoff weiß, Sauerstoff rot, Stickstoff blau, Schwefel gelb, Chlor
+  grün). Rot und Grün sind bei Farbsehschwäche schwer zu unterscheiden;
+  darum trägt jedes Atom auf Wunsch sein Symbol.
+- **Faustregel der Elektronegativität:** unter etwa 0,4 unpolar, über etwa
+  1,7 ionisch. Die Bücher nennen leicht verschiedene Grenzen; wir zeigen sie
+  als weiche Zonen.
+
+### 6.3 Technik
+
+Zusätzlich zum bestehenden Aufbau:
+
+- **Zweite Seite:** ein zweiter Einstieg im Build (`werkbank/index.html`),
+  ausgeliefert mit `npm run to-games` in denselben Ordner wie das
+  Periodensystem.
+- **Moleküle zeichnen:** Atome und Bindungen als InstancedMesh, wie Kacheln
+  und Kerne heute. Die 2D-Formeln als SVG, damit sie scharf und vorlesbar
+  sind.
+- **Frei gebaute Moleküle erkennen und in 3D bringen:** Vorschlag OpenChemLib
+  (JavaScript, laut Paketseite BSD-3-Lizenz): eindeutiger Schlüssel je
+  Molekül zum Nachschlagen, 3D-Koordinaten aus der Zeichnung. Wird nur bei
+  Bedarf geladen. Ungeprüft sind noch, ob die JavaScript-Fassung 3D-Koordinaten
+  erzeugen kann und wie groß sie ist. Das klärt ein kurzer Versuch in Phase B,
+  bevor wir uns festlegen. Die Alternative RDKit ist mächtiger, aber mehrere
+  MB groß.
+- **Erkennung:** Nur Moleküle aus unserer Galerie bekommen einen Namen.
+  Alles andere heißt „unbekanntes Molekül“ mit Summenformel. Namen aus der
+  Struktur zu erzeugen, ist ein eigenes Projekt.
+- **Ladungsfläche:** aus den Teilladungen der Atome im Shader gerechnet.
+- **Orbitale:** Hybrid- und einfache Molekülorbitale als Mischung der
+  vorhandenen Atomorbitale. π-Systeme (Benzol) mit der Hückel-Näherung.
+- **Teilchenkasten:** einfache Physik mit einigen hundert Teilchen, getestet
+  wie die Zerfallssimulation.
+- **Reaktionen und Mechanismen:** von Hand gebaute Abläufe. Jeder Schritt
+  sagt, welche Bindung bricht, welche entsteht und wohin die Atome wandern.
+- **Trainer:** Aufgaben werden aus den Daten erzeugt, die Prüfung ist reine
+  Rechnung und damit getestet, wie beim Quiz.
+- **Fortschritt** (Laborbuch, Wiederholen, gelöste Aufgaben) liegt im
+  Browser, ohne Konto.
+
+### 6.4 Grenzen, ehrlich benannt
+
+- **Frei bauen ja, frei reagieren nein.** Welche Produkte aus beliebigen
+  Stoffen entstehen, kann kein Browser seriös vorhersagen. Reaktionen kommen
+  aus einer handgepflegten Liste, zunächst rund 30. Nur einfache Klassen
+  lassen sich aus Regeln ableiten: Säure mit Base, Redox über die
+  Spannungsreihe, Verbrennung.
+- **Keine Quantenchemie.** Orbitale, Ladungsflächen und die Kurven der
+  Bindung sind Näherungen und werden so gekennzeichnet, wie heute schon die
+  Orbitale schwerer Atome.
+- **Faustregeln bleiben Faustregeln.** Wo eine Regel des Schulbuchs nicht
+  greift, zeigt die Werkbank die Ausnahme, statt sie zu verstecken.
+- **Kein Ersatz für das Experiment.** Die Werkbank zeigt die Teilchen, nicht
+  das Labor. Anleitungen für Versuche zu Hause gibt es nicht.
+
+---
+
+## 7. Umsetzung in Phasen
+
+Jede Phase ist für sich fertig und auslieferbar, wie beim Periodensystem.
+
+**Warum Bindung zuerst:** Ein reiner Molekül-Betrachter (früher Phase A)
+könnte nichts, was MolView nicht schon kann. Die Szenen zur Bindung zeigen
+dagegen sofort, was neu ist, und brauchen nur Daten, die wir schon haben. Die
+technischen Unbekannten (OpenChemLib, PubChem) klären wir parallel in einem
+kleinen Versuch, ohne dass eine Auslieferung davon abhängt.
+
+| Phase | Kapitel | Ideen | Ergebnis |
+|---|---|---|---|
+| A – Bindung verstehen | 1, 2 | BI1–BI6, UE2, UE8 | Die drei Bindungsarten zum Anfassen. Details in 7.1 |
+| B – Galerie | – | BU3, GE1 (ohne Orbitale) | Moleküle ansehen, drehen, in vier Darstellungen. Details in 7.2 |
+| C – Werkbank | 3, 4 | WB1–WB6, GE2–GE4, UE1 | Der Kern des Ganzen: selbst bauen |
+| D – Orbitale | 5 | OR1–OR5 | Bindung auf Studienniveau |
+| E – Stoffe | 6 | ST1–ST5 | Vom Molekül zum Stoff |
+| F – Reaktionen | 7, 8, 9 | UE6, UE7, RE1–RE6 | Lösen und Knüpfen |
+| G – Säuren, Elektronen, Komplexe | 10, 11, 12 | SR1–SR6, UE3, UE4 | Die großen Reaktionsarten |
+| H – Organik | 13, 14 | OC1–OC6, UE5 | Organische Chemie der Oberstufe |
+| I – Große Moleküle | 15 | GM1–GM6 | Alltag und Leben |
+| J – Das Buch | 16 | BU1, BU4–BU7, UE9, WZ1–WZ5 | Alles zusammen als Buch |
+
+Die zwei Tiefen, die vier Schritte einer Szene (1.4), das Quiz je Kapitel und
+das Inhaltsverzeichnis wachsen von Phase A an mit, nicht erst in Phase J.
+
+### Zum Umfang
+
+Das ist ein Mehrfaches des Periodensystems. Allein die zwei Tiefen
+verdoppeln die Texte, dazu kommen 16 Kapitel mit Tour und Quiz und neun
+Trainer. Deshalb:
+
+- **Kern:** Phase A bis C. Danach ist die Werkbank für sich ein rundes Ganzes.
+- **Jede Phase liefert zuerst alle M-Ideen aus.** S-Ideen folgen, K-Ideen nur,
+  wenn Zeit bleibt. Fällt etwas weg, dann in dieser Reihenfolge.
+- **D bis I** lassen sich in beliebiger Reihenfolge anhängen oder weglassen.
+- Große Phasen werden wie im Periodensystem geteilt (A1, A2 …), jede Teilphase
+  ist auslieferbar.
+
+### Qualität in jeder Phase
+
+- **Fachliche Durchsicht:** Bevor eine Phase live geht, liest jemand mit
+  Fachwissen die Texte, am besten eine Chemielehrkraft. Bis es so jemanden
+  gibt: jede Zahl mit Quelle im Code, jede Regel gegen das Schulbuch geprüft,
+  Rechnungen mit Tests.
+- **Rückmeldung:** Nach Phase A zeigen wir die Seite zwei, drei Schülern
+  oder einer Lehrkraft, bevor Phase C gebaut wird. Fragen: Versteht man die
+  Szenen ohne Hilfe? Passt die Sprache des Einstiegs?
+
+### 7.1 Phase A im Detail: Bindung verstehen
+
+**Was man danach kann:** für zwei Elemente sagen, welche Bindung sie
+eingehen, und erklären, warum; wissen, wo die Faustregel nicht greift; die
+Formel eines Salzes aufstellen.
+
+Geteilt in zwei Teile:
+
+**A1 – Seite und Bindung (Kapitel 1)**
+- Zweite Seite `werkbank/` mit Kopf, Kapitelübersicht, Schalter für die zwei
+  Tiefen und Auswahl der Elemente als kleines Periodensystem
+- BI1 Tauziehen, BI2 Mulde, BI3 Dreieck, jeweils mit den vier Schritten
+- Link aus dem Infofeld des Periodensystems und zurück
+- Adressen wie `werkbank/#bindung/Na/Cl` und `werkbank/#mulde/N2`
+
+**A2 – Salze und Metalle (Kapitel 2)**
+- BI4 Salz entsteht mit Treppe, BI5 Elektronensee, BI6 Salzformeln
+- UE2 Salzformel-Trainer, UE8 Bindungsart als Frage im Quiz
+- Tour „Warum halten Atome zusammen?“ und Quiz zu Kapitel 1 und 2
+
+| Szene | Was man tut | Was gerechnet wird |
+|---|---|---|
+| BI1 Tauziehen | Zwei Elemente wählen oder den Regler schieben. Die Wolke wandert, Teilladungen δ+ und δ− erscheinen | Differenz der Elektronegativitäten; Faustregel als weiche Zonen. Vertiefung: ionischer Anteil nach Pauling |
+| BI2 Mulde | Den Abstand ziehen, loslassen | Morse-Kurve je Molekül: Tiefe aus der Bindungsenthalpie (OpenStax), Lage aus der Bindungslänge, Breite aus der Schwingung (NIST) |
+| BI3 Dreieck | Zwei Elemente wählen | Mittelwert und Differenz der Elektronegativität. Urteil nach der Regel des Schulbuchs |
+| BI4 Salz | Schritt für Schritt bis zum Gitter | Treppe aus NIST-Werten, die Gitterenergie ergibt sich daraus |
+| BI5 Elektronensee | Spannung anlegen, auf das Gitter schlagen | einfache Teilchenbewegung |
+| BI6 Salzformeln | Ionen zusammenstecken | Ladungen aus der Gruppe, kleinstes gemeinsames Vielfaches |
+
+Fertig, wenn:
+- für jedes Paar aus zwei Elementen ein Urteil kommt, auch für Edelgase
+  (ohne Elektronegativität) und für ein Element mit sich selbst (Test),
+- die Beispiele richtig eingeordnet werden: NaCl, MgO und CsF ionisch, H₂O
+  und HCl polar, Cl₂ und H₂ unpolar, Na, Cu und Fe metallisch; HF und NaH
+  als Ausnahmen der Faustregel gekennzeichnet (Test),
+- die Mulden zu den Quellwerten passen: Tiefe gleich Bindungsenthalpie,
+  Minimum bei der Bindungslänge, Schwingung aus der Kurve gleich dem
+  NIST-Wert (Test),
+- die Treppe für Kochsalz Schritt für Schritt den NIST-Werten entspricht und
+  eine Gitterenergie von rund 787 kJ/mol ergibt (Test),
+- jede Szene die vier Schritte aus 1.4 hat und in beiden Tiefen lesbar ist,
+- die Seite auf dem Handy und per Tastatur bedienbar ist,
+- das Periodensystem nicht größer geworden ist.
+
+### 7.2 Phase B im Detail: Galerie
+
+**Was man danach kann:** ein Molekül aus einer Liste wählen, drehen, in vier
+Darstellungen ansehen und seinen Steckbrief lesen.
+
+Vorab zu prüfen (je ein kurzer Versuch, bevor gebaut wird; kann schon
+während Phase A laufen):
+- PubChem: Lassen sich 3D-Strukturen mit Teilladungen per Skript abrufen, und
+  was verlangen die Nutzungsregeln?
+- OpenChemLib: Erkennt es fünf Testmoleküle eindeutig, erzeugt es
+  3D-Koordinaten, und wie groß ist es?
+- Die Konventionen aus 6.2 sind entschieden.
+
+Umfang:
+- **Daten:** ein Skript nach dem Muster der bisherigen (`fetch-molecules`),
+  mit Zwischenspeicher. Je Molekül: Atome, Bindungen, 3D-Koordinaten,
+  Teilladungen, Summenformel, molare Masse, Schmelz- und Siedepunkt,
+  deutscher Name.
+- **Vier Darstellungen** mit weichem Übergang: Kugel-Stab, Kalotten,
+  Stäbchen, Lewis-Formel (flach, als SVG).
+- **Steckbrief:** Name, Summenformel, molare Masse, Zustand bei
+  Zimmertemperatur, ein bis zwei selbst geschriebene Sätze („Wo begegnet
+  dir das?“).
+- **Atom anklicken:** zeigt das Element, mit Link ins Periodensystem.
+- **Suche** nach Name und Summenformel, Tastatur wie im Periodensystem, alle
+  Moleküle auch als HTML-Liste für Bildschirmleser.
+- **Links** wie `werkbank/#ethanol` und `werkbank/#ethanol/kalotten`.
+
+Die ersten rund 50 Moleküle:
+
+| Gruppe | Moleküle |
+|---|---|
+| Klein und wichtig | Wasserstoff, Sauerstoff, Stickstoff, Chlor, Wasser, Kohlenstoffdioxid, Kohlenstoffmonoxid, Ammoniak, Methan, Chlorwasserstoff, Ozon, Wasserstoffperoxid, Schwefeldioxid |
+| Kohlenwasserstoffe | Ethan, Propan, Butan, Isobutan, Octan, Ethen, Ethin, Cyclohexan, Benzol |
+| Mit Sauerstoff | Methanol, Ethanol, Glycerin, Diethylether, Methanal, Aceton, Ameisensäure, Essigsäure, Essigsäureethylester, Milchsäure, Citronensäure |
+| Säuren | Schwefelsäure, Salpetersäure, Phosphorsäure, Kohlensäure |
+| Alltag | Koffein, Acetylsalicylsäure, Paracetamol, Vanillin, Menthol, Capsaicin, Nikotin, Glucose, Saccharose |
+| Leben | Harnstoff, Glycin, Alanin, Adenin |
+
+Fertig, wenn:
+- alle Moleküle der Liste in allen vier Darstellungen richtig aussehen
+  (Stichprobe gegen PubChem) und ihre Lewis-Formeln den Konventionen aus 6.2
+  folgen,
+- Summenformel und molare Masse aus den Atomen berechnet und getestet sind,
+- die Seite auf dem Handy bedienbar ist und per Tastatur.
+
+### 7.3 Phasen C bis J
+
+Werden ausgearbeitet, sobald die Phase davor steht (Stufen 3 bis 5 dieses
+Plans). Für Phase C fehlen vor allem die genauen Regeln der Werkbank: Welche
+Elemente darf man verbauen, wie viele Bindungen je Atom, wie werden
+koordinative Bindungen gesetzt, was passiert bei Molekülen, die es nicht
+gibt?
+
+---
+
+## 8. Quellen der Zahlen
+
+| Zahl | Quelle |
+|---|---|
+| Bindungsenthalpien (H–H 436, H–F 569, H–Cl 432, Cl–Cl 243, O=O 498, N≡N 946, C–C 345, C=C 611, N–N 160, N=N 418 kJ/mol) | OpenStax Chemistry 2e, Abschnitt 7.5, Tabelle der Bindungsenergien |
+| Bindungslängen und Schwingungen von H₂, HF, HCl, Cl₂, O₂, N₂ | NIST Chemistry WebBook, Konstanten zweiatomiger Moleküle (Huber und Herzberg) |
+| ΔfH° Na(g) 107,5; Cl(g) 121,301; NaCl(s) −411,12 kJ/mol | NIST Chemistry WebBook (CODATA bzw. Chase 1998) |
+| Ionisierungsenergie Na 5,13908 eV; Elektronenaffinität Cl 3,6131 eV | NIST Chemistry WebBook |
+
+---
+
+## 9. Offene Fragen
+
+- **Name:** „Chemie-Werkbank“ ist ein Arbeitstitel. Andere Kandidaten:
+  „Molekülwerkstatt“, „Stofflabor“.
+- **Schwerpunkt nach dem Kern:** Welche der Phasen D bis I zuerst? Für
+  Schüler liegen F (Reaktionen), G (Säuren und Redox) und H (Organik) am
+  nächsten am Abitur, D (Orbitale) eher am Studium.
+- **Fachliche Durchsicht:** Gibt es eine Chemielehrkraft, die die Texte
+  einmal je Phase liest?
+- **Rückmeldung:** Wer kann nach Phase A die Seite ausprobieren?
+- **Erst der Feinschliff am Periodensystem** (Phase 5d dort: Handy,
+  Ladezeiten, Barrierefreiheit) oder parallel?
+- **Sprache:** nur Deutsch, wie bisher?

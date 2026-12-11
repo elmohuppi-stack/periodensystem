@@ -196,6 +196,28 @@ Foto und Steckbrief öffnen.
 - Wer im System weniger Bewegung eingestellt hat
   (`prefers-reduced-motion`), sieht keine Animationen.
 
+### Chemie-Werkbank (im Aufbau)
+
+Eine zweite Seite unter `werkbank/` führt vom Atom zur Bindung, für Schüler
+und Studienanfänger. Der Plan steht in [PLAN-CHEMIE.md](PLAN-CHEMIE.md).
+Kapitel 1 „Bindung“ hat drei Szenen, jede mit den Schritten Vermuten,
+Ausprobieren, Verstehen und Prüfen und in zwei Tiefen (Einstieg und
+Vertiefung):
+
+- **Tauziehen:** Zwei Elemente wählen, die Elektronenwolke wandert zum
+  stärker ziehenden Atom. Das Urteil folgt der Regel nach Metall und
+  Nichtmetall; wo die Faustregel der Elektronegativität anders urteilt
+  (HF, NaH), sagt die Werkbank es.
+- **Mulde:** Die Bindung als Morse-Kurve aus gemessenen Daten (NIST,
+  OpenStax) für H₂, HF, HCl, Cl₂, O₂ und N₂. Ziehen, loslassen, schwingen
+  lassen; wer fest genug zusammendrückt, bricht die Bindung.
+- **Dreieck:** Das Bindungsdreieck nach Van Arkel und Ketelaar, mit seinen
+  Grenzen (Gold und Kohlenstoff landen auf demselben Punkt).
+
+Adressen: `werkbank/#bindung/Na/Cl`, `werkbank/#mulde/N2`,
+`werkbank/#dreieck/Au/C`. Das Infofeld des Periodensystems verlinkt jedes
+Element mit „Wie bindet …?“.
+
 ## Schnellstart
 
 Voraussetzung: Node.js 20.19 oder neuer (22 LTS empfohlen).
@@ -244,7 +266,17 @@ hier nennen.
 ## Aufbau
 
 ```
+werkbank/index.html   Zweite Seite: die Chemie-Werkbank
 src/
+  chemistry/
+    bonding.ts        Welche Bindung? Regel, Faustregel, ionischer Anteil, Dreieck
+    morse.ts          Bindung als Mulde: Morse-Kurve und Schwingung aus Messwerten
+  werkbank/
+    WerkbankApp.tsx   Kopf, Szenen, Tiefe, Adressen
+    state.ts          Zustand und Adressen der Werkbank
+    texts.ts          Texte in zwei Tiefen
+    check.ts          Aufgaben zum Prüfen
+    scenes/           Tauziehen, Mulde, Dreieck
   data/
     elements.json     Die 118 Elemente (erzeugt von scripts/fetch-elements.py)
     elements.ts       Typen, Kategorien mit Farben, Quellen
