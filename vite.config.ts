@@ -8,7 +8,7 @@ import { defineConfig } from 'vite';
 const page = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
 export default defineConfig({
-  // Relative Pfade, damit der Build auch in der Spielesammlung unter games/periodensystem/ läuft
+  // Relative Pfade, damit der Build auch in Science & Fun unter apps/periodensystem/ läuft
   base: './',
   plugins: [react(), tailwindcss()],
   build: {

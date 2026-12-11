@@ -21,7 +21,7 @@
     "data:isotopes": "python3 scripts/fetch-isotopes.py",
     "data:origins": "python3 scripts/fetch-origins.py",
     "data:molecules": "python3 scripts/fetch-molecules.py",
-    "to-games": "bash scripts/to-games.sh"
+    "to-science": "bash scripts/to-science.sh"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

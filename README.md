@@ -347,6 +347,31 @@ Gerechnet wird jeder pH-Wert exakt aus der Ladungsbilanz mit K_S-Werten aus
 OpenStax; die Titrationskurven treffen OpenStax Tabelle 14.2 auf 0,01. Dazu
 die Tour „Was misst der pH-Wert?“ und ein Quiz zu Kapitel 10.
 
+Kapitel 11 „Redox und Strom“:
+
+- **Oxidationszahlen-Trainer:** 27 Moleküle und Ionen als Lewis-Formel. Man
+  tippt jedes Atom an und gibt ihm seine Oxidationszahl. Zur Lösung wandern die
+  Elektronen jeder Bindung zum elektronegativeren Partner. Gerechnet wird aus
+  der Lewis-Formel, nicht aus einer Liste: Im Ethanol hat ein Kohlenstoff −III,
+  der andere −I.
+- **Redoxgleichung in Schritten:** Oxidationszahlen bestimmen, Oxidation und
+  Reduktion als Teilgleichungen, Elektronen angleichen, zusammenzählen. Jeder
+  Schritt wird über Atome und Ladungen geprüft; zwölf Reaktionen vom
+  Daniell-Element bis zu Permanganat und Bleiakku.
+- **Elektronen-Wasserfall:** die Spannungsreihe als Treppe. Zwei Halbzellen
+  wählen, die Elektronen fallen vom oberen Paar zum unteren; daneben die Zelle
+  mit Draht, Salzbrücke und Messgerät. Fertig: Daniell-Element (1,10 V) und
+  Bleiakku (2,04 V); in der Vertiefung Konzentrationen nach Nernst und eine
+  Konzentrationszelle.
+- **Elektrolyse und Rost:** Kupferchlorid zerlegen, ab 1,02 V scheidet sich
+  Kupfer ab, die Masse folgt aus Strom, Zeit und Faraday-Konstante. Daneben
+  Rost im Wassertropfen, mit Zink als Opferanode oder Kupfer, das das Rosten
+  beschleunigt.
+
+Standardpotenziale aus OpenStax, Anhang L; jede Gleichung geht in Atomen,
+Ladungen und Elektronen auf (Test). Dazu die Tour „Wie kommt Strom aus
+Chemie?“ und ein Quiz zu Kapitel 11.
+
 Adressen: `werkbank/#bindung/Na/Cl`, `werkbank/#mulde/N2`,
 `werkbank/#dreieck/Au/C`, `werkbank/#salz/NaCl`, `werkbank/#metall`,
 `werkbank/#formel/Al/O`, `werkbank/#quiz`, `werkbank/#ethanol`,
@@ -361,7 +386,11 @@ Paare), `werkbank/#pfeile/tetrachlormethan`, `werkbank/#flaeche/wasser`,
 `werkbank/#kuehlkompresse/ammoniumnitrat`, `werkbank/#teilchen/no2` (Systeme:
 `no2`, `hi`), `werkbank/#haber/450/200` (°C, bar), `werkbank/#quiz4`,
 `werkbank/#pingpong/essigsaeure/1` (c = 10⁻¹ mol/L),
-`werkbank/#titration/essigsaeure/phenolphthalein`, `werkbank/#quiz5`. Das
+`werkbank/#titration/essigsaeure/phenolphthalein`, `werkbank/#quiz5`,
+`werkbank/#oxzahl/ethanol`, `werkbank/#redox/permanganat`,
+`werkbank/#wasserfall/zn/cu` (linke und rechte Halbzelle),
+`werkbank/#elektrolyse/kupferchlorid`, `werkbank/#elektrolyse/rost/zink`
+(Schutz: `ohne`, `zink`, `kupfer`), `werkbank/#quiz6`. Das
 Infofeld des Periodensystems verlinkt jedes
 Element mit „Wie bindet …?“. Die untere Leiste des Periodensystems führt mit
 „Werkbank“ zur Startseite der Werkbank.
@@ -389,28 +418,29 @@ npm run dev         # Entwicklungsserver auf http://localhost:3001
 | `npm run data:isotopes` | Isotope neu holen (siehe unten) |
 | `npm run data:origins` | Herkunft der Elemente neu holen (siehe unten) |
 | `npm run data:molecules` | Moleküle der Galerie neu holen (siehe unten) |
-| `npm run to-games` | Prüfen, bauen und in die Spielesammlung kopieren (siehe unten) |
+| `npm run to-science` | Prüfen, bauen und nach Science & Fun kopieren (siehe unten) |
 
 Vor einem Commit sollten `lint`, `typecheck` und `test` grün sein.
 
-## In der Spielesammlung
+## In Science & Fun
 
-Ausgeliefert wird das Periodensystem wie das Sonnensystem in der
-Spielesammlung, unter
-[games.elmarhepp.de/games/periodensystem/](https://games.elmarhepp.de/games/periodensystem/).
-Die Übersicht der Sammlung zeigt es als eigene Kachel. Dort liegt
-nur der fertige Build mit relativen Pfaden. Die Links „← Alle Spiele“,
-Impressum und Datenschutz im Kopf zeigen deshalb auf die Sammlung.
+Ausgeliefert wird das Periodensystem auf Science & Fun unter
+[science.elmarhepp.de/apps/periodensystem/](https://science.elmarhepp.de/apps/periodensystem/).
+Die Übersicht dort zeigt es als eigene Kachel. Dort liegt nur der fertige Build
+mit relativen Pfaden. Die Links „← Alle Spiele“, Impressum und Datenschutz im
+Kopf zeigen deshalb auf die Übersicht von Science & Fun. Bis Dezember 2026 lag
+es in der Spielesammlung; alte Links auf `games.elmarhepp.de/games/periodensystem/`
+werden dorthin weitergeleitet.
 
 ```bash
-npm run to-games   # Lint, Typen, Tests, Build, dann ../games/games/periodensystem/ komplett ersetzen
-cd ../games
-git add games/periodensystem && git commit -m "Periodensystem: … (periodensystem <commit>)"
+npm run to-science   # Lint, Typen, Tests, Build, dann ../science-and-fun/apps/periodensystem/ komplett ersetzen
+cd ../science-and-fun
+git add apps/periodensystem && git commit -m "Periodensystem: … (periodensystem <commit>)"
 git push && ./deploy.sh main elmarhepp
 ```
 
-Das Repo `games` muss dazu neben diesem liegen. Im Commit dort den Commit von
-hier nennen.
+Das Repo `science-and-fun` muss dazu neben diesem liegen. Im Commit dort den
+Commit von hier nennen.
 
 ## Aufbau
 
@@ -438,6 +468,7 @@ src/
     equilibrium.ts    Haber-Bosch: K_p aus NIST-JANAF, Ammoniak im Gleichgewicht, Modell-Tempo
     box.ts            Teilchenkasten: Stöße, Reaktionen, Hin- und Rückrate (mit Startwert, getestet)
     acids.ts          Säuren und Basen: pH aus der Ladungsbilanz, Titration, Puffer, Indikatoren
+    redox.ts          Redox: Oxidationszahlen aus der Lewis-Formel, Halbgleichungen, E°, Nernst, Faraday
     ids.ts            Nur die Kennungen von Aufgaben, Teilchen und Reaktionen, für die Adressen
   werkbank/
     WerkbankApp.tsx   Kopf, Szenen, Tiefe, Adressen
@@ -452,10 +483,12 @@ src/
     check8.ts         Aufgaben zum Prüfen und das Quiz zu Kapitel 8 und 9
     texts10.ts        Texte der Szenen in Kapitel 10
     check10.ts        Aufgaben zum Prüfen und das Quiz zu Kapitel 10
+    texts11.ts        Texte der Szenen in Kapitel 11
+    check11.ts        Aufgaben zum Prüfen und das Quiz zu Kapitel 11
     numbers.ts        Große Zahlen und Faktoren in deutscher Schreibweise
     useNarrow.ts      Schmaler Bildschirm: Bilder mit größerer Schrift
     tourMeta.ts       Titel und Kapitel der Touren
-    tourSteps.ts      Die Schritte der sieben Touren, laden beim Start einer Tour
+    tourSteps.ts      Die Schritte der acht Touren, laden beim Start einer Tour
     gallery/          Galerie: 3D-Moleküle, Lewis-Formel als SVG, Steckbrief, Suche
     builder/          Bauen und Aufgaben: Zeichenfläche, Werkzeuge, Web Worker mit OpenChemLib
     trainer/          Lewis-Formel-Trainer
@@ -464,6 +497,7 @@ src/
     energie/          Reaktionstisch mit Energiekonto, Berg, Kühlkompresse, Quiz zu Kapitel 8 und 9
     gleichgewicht/    Teilchenkasten (Canvas) und Haber-Bosch
     saeuren/          Protonen-Pingpong, Titrierplatz, Quiz zu Kapitel 10
+    redox/            Oxidationszahlen, Redoxgleichung, Wasserfall, Elektrolyse und Rost, Quiz zu Kapitel 11
     scenes/           Tauziehen, Mulde, Dreieck, Salz, Metall, Formeln
   data/
     elements.json     Die 118 Elemente (erzeugt von scripts/fetch-elements.py)
@@ -528,7 +562,7 @@ scripts/
   fetch-isotopes.py   Isotope von der IAEA holen
   fetch-origins.py    Herkunft der Elemente aus der Commons-Grafik lesen
   fetch-molecules.py  Moleküle der Galerie von PubChem holen
-  to-games.sh         Build in die Spielesammlung kopieren
+  to-science.sh       Build nach Science & Fun kopieren
 ```
 
 Drei Regeln halten den Code übersichtlich:
