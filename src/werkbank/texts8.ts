@@ -1,6 +1,7 @@
 /**
- * Texte der Szenen in Kapitel 8 („Woher kommt die Wärme einer Reaktion?“), in zwei Tiefen.
- * Ein eigenes Modul, das mit den Szenen lädt.
+ * Texte der Szenen in Kapitel 8 („Woher kommt die Wärme einer Reaktion?“) und Kapitel 9
+ * („Warum hört eine Reaktion nicht einfach auf?“), in zwei Tiefen. Ein eigenes Modul, das mit
+ * den Szenen lädt.
  */
 import type { Scene8, SceneText } from './texts';
 
@@ -62,6 +63,46 @@ export const SCENE_TEXT_8: Record<Scene8, SceneText> = {
         'Wähle ein Salz und eine Menge. Das Thermometer zeigt, wie warm oder kalt das Wasser wird. Die Waage zeigt die zwei Kräfte: Wärme und Unordnung.',
       vertiefung:
         'Die Waage rechnet ΔG = ΔH − TΔS. Stell die Temperatur ein: Bei welcher Temperatur kippt die Waage? Unter der Annahme, dass ΔH und ΔS nicht von der Temperatur abhängen.',
+    },
+  },
+  teilchen: {
+    leitfrage: 'Passiert im Gleichgewicht noch etwas?',
+    predict: {
+      question:
+        'Im Kasten ändert sich die Farbe nicht mehr. Reagieren die Teilchen noch miteinander?',
+      options: [
+        { label: 'ja, hin und zurück gleich oft', correct: true },
+        { label: 'nein, die Reaktion ist fertig', correct: false },
+        { label: 'nur noch ganz selten', correct: false },
+      ],
+      reveal:
+        'Ja. Ständig verbinden sich Teilchen, und ständig zerfallen andere. Im Gleichgewicht geschieht beides gleich oft, darum ändert sich die Farbe nicht. Das Gleichgewicht ist dynamisch.',
+    },
+    tryIt: {
+      einstieg:
+        'Warte, bis sich die Farbe nicht mehr ändert. Dann mach es wärmer, kälter, enger oder füll nach. Wohin weicht das Gleichgewicht aus?',
+      vertiefung:
+        'Beobachte den Quotienten Q aus dem Massenwirkungsgesetz. Er schwankt um einen festen Wert, solange die Temperatur gleich bleibt, auch wenn du das Volumen änderst. Erst die Temperatur ändert K.',
+    },
+  },
+  haber: {
+    leitfrage: 'Mehr Hitze, mehr Ammoniak?',
+    predict: {
+      question:
+        'Ammoniak entsteht aus Stickstoff und Wasserstoff und gibt dabei Wärme ab. Bekommt man bei höherer Temperatur mehr Ammoniak?',
+      options: [
+        { label: 'nein, im Gleichgewicht weniger', correct: true },
+        { label: 'ja, Wärme beschleunigt alles', correct: false },
+        { label: 'die Temperatur ist egal', correct: false },
+      ],
+      reveal:
+        'Im Gleichgewicht weniger: Wärme schiebt es zur Seite, die Wärme schluckt, also zurück zu Stickstoff und Wasserstoff. Aber ohne Wärme ist die Reaktion zu langsam. Die Technik sucht den Kompromiss.',
+    },
+    tryIt: {
+      einstieg:
+        'Stell Temperatur und Druck ein. Oben steht, wie viel Ammoniak im Gleichgewicht wäre und wie schnell es entsteht. Finde die Einstellung mit dem meisten Ammoniak je Durchgang.',
+      vertiefung:
+        'Das Gleichgewicht rechnet mit K_p aus den NIST-JANAF-Tabellen und idealen Gasen. Das Tempo ist ein Modell. Vergleiche: Wo liegt das Optimum bei 100 bar, wo bei 300 bar?',
     },
   },
 };

@@ -29,13 +29,18 @@ import {
   roundedMolarMass,
 } from './check7';
 import {
+  boxCheck,
   CHAPTER_QUIZ4_LENGTH,
   chapterQuiz4,
   conceptCheck8,
+  conceptCheck9,
   gibbsCheck,
+  haberCheck,
   KONTO_TASKS,
   kontoCheck,
   rateCheck,
+  SHIFTS,
+  shiftCheck,
   signCheck,
   signed,
 } from './check8';
@@ -414,7 +419,7 @@ describe('Kapitel 7', () => {
 
   it('kennt im Kopf dieselben Touren, die später laden', () => {
     expect(TOUR_META.map((t) => t.id)).toEqual(TOURS.map((t) => t.id));
-    for (const chapter of [1, 2, 3, 4, 7, 8] as const) {
+    for (const chapter of [1, 2, 3, 4, 7, 8, 9] as const) {
       expect(tourMetaForChapter(chapter).id).toBe(tourForChapter(chapter).id);
     }
   });
@@ -496,7 +501,8 @@ describe('Kapitel 8', () => {
     expect(right.get('H₂ + I₂ → 2 HI')).toBe('−4 kJ/mol');
   });
 
-  it('stellt ein Quiz mit acht verschiedenen Fragen', () => {
+  it('stellt ein Quiz mit zehn verschiedenen Fragen zu Kapitel 8 und 9', () => {
+    expect(CHAPTER_QUIZ4_LENGTH).toBe(10);
     for (let seed = 1; seed < 40; seed += 1) {
       const quiz = chapterQuiz4(seed);
       expect(quiz).toHaveLength(CHAPTER_QUIZ4_LENGTH);
@@ -511,6 +517,57 @@ describe('Kapitel 8', () => {
       expect(routeToHash(parseHash(routeToHash({ ...DEFAULT_ROUTE, ...step.route })))).toBe(
         routeToHash({ ...DEFAULT_ROUTE, ...step.route }),
       );
+    }
+  });
+});
+
+describe('Kapitel 9', () => {
+  it('liest und schreibt die Adressen der neuen Szenen', () => {
+    const cases: [string, Partial<Route>][] = [
+      ['#teilchen/no2', { scene: 'teilchen', box: 'no2' }],
+      ['#teilchen/hi', { scene: 'teilchen', box: 'hi' }],
+      ['#haber/450/200', { scene: 'haber', haber: [450, 200] }],
+      ['#haber/250/400', { scene: 'haber', haber: [250, 400] }],
+    ];
+    for (const [hash, expected] of cases) {
+      const route = parseHash(hash);
+      expect(route).toMatchObject(expected);
+      expect(routeToHash(route)).toBe(hash);
+    }
+  });
+
+  it('fällt bei Unbekanntem auf sinnvolle Werte zurück', () => {
+    expect(parseHash('#teilchen/so3').box).toBe(DEFAULT_ROUTE.box);
+    expect(parseHash('#haber/9000/200').haber).toEqual([DEFAULT_ROUTE.haber[0], 200]);
+    expect(parseHash('#haber/450/abc').haber).toEqual([450, DEFAULT_ROUTE.haber[1]]);
+    expect(parseHash('#haber').haber).toEqual(DEFAULT_ROUTE.haber);
+  });
+
+  it('stellt Fragen mit genau einer richtigen Antwort', () => {
+    for (const make of [shiftCheck, conceptCheck9, boxCheck, haberCheck]) {
+      for (let seed = 1; seed < 200; seed += 1) {
+        const q = make(seed);
+        expect(
+          q.options.filter((o) => o.correct),
+          q.question,
+        ).toHaveLength(1);
+        expect(new Set(q.options.map((o) => o.label)).size, q.question).toBe(q.options.length);
+      }
+    }
+  });
+
+  it('fragt nach jeder Störung einmal', () => {
+    const asked = new Set<string>();
+    for (let seed = 1; seed < 400; seed += 1) asked.add(shiftCheck(seed).question);
+    expect(asked.size).toBe(SHIFTS.length);
+  });
+
+  it('startet in Kapitel 9 die Tour „Warum hört eine Reaktion nicht einfach auf?“', () => {
+    expect(tourForChapter(9).id).toBe('gleichgewicht');
+    expect(tourForChapter(9).quiz).toBe('quiz4');
+    for (const step of tourForChapter(9).steps) {
+      const hash = routeToHash({ ...DEFAULT_ROUTE, ...step.route });
+      expect(routeToHash(parseHash(hash))).toBe(hash);
     }
   });
 });

@@ -36,8 +36,8 @@ Rückmeldung von Schülern (Abschnitt 7). Stufe 3 ist ausgearbeitet: Phase C
 steht in 7.3. Auf Wunsch wurde Phase C vor der Rückmeldung gebaut
 (Dezember 2026): C1 Bauen, C2 Üben und C3 Gestalt, mit Kapitel 4. Phase F
 (Reaktionen) ist in 7.4 ausgearbeitet; F1 Rechnen mit Kapitel 7 und F2
-Energie mit Kapitel 8 sind umgesetzt (Dezember 2026), als Nächstes F3 Tempo
-und Gleichgewicht.
+Energie mit Kapitel 8 und F3 Tempo und Gleichgewicht mit Kapitel 9 sind
+umgesetzt (Dezember 2026). Damit ist Phase F fertig.
 
 Entschieden:
 - **Zielgruppe:** Schüler und Studienanfänger (Dezember 2026).
@@ -557,7 +557,8 @@ Aufrufe.
 | Schmelz- und Siedepunkte der Moleküle | PubChem, Median der Angaben. Der Median mischt manchmal Lösungen, Salze oder Zersetzung hinein: 16 Werte von Hand korrigiert, jeder mit Begründung im Code | geprüft (Dezember 2026) |
 | Kristallstrukturen | Aus Elementarzellen selbst erzeugt (wenige Zahlen je Gitter) | machbar ohne Quelle |
 | Standardbildungsenthalpien und -entropien für Phase F | CODATA Key Values (1989), NIST Chemistry WebBook (Chase 1998), OpenStax Chemistry 2e Anhang G | geprüft (Dezember 2026), Liste in 7.4 |
-| Aktivierungsenergien, gemessene Gleichgewichtsanteile von Ammoniak | Quelle vor F2 und F3 festlegen | offen |
+| Aktivierungsenergien | LibreTexts, Kinetik 4.4 (H₂O₂); Lehrbuchwerte | festgelegt (Dezember 2026) |
+| Gleichgewicht von Ammoniak | NIST-JANAF Thermochemical Tables (log K_f, 298 bis 1000 K), geprüft gegen Brown, LeMay, Bursten Tabelle 15.2 | geprüft (Dezember 2026), siehe 7.4 |
 | pKₛ-Werte, Standardpotenziale | Quelle in Phase G festlegen | offen |
 | Texte | Selbst geschrieben | – |
 
@@ -1082,7 +1083,29 @@ Abweichungen vom Plan:
 
 **F3 – Tempo und Gleichgewicht (Kapitel 9):** RE4 Teilchenkasten, RE5
 Haber-Bosch, Tour „Warum hört eine Reaktion nicht einfach auf?“ und ein Quiz
-zu Kapitel 8 und 9.
+zu Kapitel 8 und 9. Umgesetzt (Dezember 2026), Adressen `#teilchen/<system>`
+(`no2`, `hi`) und `#haber/<°C>/<bar>`. Abweichungen vom Plan:
+
+- Haber-Bosch rechnet das Gleichgewicht nicht mit festem ΔᵣH und ΔᵣS, sondern
+  mit log K_f aus den NIST-JANAF-Tabellen, zwischen den Zeilen linear in 1/T.
+  Grund und Vergleich stehen unten bei RE5.
+- Statt zwei Anzeigen drei Kurven über der Temperatur: Ammoniak im
+  Gleichgewicht, wie weit ein Durchgang dorthin kommt, und das Produkt aus
+  beidem. Das Ziel des Spiels ist „Ammoniak je Durchgang“, nicht je Stunde,
+  weil das Modell keinen Durchsatz kennt. Bei 200 bar liegt das Optimum bei
+  475 °C mit 17,4 %.
+- Das Tempo ist ein Modell: Arrhenius mit angenommenen 100 kJ/mol am
+  Katalysator, mal Druck, geeicht auf 63 % des Gleichgewichts bei 450 °C und
+  200 bar. Die Szene sagt das.
+- Der Teilchenkasten ist auf Richtung geeicht, nicht auf echte Konstanten:
+  Bei Raumtemperatur liegen rund 40 % der NO₂-Einheiten als NO₂ vor, warm
+  mehr, kalt und eng weniger. Bei HI ändert das Volumen fast nichts. Getestet
+  mit festen Startwerten: Atome bleiben, Hin- und Rückrate gleichen sich an,
+  jede Verschiebung hat die richtige Richtung, Q bleibt beim Volumenwechsel.
+- Das Quiz zu Kapitel 8 und 9 hat zehn Fragen statt acht.
+- Das Hauptstück der Werkbank wächst um 1,9 kB auf 129,5 kB (Kapitel 9,
+  Adressen, Tour im Kopf) und liegt damit knapp über dem Stand vor F1
+  (129,1 kB). Szenen und Rechnungen laden mit den Szenen.
 
 #### Konventionen
 
@@ -1242,7 +1265,18 @@ stellt dem Konto immer den gemessenen Wert gegenüber.
   Ammoniak. **Versuch vor F3:** gegen gemessene Gleichgewichtsanteile
   prüfen (Quelle festlegen); weicht es um mehr als einige Prozentpunkte ab,
   kommt die Temperaturabhängigkeit von ΔᵣH aus den Wärmekapazitäten dazu
-  (NIST, Shomate-Gleichung). Das Tempo ist ein Modell (Arrhenius mit
+  (NIST, Shomate-Gleichung).
+  **Ergebnis (Dezember 2026):** Das einfache Modell liegt bei 450 °C mit K
+  etwa viermal zu hoch. Statt der Shomate-Gleichung nimmt die Szene log K_f
+  direkt aus den NIST-JANAF-Tabellen (Ammoniak, ideales Gas, 1977), die die
+  Wärmekapazitäten schon enthalten. Damit sind es bei 450 °C und 200 bar
+  25,3 % statt 36,5 %. Gegen K aus Brown, LeMay, Bursten „Chemistry: The
+  Central Science“, Tabelle 15.2 (300 bis 600 °C) weicht das um 5 bis 12 %
+  ab. Gemessene Anteile bei hohem Druck (Larson und Dodge 1923) waren aus
+  keiner abrufbaren Quelle zu bestätigen; nach den bekannten Lehrbuchwerten
+  liegt das ideale Modell bei 100 bar nahe daran und bei 300 bar einige
+  Prozentpunkte zu tief, weil reale Gase dort abweichen. Die Szene sagt das
+  in der Vertiefung. Das Tempo ist ein Modell (Arrhenius mit
   Katalysator) und so gekennzeichnet. Ziel des Spiels: möglichst viel Ammoniak
   je Stunde, der echte Zielkonflikt der Technik.
 
@@ -1299,6 +1333,8 @@ Werden ausgearbeitet, sobald die Phase davor steht (Stufe 5 dieses Plans).
 | ΔfH° und S° von CH₄, C₂H₄, SO₃, NO, NO₂, N₂O₄, HI (S°), Fe₂O₃, CaCl₂, NaOH, NaCl | NIST Chemistry WebBook, Chase 1998 (Review) |
 | ΔfH° von Propan, Octan, Ethan | NIST Chemistry WebBook: Pittam und Pilcher 1972, Prosen und Rossini 1945, Manion 2002 |
 | ΔfH° und S° von H₂O₂(l), NH₄NO₃(s), Ethanol, Methanol und für die Kühlkompresse NH₄⁺ und NO₃⁻ | OpenStax Chemistry 2e, Anhang G |
+| log K_f von NH₃ bei 298 bis 1000 K (Haber-Bosch) | NIST-JANAF Thermochemical Tables, Ammoniak (ideales Gas), Juni 1977 |
+| K von N₂ + 3 H₂ ⇌ 2 NH₃ bei 300 bis 600 °C, zum Prüfen | Brown, LeMay, Bursten, Chemistry: The Central Science, Tabelle 15.2 |
 
 ---
 

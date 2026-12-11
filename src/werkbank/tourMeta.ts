@@ -24,6 +24,12 @@ export const TOUR_META: readonly TourMeta[] = [
   { id: 'gestalt', title: 'Warum ist Wasser gewinkelt?', chapters: [4], quiz: 'quiz2' },
   { id: 'rechnen', title: 'Wie viele Teilchen sind das?', chapters: [7], quiz: 'quiz3' },
   { id: 'energie', title: 'Woher kommt die Wärme einer Reaktion?', chapters: [8], quiz: 'quiz4' },
+  {
+    id: 'gleichgewicht',
+    title: 'Warum hört eine Reaktion nicht einfach auf?',
+    chapters: [9],
+    quiz: 'quiz4',
+  },
 ];
 
 export function tourMetaForChapter(chapter: ChapterNumber): TourMeta {

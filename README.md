@@ -310,8 +310,25 @@ Kapitel 8 „Energie“:
   warm oder kalt. Daneben die zwei Kräfte Wärme und Unordnung; in der
   Vertiefung ΔG = ΔH − TΔS und die Temperatur, bei der es kippt.
 
-Dazu die Tour „Woher kommt die Wärme einer Reaktion?“ und ein Quiz zu
-Kapitel 8.
+Dazu die Tour „Woher kommt die Wärme einer Reaktion?“.
+
+Kapitel 9 „Gleichgewicht“:
+
+- **Der Teilchenkasten:** Einige hundert Teilchen stoßen in 2D zusammen,
+  reagieren und zerfallen wieder: 2 NO₂ ⇌ N₂O₄ (braun gegen farblos) und
+  H₂ + I₂ ⇌ 2 HI (violett). Regler für Temperatur und Volumen, ein Knopf zum
+  Nachfüllen. Zähler zeigen Hin- und Rückreaktionen je Sekunde: Im
+  Gleichgewicht sind beide gleich, nicht null. In der Vertiefung der
+  Quotient Q aus dem Massenwirkungsgesetz. Ein Modell, das die Richtung zeigt,
+  keine echten Konstanten.
+- **Haber-Bosch:** Temperatur und Druck einstellen. Drei Kurven: Ammoniak im
+  Gleichgewicht (aus den NIST-JANAF-Tabellen), wie weit ein Durchgang dorthin
+  kommt (Modell-Tempo) und das Produkt, Ammoniak je Durchgang. Kalt wäre viel
+  Ammoniak im Gleichgewicht, aber es entsteht kaum; der Kompromiss liegt um
+  450 bis 500 °C.
+
+Dazu die Tour „Warum hört eine Reaktion nicht einfach auf?“ und ein Quiz zu
+Kapitel 8 und 9.
 
 Adressen: `werkbank/#bindung/Na/Cl`, `werkbank/#mulde/N2`,
 `werkbank/#dreieck/Au/C`, `werkbank/#salz/NaCl`, `werkbank/#metall`,
@@ -324,7 +341,9 @@ Paare), `werkbank/#pfeile/tetrachlormethan`, `werkbank/#flaeche/wasser`,
 `masse`, `stoffmenge`), `werkbank/#gleichung/methan`, `werkbank/#quiz3`,
 `werkbank/#reaktion/methan`, `werkbank/#berg/wasserstoffperoxid/iodid`
 (Katalysatoren: `ohne`, `iodid`, `katalase`),
-`werkbank/#kuehlkompresse/ammoniumnitrat`, `werkbank/#quiz4`. Das Infofeld des Periodensystems verlinkt jedes
+`werkbank/#kuehlkompresse/ammoniumnitrat`, `werkbank/#teilchen/no2` (Systeme:
+`no2`, `hi`), `werkbank/#haber/450/200` (°C, bar), `werkbank/#quiz4`. Das
+Infofeld des Periodensystems verlinkt jedes
 Element mit „Wie bindet …?“. Die untere Leiste des Periodensystems führt mit
 „Werkbank“ zur Startseite der Werkbank.
 
@@ -397,6 +416,8 @@ src/
     reactions.ts      Reaktionen mit Bildungsenthalpien und Entropien aus CODATA und NIST
     weigh.ts          Die Stoffe der Mol-Waage
     energy.ts         Bindungsenthalpien, Energiekonto, Berg (Arrhenius), Lösen von Salzen (ΔG)
+    equilibrium.ts    Haber-Bosch: K_p aus NIST-JANAF, Ammoniak im Gleichgewicht, Modell-Tempo
+    box.ts            Teilchenkasten: Stöße, Reaktionen, Hin- und Rückrate (mit Startwert, getestet)
     ids.ts            Nur die Kennungen von Aufgaben, Teilchen und Reaktionen, für die Adressen
   werkbank/
     WerkbankApp.tsx   Kopf, Szenen, Tiefe, Adressen
@@ -407,18 +428,19 @@ src/
     check2.ts         Aufgaben zum Prüfen und das Quiz zu Kapitel 3 und 4
     texts7.ts         Texte der Szenen in Kapitel 7
     check7.ts         Aufgaben zum Prüfen und das Quiz zu Kapitel 7
-    texts8.ts         Texte der Szenen in Kapitel 8
-    check8.ts         Aufgaben zum Prüfen und das Quiz zu Kapitel 8
+    texts8.ts         Texte der Szenen in Kapitel 8 und 9
+    check8.ts         Aufgaben zum Prüfen und das Quiz zu Kapitel 8 und 9
     numbers.ts        Große Zahlen und Faktoren in deutscher Schreibweise
     useNarrow.ts      Schmaler Bildschirm: Bilder mit größerer Schrift
     tourMeta.ts       Titel und Kapitel der Touren
-    tourSteps.ts      Die Schritte der fünf Touren, laden beim Start einer Tour
+    tourSteps.ts      Die Schritte der sechs Touren, laden beim Start einer Tour
     gallery/          Galerie: 3D-Moleküle, Lewis-Formel als SVG, Steckbrief, Suche
     builder/          Bauen und Aufgaben: Zeichenfläche, Werkzeuge, Web Worker mit OpenChemLib
     trainer/          Lewis-Formel-Trainer
     shape/            Luftballons, Pfeile, Ladungsfläche
     rechnen/          Mol-Waage, Gleichungen ausgleichen, Quiz zu Kapitel 7
-    energie/          Reaktionstisch mit Energiekonto, Berg, Kühlkompresse, Quiz zu Kapitel 8
+    energie/          Reaktionstisch mit Energiekonto, Berg, Kühlkompresse, Quiz zu Kapitel 8 und 9
+    gleichgewicht/    Teilchenkasten (Canvas) und Haber-Bosch
     scenes/           Tauziehen, Mulde, Dreieck, Salz, Metall, Formeln
   data/
     elements.json     Die 118 Elemente (erzeugt von scripts/fetch-elements.py)

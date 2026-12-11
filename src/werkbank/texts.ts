@@ -79,14 +79,23 @@ export const CHAPTERS: readonly Chapter[] = [
     keywords:
       'Reaktionsenthalpie, exotherm, endotherm, Bindungsenthalpie, Energiediagramm, Aktivierungsenergie, Katalysator, Enzym, Lösungsenthalpie, Entropie, freie Enthalpie, Gibbs-Helmholtz-Gleichung',
   },
+  {
+    number: 9,
+    title: 'Gleichgewicht',
+    question: 'Warum hört eine Reaktion nicht einfach auf?',
+    needs:
+      'Aktivierungsenergie und Katalysator (Kapitel 8), Stoffmenge und Konzentration (Kapitel 7)',
+    keywords:
+      'chemisches Gleichgewicht, dynamisches Gleichgewicht, Hin- und Rückreaktion, Prinzip von Le Chatelier, Prinzip vom kleinsten Zwang, Massenwirkungsgesetz, Gleichgewichtskonstante, Haber-Bosch-Verfahren, Reaktionsgeschwindigkeit',
+  },
 ];
 
 /** Szenen der Kapitel 3 und 4: Ihre Texte laden mit den Szenen (texts34.ts) */
 export type LateScene = 'bauen' | 'aufgaben' | 'trainer' | 'ballons' | 'pfeile' | 'flaeche';
 /** Szenen von Kapitel 7, Texte in texts7.ts */
 export type Scene7 = 'molwaage' | 'gleichung';
-/** Szenen von Kapitel 8, Texte in texts8.ts */
-export type Scene8 = 'reaktion' | 'berg' | 'kuehlkompresse';
+/** Szenen der Kapitel 8 und 9, Texte in texts8.ts */
+export type Scene8 = 'reaktion' | 'berg' | 'kuehlkompresse' | 'teilchen' | 'haber';
 
 export const SCENE_TEXT: Record<
   Exclude<SceneId, 'quiz' | 'quiz2' | 'quiz3' | 'quiz4' | 'galerie' | LateScene | Scene7 | Scene8>,

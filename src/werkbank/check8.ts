@@ -1,6 +1,6 @@
 /**
- * „Prüfen“ in Kapitel 8 und das Quiz dazu: Energiekonto, Vorzeichen, Katalysator,
- * Arrhenius und ΔG. Reine Rechnung, getestet.
+ * „Prüfen“ in Kapitel 8 und 9 und das Quiz dazu: Energiekonto, Vorzeichen, Katalysator,
+ * Arrhenius, ΔG, Le Chatelier und Massenwirkung. Reine Rechnung, getestet.
  */
 import { bondEnthalpy, bondLabel, gibbs, rateFactor } from '../chemistry/energy';
 import { REACTIONS } from '../chemistry/reactions';
@@ -292,9 +292,175 @@ export function coolCheck(seed: number): Check {
   return rand() < 0.6 ? gibbsCheck(next) : fromPool([CONCEPT_POOL[4]] as Check[], next);
 }
 
-export const CHAPTER_QUIZ4_LENGTH = 8;
+interface Shift {
+  equation: string;
+  change: string;
+  /** 1 nach rechts, −1 nach links, 0 keine Verschiebung */
+  direction: 1 | -1 | 0;
+  right: string;
+  left: string;
+  why: string;
+}
 
-/** Das Quiz zu Kapitel 8: Konto, Berg und ΔG gemischt, keine Frage doppelt */
+/** Störungen an drei Gleichgewichten, mit der Richtung nach Le Chatelier */
+export const SHIFTS: readonly Shift[] = [
+  {
+    equation: '2 NO₂ ⇌ N₂O₄ (ΔᵣH < 0)',
+    change: 'Man erwärmt das Gemisch.',
+    direction: -1,
+    right: 'mehr N₂O₄',
+    left: 'mehr NO₂',
+    why: 'Die Hinreaktion gibt Wärme ab. Wärme schiebt das Gleichgewicht zur Seite, die Wärme schluckt: zurück zu NO₂, das Gas wird brauner.',
+  },
+  {
+    equation: '2 NO₂ ⇌ N₂O₄ (ΔᵣH < 0)',
+    change: 'Man verkleinert das Volumen.',
+    direction: 1,
+    right: 'mehr N₂O₄',
+    left: 'mehr NO₂',
+    why: 'Aus zwei Teilchen wird eins. Mehr Druck schiebt das Gleichgewicht zur Seite mit weniger Gasteilchen.',
+  },
+  {
+    equation: '2 NO₂ ⇌ N₂O₄ (ΔᵣH < 0)',
+    change: 'Man kühlt das Gemisch im Eiswasser.',
+    direction: 1,
+    right: 'mehr N₂O₄',
+    left: 'mehr NO₂',
+    why: 'Kälte begünstigt die Seite, die Wärme abgibt: Es entsteht mehr N₂O₄, das Gas wird blasser.',
+  },
+  {
+    equation: 'H₂ + I₂ ⇌ 2 HI',
+    change: 'Man verkleinert das Volumen.',
+    direction: 0,
+    right: 'mehr HI',
+    left: 'mehr H₂ und I₂',
+    why: 'Links und rechts stehen zwei Gasteilchen. Es gibt keine Seite mit weniger Teilchen, also verschiebt Druck nichts.',
+  },
+  {
+    equation: 'H₂ + I₂ ⇌ 2 HI',
+    change: 'Man füllt Wasserstoff nach.',
+    direction: 1,
+    right: 'mehr HI',
+    left: 'mehr H₂ und I₂',
+    why: 'Ein Teil des zusätzlichen Wasserstoffs reagiert mit Iod zu HI. Das Gleichgewicht baut den Überschuss teilweise ab.',
+  },
+  {
+    equation: 'N₂ + 3 H₂ ⇌ 2 NH₃ (ΔᵣH < 0)',
+    change: 'Man erhöht den Druck.',
+    direction: 1,
+    right: 'mehr NH₃',
+    left: 'mehr N₂ und H₂',
+    why: 'Aus vier Gasteilchen werden zwei. Hoher Druck begünstigt Ammoniak; darum arbeitet die Technik mit 200 bar und mehr.',
+  },
+  {
+    equation: 'N₂ + 3 H₂ ⇌ 2 NH₃ (ΔᵣH < 0)',
+    change: 'Man erhöht die Temperatur.',
+    direction: -1,
+    right: 'mehr NH₃',
+    left: 'mehr N₂ und H₂',
+    why: 'Die Bildung von Ammoniak gibt Wärme ab. Wärme schiebt zurück; im Gleichgewicht ist dann weniger Ammoniak. Man heizt trotzdem, damit es schnell genug geht.',
+  },
+  {
+    equation: 'N₂ + 3 H₂ ⇌ 2 NH₃ (ΔᵣH < 0)',
+    change: 'Man kühlt das Ammoniak aus dem Gas heraus und trennt es ab.',
+    direction: 1,
+    right: 'mehr NH₃',
+    left: 'mehr N₂ und H₂',
+    why: 'Fehlt Ammoniak, bildet sich neues nach. So setzt die Technik am Ende fast allen Stickstoff und Wasserstoff um.',
+  },
+];
+
+export function shiftCheck(seed: number, from: readonly Shift[] = SHIFTS): Check {
+  const rand = random(seed);
+  const s = pick(from, rand);
+  const options: CheckOption[] = [
+    { label: `nach rechts: ${s.right}`, correct: s.direction === 1 },
+    { label: `nach links: ${s.left}`, correct: s.direction === -1 },
+    { label: 'gar nicht', correct: s.direction === 0 },
+  ];
+  return {
+    question: `${s.equation}. ${s.change} Wohin verschiebt sich das Gleichgewicht?`,
+    options,
+    explain: s.why,
+  };
+}
+
+const CONCEPT_POOL_9: readonly Check[] = [
+  {
+    question: 'Was gilt im chemischen Gleichgewicht?',
+    options: [
+      { label: 'Hin- und Rückreaktion laufen gleich schnell', correct: true },
+      { label: 'Die Reaktion steht still', correct: false },
+      { label: 'Links und rechts sind gleich viele Teilchen', correct: false },
+    ],
+    explain:
+      'Das Gleichgewicht ist dynamisch: Beide Reaktionen laufen weiter, gleich oft je Sekunde. Darum ändern sich die Mengen nicht. Gleich groß müssen sie nicht sein.',
+  },
+  {
+    question: 'Was ändert ein Katalysator am Gleichgewicht?',
+    options: [
+      { label: 'Nur wie schnell es sich einstellt', correct: true },
+      { label: 'Er schiebt es zu den Produkten', correct: false },
+      { label: 'Er vergrößert die Gleichgewichtskonstante', correct: false },
+    ],
+    explain:
+      'Ein Katalysator senkt den Berg für Hin- und Rückreaktion gleichermaßen. Das Gleichgewicht stellt sich schneller ein, liegt aber an derselben Stelle.',
+  },
+  {
+    question: 'Wodurch ändert sich die Gleichgewichtskonstante K?',
+    options: [
+      { label: 'nur durch die Temperatur', correct: true },
+      { label: 'durch Druck und Konzentration', correct: false },
+      { label: 'durch einen Katalysator', correct: false },
+    ],
+    explain:
+      'Druck und Nachfüllen verschieben die Mengen, bis das Verhältnis wieder K ergibt. K selbst hängt nur von der Temperatur ab.',
+  },
+  {
+    question: 'Warum arbeitet Haber-Bosch bei rund 450 °C, obwohl es kälter mehr Ammoniak gäbe?',
+    options: [
+      { label: 'Kälter wäre die Reaktion viel zu langsam', correct: true },
+      { label: 'Der Katalysator schmilzt unter 450 °C', correct: false },
+      { label: 'Ammoniak entsteht nur über 400 °C', correct: false },
+    ],
+    explain:
+      'Im Gleichgewicht gäbe es kälter mehr Ammoniak, aber es stellt sich kaum ein. Die Temperatur ist ein Kompromiss zwischen Menge und Tempo.',
+  },
+  {
+    question: 'Wie lautet das Massenwirkungsgesetz für 2 NO₂ ⇌ N₂O₄?',
+    options: [
+      { label: 'K = [N₂O₄] / [NO₂]²', correct: true },
+      { label: 'K = [N₂O₄] / (2 · [NO₂])', correct: false },
+      { label: 'K = [NO₂]² / [N₂O₄]', correct: false },
+    ],
+    explain:
+      'Produkte durch Edukte, jede Konzentration hoch ihrer Zahl in der Gleichung. Die 2 vor NO₂ wird zum Exponenten.',
+  },
+];
+
+export function conceptCheck9(seed: number): Check {
+  return fromPool(CONCEPT_POOL_9, seed);
+}
+
+/** Prüfen im Teilchenkasten: Störungen an NO₂ und HI, dazu Begriffe */
+export function boxCheck(seed: number): Check {
+  const rand = random(seed);
+  const next = Math.floor(rand() * 1e9);
+  if (rand() < 0.6) return shiftCheck(next, SHIFTS.slice(0, 5));
+  return fromPool([CONCEPT_POOL_9[0], CONCEPT_POOL_9[2], CONCEPT_POOL_9[4]] as Check[], next);
+}
+
+/** Prüfen bei Haber-Bosch: Störungen am Ammoniak, dazu Begriffe */
+export function haberCheck(seed: number): Check {
+  const rand = random(seed);
+  const next = Math.floor(rand() * 1e9);
+  if (rand() < 0.5) return shiftCheck(next, SHIFTS.slice(5));
+  return fromPool([CONCEPT_POOL_9[1], CONCEPT_POOL_9[3]] as Check[], next);
+}
+
+export const CHAPTER_QUIZ4_LENGTH = 10;
+
+/** Das Quiz zu Kapitel 8 und 9: Konto, Berg, ΔG und Gleichgewicht gemischt, keine Frage doppelt */
 export function chapterQuiz4(seed: number): Check[] {
   const rand = random(seed);
   const makers = [
@@ -305,7 +471,9 @@ export function chapterQuiz4(seed: number): Check[] {
     gibbsCheck,
     conceptCheck8,
     conceptCheck8,
-    conceptCheck8,
+    shiftCheck,
+    shiftCheck,
+    conceptCheck9,
   ];
   const out: Check[] = [];
   for (const make of makers) {

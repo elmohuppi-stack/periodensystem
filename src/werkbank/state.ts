@@ -5,12 +5,15 @@
  * Kapitel 3 und 4: `#bauen/CCO`, `#aufgaben/wasser`, `#trainer/so2`, `#ballons/2/2`,
  * `#pfeile/wasser`, `#flaeche/wasser`, `#quiz2`. Kapitel 7: `#molwaage/wasser/saccharose/masse`,
  * `#gleichung/methan`, `#quiz3`. Kapitel 8: `#reaktion/methan`, `#berg/wasserstoffperoxid/iodid`,
- * `#kuehlkompresse/ammoniumnitrat`, `#quiz4`.
+ * `#kuehlkompresse/ammoniumnitrat`. Kapitel 9: `#teilchen/no2`, `#haber/450/200`. Quiz zu 8 und 9:
+ * `#quiz4`.
  */
 import { create } from 'zustand';
 import { defaultPartner } from '../chemistry/bonding';
 import { type Salt, saltById } from '../chemistry/bornHaber';
 import {
+  BOX_SYSTEM_IDS,
+  type BoxSystemId,
   CATALYST_IDS,
   type CatalystId,
   HILL_REACTION_IDS,
@@ -53,6 +56,8 @@ export type SceneId =
   | 'reaktion'
   | 'berg'
   | 'kuehlkompresse'
+  | 'teilchen'
+  | 'haber'
   | 'quiz4';
 
 /** Die vier Darstellungen der Galerie */
@@ -85,7 +90,7 @@ export interface SceneInfo {
 }
 
 /** Die Nummern folgen dem Kapitelplan; 5 und 6 kommen mit den Phasen D und E */
-export type ChapterNumber = 1 | 2 | 3 | 4 | 7 | 8;
+export type ChapterNumber = 1 | 2 | 3 | 4 | 7 | 8 | 9;
 
 export const SCENES: readonly SceneInfo[] = [
   { id: 'bindung', code: 'BI1', title: 'Tauziehen um Elektronen', short: 'Tauziehen', chapter: 1 },
@@ -133,7 +138,9 @@ export const SCENES: readonly SceneInfo[] = [
     short: 'Kühlkompresse',
     chapter: 8,
   },
-  { id: 'quiz4', code: 'BU1', title: 'Quiz zu Kapitel 8', short: 'Quiz', chapter: null },
+  { id: 'teilchen', code: 'RE4', title: 'Der Teilchenkasten', short: 'Teilchenkasten', chapter: 9 },
+  { id: 'haber', code: 'RE5', title: 'Haber-Bosch', short: 'Haber-Bosch', chapter: 9 },
+  { id: 'quiz4', code: 'BU1', title: 'Quiz zu Kapitel 8 und 9', short: 'Quiz', chapter: null },
 ];
 
 export type QuizId = 'quiz' | 'quiz2' | 'quiz3' | 'quiz4';
@@ -143,7 +150,7 @@ export const QUIZ_CHAPTERS: Record<QuizId, readonly ChapterNumber[]> = {
   quiz: [1, 2],
   quiz2: [3, 4],
   quiz3: [7],
-  quiz4: [8],
+  quiz4: [8, 9],
 };
 
 export function isQuiz(scene: SceneId): scene is QuizId {
@@ -185,6 +192,10 @@ export interface Route {
   catalyst: CatalystId;
   /** Salz der Kühlkompresse */
   solute: string;
+  /** System im Teilchenkasten */
+  box: BoxSystemId;
+  /** Haber-Bosch: Temperatur in °C und Druck in bar */
+  haber: readonly [number, number];
 }
 
 export const DEFAULT_ROUTE: Route = {
@@ -207,7 +218,19 @@ export const DEFAULT_ROUTE: Route = {
   hill: 'wasserstoffperoxid',
   catalyst: 'ohne',
   solute: 'ammoniumnitrat',
+  box: 'no2',
+  haber: [450, 200],
 };
+
+/** Grenzen der Regler bei Haber-Bosch */
+export const HABER_T = { min: 200, max: 700, step: 10 } as const;
+export const HABER_P = { min: 1, max: 400, step: 1 } as const;
+
+function inRange(value: number, range: { min: number; max: number }): number | null {
+  return Number.isFinite(value) && value >= range.min && value <= range.max
+    ? Math.round(value)
+    : null;
+}
 
 /** Nur die Felder der Adresse aus dem ganzen Zustand */
 export function currentRoute(state: Route): Route {
@@ -291,6 +314,19 @@ export function parseHash(hash: string, fallback: Route = DEFAULT_ROUTE): Route 
       catalyst: catalyst ?? (hill ? 'ohne' : fallback.catalyst),
     };
   }
+  if (scene === 'teilchen') {
+    const box = BOX_SYSTEM_IDS.find((id) => id === first?.toLowerCase());
+    return { ...fallback, scene, box: box ?? fallback.box };
+  }
+  if (scene === 'haber') {
+    const t = inRange(Number(first), HABER_T);
+    const p = inRange(Number(second), HABER_P);
+    return {
+      ...fallback,
+      scene,
+      haber: [t ?? fallback.haber[0], p ?? fallback.haber[1]],
+    };
+  }
   if (scene === 'kuehlkompresse') {
     const solute = SOLUTE_IDS.find((id) => id === first?.toLowerCase());
     return { ...fallback, scene, solute: solute ?? fallback.solute };
@@ -372,6 +408,10 @@ export function routeToHash(route: Route): string {
         : `#berg/${route.hill}`;
     case 'kuehlkompresse':
       return `#kuehlkompresse/${route.solute}`;
+    case 'teilchen':
+      return `#teilchen/${route.box}`;
+    case 'haber':
+      return `#haber/${route.haber[0]}/${route.haber[1]}`;
     case 'molwaage':
       return `#molwaage/${route.weigh[0]}/${route.weigh[1]}/${route.weighMode}`;
     case 'gleichung':
@@ -466,10 +506,12 @@ interface WerkbankState extends Route {
   setHill: (hill: string) => void;
   setCatalyst: (catalyst: CatalystId) => void;
   setSolute: (solute: string) => void;
+  setBox: (box: BoxSystemId) => void;
+  setHaber: (haber: readonly [number, number]) => void;
 }
 
-/** Die Touren: Kapitel 1 und 2, Kapitel 3, Kapitel 4, Kapitel 7, Kapitel 8 */
-export type TourId = 'bindung' | 'molekuele' | 'gestalt' | 'rechnen' | 'energie';
+/** Die Touren: Kapitel 1 und 2, Kapitel 3, Kapitel 4, Kapitel 7, Kapitel 8, Kapitel 9 */
+export type TourId = 'bindung' | 'molekuele' | 'gestalt' | 'rechnen' | 'energie' | 'gleichgewicht';
 
 export const useWerkbank = create<WerkbankState>((set) => ({
   ...parseHash(typeof window === 'undefined' ? '' : window.location.hash),
@@ -551,4 +593,6 @@ export const useWerkbank = create<WerkbankState>((set) => ({
   setHill: (hill) => set({ hill }),
   setCatalyst: (catalyst) => set({ catalyst }),
   setSolute: (solute) => set({ solute }),
+  setBox: (box) => set({ box }),
+  setHaber: (haber) => set({ haber }),
 }));

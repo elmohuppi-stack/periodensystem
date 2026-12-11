@@ -1,8 +1,8 @@
 /**
  * Die Touren: „Warum halten Atome zusammen?“ durch Kapitel 1 und 2, „Wie liest und schreibt
  * man ein Molekül?“ durch Kapitel 3, „Warum ist Wasser gewinkelt?“ durch Kapitel 4 und „Wie
- * viele Teilchen sind das?“ durch Kapitel 7 und „Woher kommt die Wärme einer Reaktion?“ durch
- * Kapitel 8. Jeder
+ * viele Teilchen sind das?“ durch Kapitel 7, „Woher kommt die Wärme einer Reaktion?“ durch
+ * Kapitel 8 und „Warum hört eine Reaktion nicht einfach auf?“ durch Kapitel 9. Jeder
  * Schritt beginnt mit einer Frage zum Vermuten; die Antwort erscheint erst auf Wunsch.
  */
 import type { ChapterNumber, Route, TourId } from './state';
@@ -321,6 +321,67 @@ const ENERGIE: readonly TourStep[] = [
   },
 ];
 
+const GLEICHGEWICHT: readonly TourStep[] = [
+  {
+    title: 'Hin und zurück',
+    question:
+      'Braunes NO₂ verbindet sich zu farblosem N₂O₄. Warum wird der Kasten nicht ganz farblos?',
+    answer:
+      'Weil N₂O₄ auch wieder zerfällt. Bald entstehen und zerfallen je Sekunde gleich viele Teilchen. Die Farbe bleibt, aber die Teilchen reagieren weiter: ein dynamisches Gleichgewicht.',
+    route: { scene: 'teilchen', box: 'no2' },
+  },
+  {
+    title: 'Wärme',
+    question: 'Die Verbindung zu N₂O₄ gibt Wärme ab. Was passiert, wenn du den Kasten erwärmst?',
+    answer:
+      'Er wird brauner. Das Gleichgewicht weicht zur Seite aus, die Wärme schluckt: zurück zu NO₂. So reagiert jedes Gleichgewicht auf einen Zwang (Le Chatelier).',
+    route: { scene: 'teilchen', box: 'no2' },
+  },
+  {
+    title: 'Druck',
+    question: 'Jetzt machst du den Kasten enger. Mehr NO₂ oder mehr N₂O₄?',
+    answer:
+      'Mehr N₂O₄. Aus zwei Teilchen wird eins; so weicht das Gleichgewicht dem Druck aus. Weniger Teilchen drücken weniger auf die Wände.',
+    route: { scene: 'teilchen', box: 'no2' },
+  },
+  {
+    title: 'Druck, der nichts ändert',
+    question: 'Wasserstoff und Iod bilden Iodwasserstoff. Was ändert hier ein engerer Kasten?',
+    answer:
+      'Nichts am Verhältnis: Links zwei Teilchen, rechts zwei Teilchen. Es gibt keine Seite mit weniger Teilchen, auf die das Gleichgewicht ausweichen könnte.',
+    route: { scene: 'teilchen', box: 'hi' },
+  },
+  {
+    title: 'Nachfüllen',
+    question: 'Du füllst Wasserstoff nach. Was geschieht mit der violetten Farbe des Iods?',
+    answer:
+      'Sie wird blasser. Der zusätzliche Wasserstoff verbraucht einen Teil des Iods zu Iodwasserstoff. Das Gleichgewicht baut einen Überschuss teilweise ab.',
+    route: { scene: 'teilchen', box: 'hi' },
+  },
+  {
+    title: 'Ammoniak',
+    question:
+      'Haber-Bosch: N₂ + 3 H₂ ⇌ 2 NH₃, exotherm. Wie bekommt man im Gleichgewicht viel Ammoniak?',
+    answer:
+      'Mit hohem Druck, denn aus vier Teilchen werden zwei, und mit niedriger Temperatur, denn die Hinreaktion gibt Wärme ab. Bei 450 °C und 200 bar sind es rund 25 %.',
+    route: { scene: 'haber', haber: [450, 200] },
+  },
+  {
+    title: 'Kalt ist zu langsam',
+    question: 'Bei 250 °C wären im Gleichgewicht rund 75 % Ammoniak. Warum arbeitet niemand so?',
+    answer:
+      'Weil die Reaktion dann viel zu langsam ist, selbst mit Katalysator. Das Gleichgewicht stellt sich praktisch nie ein. Mehr Ammoniak im Gleichgewicht nützt nichts, wenn es nicht entsteht.',
+    route: { scene: 'haber', haber: [250, 200] },
+  },
+  {
+    title: 'Der Kompromiss',
+    question: 'Bei welcher Temperatur kommt je Durchgang am meisten Ammoniak heraus?',
+    answer:
+      'Um 450 bis 500 °C: schnell genug und noch ein ordentlicher Anteil im Gleichgewicht. Das Ammoniak wird abgetrennt, der Rest läuft wieder durch den Reaktor. Diesen Kompromiss nutzt die Technik bis heute.',
+    route: { scene: 'haber', haber: [470, 200] },
+  },
+];
+
 export interface Tour extends TourMeta {
   steps: readonly TourStep[];
 }
@@ -331,6 +392,7 @@ const STEPS: Record<TourId, readonly TourStep[]> = {
   gestalt: GESTALT,
   rechnen: RECHNEN,
   energie: ENERGIE,
+  gleichgewicht: GLEICHGEWICHT,
 };
 
 export const TOURS: readonly Tour[] = TOUR_META.map((meta) => ({ ...meta, steps: STEPS[meta.id] }));

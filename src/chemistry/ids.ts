@@ -144,3 +144,7 @@ export const SOLUTE_IDS: readonly string[] = [
   'kochsalz',
   'natriumhydroxid',
 ];
+
+/** Systeme im Teilchenkasten (Kapitel 9) */
+export const BOX_SYSTEM_IDS = ['no2', 'hi'] as const;
+export type BoxSystemId = (typeof BOX_SYSTEM_IDS)[number];

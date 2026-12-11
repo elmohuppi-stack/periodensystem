@@ -80,6 +80,12 @@ const BergPanel = later(berg, (m) => m.BergPanel);
 const kuehl = () => import('./energie/Kuehlkompresse');
 const KuehlStage = later(kuehl, (m) => m.KuehlkompresseStage);
 const KuehlPanel = later(kuehl, (m) => m.KuehlkompressePanel);
+const teilchen = () => import('./gleichgewicht/Teilchen');
+const TeilchenStage = later(teilchen, (m) => m.TeilchenStage);
+const TeilchenPanel = later(teilchen, (m) => m.TeilchenPanel);
+const haber = () => import('./gleichgewicht/Haber');
+const HaberStage = later(haber, (m) => m.HaberStage);
+const HaberPanel = later(haber, (m) => m.HaberPanel);
 const quiz4 = () => import('./energie/Quiz4');
 const Quiz4Stage = later(quiz4, (m) => m.Quiz4Stage);
 const Quiz4Panel = later(quiz4, (m) => m.Quiz4Panel);
@@ -99,6 +105,8 @@ const LAZY: Partial<Record<SceneId, readonly [ComponentType, ComponentType]>> = 
   reaktion: [ReaktionStage, ReaktionPanel],
   berg: [BergStage, BergPanel],
   kuehlkompresse: [KuehlStage, KuehlPanel],
+  teilchen: [TeilchenStage, TeilchenPanel],
+  haber: [HaberStage, HaberPanel],
   quiz4: [Quiz4Stage, Quiz4Panel],
 };
 
@@ -424,6 +432,14 @@ export function WerkbankApp() {
                 Bindungsenthalpien: OpenStax Chemistry 2e, Tabelle 7.2. Bildungsenthalpien und
                 Entropien: CODATA Key Values (1989), NIST Chemistry WebBook, OpenStax Chemistry 2e.
                 Aktivierungsenergien: LibreTexts (Kinetik 4.4), Lehrbuchwerte. Strukturen: PubChem.
+              </p>
+            )}
+            {scene !== 'galerie' && chapterNumber === 9 && (
+              <p>
+                Gleichgewicht bei Haber-Bosch: NIST-JANAF Thermochemical Tables (Ammoniak), geprüft
+                gegen Brown, LeMay, Bursten, Chemistry: The Central Science, Tabelle 15.2. Das Tempo
+                und der Teilchenkasten sind Modelle: Sie zeigen die Richtung, keine echten
+                Konstanten.
               </p>
             )}
           </footer>
