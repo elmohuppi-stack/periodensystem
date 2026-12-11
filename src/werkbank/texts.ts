@@ -97,6 +97,15 @@ export const CHAPTERS: readonly Chapter[] = [
     keywords:
       'Säure, Base, Brønsted, Protolyse, Protonenübergang, Oxonium-Ion, Hydroxid-Ion, Autoprotolyse, pH-Wert, Säurekonstante, pKs-Wert, starke und schwache Säure, Neutralisation, Titration, Äquivalenzpunkt, Indikator, Puffer',
   },
+  {
+    number: 11,
+    title: 'Redox und Strom',
+    question: 'Wie kommt Strom aus Chemie?',
+    needs:
+      'Elektronegativität und Lewis-Formel (Kapitel 1 und 3), Gleichungen ausgleichen (Kapitel 7), Oxonium-Ion (Kapitel 10)',
+    keywords:
+      'Oxidation, Reduktion, Redoxreaktion, Elektronenübergang, Oxidationszahl, Oxidationsmittel, Reduktionsmittel, Redoxreihe, Spannungsreihe, Standardpotenzial, galvanische Zelle, Daniell-Element, Anode, Kathode, Salzbrücke, Nernst-Gleichung, Batterie, Akkumulator, Elektrolyse, Zersetzungsspannung, Faraday-Gesetz, Korrosion, Opferanode',
+  },
 ];
 
 /** Szenen der Kapitel 3 und 4: Ihre Texte laden mit den Szenen (texts34.ts) */
@@ -107,6 +116,8 @@ export type Scene7 = 'molwaage' | 'gleichung';
 export type Scene8 = 'reaktion' | 'berg' | 'kuehlkompresse' | 'teilchen' | 'haber';
 /** Szenen von Kapitel 10, Texte in texts10.ts */
 export type Scene10 = 'pingpong' | 'titration';
+/** Szenen von Kapitel 11, Texte in texts11.ts */
+export type Scene11 = 'oxzahl' | 'redox' | 'wasserfall' | 'elektrolyse';
 
 export const SCENE_TEXT: Record<
   Exclude<
@@ -116,11 +127,13 @@ export const SCENE_TEXT: Record<
     | 'quiz3'
     | 'quiz4'
     | 'quiz5'
+    | 'quiz6'
     | 'galerie'
     | LateScene
     | Scene7
     | Scene8
     | Scene10
+    | Scene11
   >,
   SceneText
 > = {

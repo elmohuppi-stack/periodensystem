@@ -57,6 +57,21 @@ import {
   titrationCheck,
   weakCheck,
 } from './check10';
+import {
+  anodeCheck,
+  CHAPTER_QUIZ6_LENGTH,
+  chapterQuiz6,
+  conceptCheck11,
+  electronsCheck,
+  elektrolyseCheck,
+  faradayCheck,
+  oxRedCheck,
+  oxzahlCheck,
+  redoxCheck,
+  ruleCheck,
+  voltageCheck,
+  wasserfallCheck,
+} from './check11';
 import { profile } from './energie/shapes';
 import { buildTable, energyAt } from './energie/table';
 import { searchMolecules } from './gallery/Galerie';
@@ -71,6 +86,7 @@ import {
 import { SCENE_TEXT_7 } from './texts7';
 import { SCENE_TEXT_8 } from './texts8';
 import { SCENE_TEXT_10 } from './texts10';
+import { SCENE_TEXT_11 } from './texts11';
 import { SCENE_TEXT_34 } from './texts34';
 import { TOUR_META, tourMetaForChapter } from './tourMeta';
 import { TOURS, tourForChapter } from './tourSteps';
@@ -433,7 +449,7 @@ describe('Kapitel 7', () => {
 
   it('kennt im Kopf dieselben Touren, die später laden', () => {
     expect(TOUR_META.map((t) => t.id)).toEqual(TOURS.map((t) => t.id));
-    for (const chapter of [1, 2, 3, 4, 7, 8, 9, 10] as const) {
+    for (const chapter of [1, 2, 3, 4, 7, 8, 9, 10, 11] as const) {
       expect(tourMetaForChapter(chapter).id).toBe(tourForChapter(chapter).id);
     }
   });
@@ -674,6 +690,104 @@ describe('Kapitel 10', () => {
     expect(tourForChapter(10).id).toBe('saeuren');
     expect(tourForChapter(10).quiz).toBe('quiz5');
     for (const step of tourForChapter(10).steps) {
+      const hash = routeToHash({ ...DEFAULT_ROUTE, ...step.route });
+      expect(routeToHash(parseHash(hash))).toBe(hash);
+    }
+  });
+});
+
+describe('Kapitel 11', () => {
+  it('liest und schreibt die Adressen der neuen Szenen', () => {
+    const cases: [string, Partial<Route>][] = [
+      ['#oxzahl/ethanol', { scene: 'oxzahl', oxParticle: 'ethanol' }],
+      ['#redox/permanganat', { scene: 'redox', redox: 'permanganat' }],
+      ['#wasserfall/zn/cu', { scene: 'wasserfall', cell: ['zn', 'cu'] }],
+      ['#wasserfall/pbso4/pbo2', { scene: 'wasserfall', cell: ['pbso4', 'pbo2'] }],
+      ['#elektrolyse/kupferchlorid', { scene: 'elektrolyse', electrolysis: 'kupferchlorid' }],
+      [
+        '#elektrolyse/rost/zink',
+        { scene: 'elektrolyse', electrolysis: 'rost', protection: 'zink' },
+      ],
+      ['#quiz6', { scene: 'quiz6' }],
+    ];
+    for (const [hash, expected] of cases) {
+      const route = parseHash(hash);
+      expect(route).toMatchObject(expected);
+      expect(routeToHash(route)).toBe(hash);
+    }
+  });
+
+  it('fällt bei Unbekanntem auf sinnvolle Werte zurück', () => {
+    expect(parseHash('#oxzahl/ozon').oxParticle).toBe(DEFAULT_ROUTE.oxParticle);
+    expect(parseHash('#redox/thermit').redox).toBe(DEFAULT_ROUTE.redox);
+    expect(parseHash('#wasserfall/zn/xx').cell).toEqual(['zn', DEFAULT_ROUTE.cell[1]]);
+    expect(parseHash('#elektrolyse/rost/gold')).toMatchObject({
+      electrolysis: 'rost',
+      protection: 'ohne',
+    });
+    expect(parseHash('#elektrolyse/quatsch').electrolysis).toBe(DEFAULT_ROUTE.electrolysis);
+  });
+
+  it('hat für jede Szene Texte in beiden Tiefen', () => {
+    for (const t of Object.values(SCENE_TEXT_11)) {
+      expect(t.predict.options.filter((o) => o.correct)).toHaveLength(1);
+      expect(t.tryIt.einstieg.length).toBeGreaterThan(40);
+      expect(t.tryIt.vertiefung.length).toBeGreaterThan(40);
+    }
+  });
+
+  it('stellt Fragen mit genau einer richtigen Antwort', () => {
+    for (const make of [
+      ruleCheck,
+      oxRedCheck,
+      electronsCheck,
+      voltageCheck,
+      anodeCheck,
+      faradayCheck,
+      conceptCheck11,
+      oxzahlCheck,
+      redoxCheck,
+      wasserfallCheck,
+      elektrolyseCheck,
+    ]) {
+      for (let seed = 1; seed < 200; seed += 1) {
+        const q = make(seed);
+        expect(
+          q.options.filter((o) => o.correct),
+          q.question,
+        ).toHaveLength(1);
+        expect(new Set(q.options.map((o) => o.label)).size, q.question).toBe(q.options.length);
+        expect(q.options.length, q.question).toBeGreaterThanOrEqual(2);
+        expect(`${q.question} ${q.explain}`, q.question).not.toMatch(/undefined|NaN/);
+      }
+    }
+  });
+
+  it('rechnet die Spannung richtig', () => {
+    const right = new Map<string, string>();
+    for (let seed = 1; seed < 400; seed += 1) {
+      const q = voltageCheck(seed);
+      right.set(q.question, q.options.find((o) => o.correct)?.label ?? '');
+    }
+    expect(
+      right.get(
+        'Eine galvanische Zelle aus Zink und Kupfer, Standardbedingungen. Welche Spannung zeigt sie?',
+      ),
+    ).toBe('1,10 V');
+  });
+
+  it('stellt ein Quiz mit acht verschiedenen Fragen', () => {
+    for (let seed = 1; seed < 40; seed += 1) {
+      const quiz = chapterQuiz6(seed);
+      expect(quiz).toHaveLength(CHAPTER_QUIZ6_LENGTH);
+      expect(new Set(quiz.map((q) => q.question)).size).toBe(quiz.length);
+    }
+  });
+
+  it('startet in Kapitel 11 die Tour „Wie kommt Strom aus Chemie?“', () => {
+    expect(tourForChapter(11).id).toBe('strom');
+    expect(tourForChapter(11).quiz).toBe('quiz6');
+    for (const step of tourForChapter(11).steps) {
       const hash = routeToHash({ ...DEFAULT_ROUTE, ...step.route });
       expect(routeToHash(parseHash(hash))).toBe(hash);
     }

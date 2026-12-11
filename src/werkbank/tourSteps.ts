@@ -451,6 +451,72 @@ const SAEUREN: readonly TourStep[] = [
   },
 ];
 
+const STROM: readonly TourStep[] = [
+  {
+    title: 'Wem gehören die Elektronen?',
+    question:
+      'Im Wasser teilen sich Sauerstoff und Wasserstoff je ein Elektronenpaar. Wie viele Elektronen hätte der Sauerstoff, wenn er beide Paare ganz für sich bekäme?',
+    answer:
+      'Zehn statt seiner sechs eigenen: zwei mehr, also Oxidationszahl −II. Jeder Wasserstoff hätte eines weniger, +I. Die Oxidationszahl ist eine Rechengröße: Man tut so, als wäre jede Bindung eine Ionenbindung.',
+    route: { scene: 'oxzahl', oxParticle: 'wasser' },
+  },
+  {
+    title: 'Zwei Kohlenstoffe, zwei Zahlen',
+    question:
+      'Im Ethanol (C₂H₅OH) sitzen zwei Kohlenstoff-Atome. Haben sie dieselbe Oxidationszahl?',
+    answer:
+      'Nein: Das C neben dem Sauerstoff hat −I, das andere −III. Der Sauerstoff zieht die Elektronen seiner Bindung zu sich, die Bindung zwischen den beiden C teilen sie gerecht. Die Zahl gehört zum Atom, nicht zum Element.',
+    route: { scene: 'oxzahl', oxParticle: 'ethanol' },
+  },
+  {
+    title: 'Abgeben und Aufnehmen',
+    question:
+      'Ein Zinkblech in Kupfersulfatlösung färbt sich rotbraun. Wer gibt hier Elektronen ab, wer nimmt sie auf?',
+    answer:
+      'Zink gibt zwei Elektronen ab (Oxidation, 0 → +II), ein Kupfer-Ion nimmt sie auf (Reduktion, +II → 0). Beides geschieht immer zusammen: eine Redoxreaktion. Wer Elektronen abgibt, ist das Reduktionsmittel.',
+    route: { scene: 'redox', redox: 'daniell' },
+  },
+  {
+    title: 'Der Umweg über den Draht',
+    question:
+      'Trennt man Zink und Kupfer in zwei Becher und verbindet sie mit einem Draht, fließt Strom. Wie hoch ist die Spannung?',
+    answer:
+      '1,10 V: die Fallhöhe zwischen Zink (−0,76 V) und Kupfer (+0,34 V) in der Spannungsreihe. Die Elektronen fließen durch den Draht, in der Salzbrücke wandern Ionen. Das ist das Daniell-Element. Die Anode, wo das Zink oxidiert wird, ist hier der Minuspol.',
+    route: { scene: 'wasserfall', cell: ['zn', 'cu'] },
+  },
+  {
+    title: 'Mehr Fallhöhe',
+    question: 'Statt Zink nimmt man Magnesium. Steigt die Spannung oder sinkt sie?',
+    answer:
+      'Sie steigt auf 2,71 V, denn Magnesium steht viel weiter oben. Je weiter zwei Metalle in der Spannungsreihe auseinanderliegen, desto höher die Spannung. Ganz oben stehen Lithium und Kalium; mit Wasser reagieren sie aber sofort.',
+    route: { scene: 'wasserfall', cell: ['mg', 'cu'] },
+  },
+  {
+    title: 'Im Auto',
+    question:
+      'Der Bleiakku hat an beiden Polen Blei, einmal als Metall, einmal als Bleidioxid. Wie viel Spannung liefert eine Zelle?',
+    answer:
+      '2,04 V. Am Minuspol wird Blei zu Bleisulfat oxidiert, am Pluspol Bleidioxid zu Bleisulfat reduziert. Sechs Zellen hintereinander ergeben die 12 V der Autobatterie.',
+    route: { scene: 'wasserfall', cell: ['pbso4', 'pbo2'] },
+  },
+  {
+    title: 'Bergauf mit Strom',
+    question:
+      'Kupferchlorid zerfällt nicht von allein in Kupfer und Chlor. Wie viel Spannung braucht man mindestens, um es zu zwingen?',
+    answer:
+      '1,02 V, die Fallhöhe zwischen Chlor und Kupfer, diesmal bergauf. Das ist eine Elektrolyse. Beim Laden eines Akkus passiert dasselbe: Strom treibt die Reaktion rückwärts.',
+    route: { scene: 'elektrolyse', electrolysis: 'kupferchlorid' },
+  },
+  {
+    title: 'Zink opfert sich',
+    question:
+      'Schiffe und Gartenzäune tragen Zink. Warum rostet das Eisen dann nicht, obwohl Wasser und Luft daran kommen?',
+    answer:
+      'Zink steht in der Spannungsreihe über dem Eisen und gibt seine Elektronen zuerst ab. Das Eisen wird zur Kathode, an ihm wird nur Sauerstoff reduziert. Das Zink löst sich nach und nach auf: eine Opferanode.',
+    route: { scene: 'elektrolyse', electrolysis: 'rost', protection: 'zink' },
+  },
+];
+
 export interface Tour extends TourMeta {
   steps: readonly TourStep[];
 }
@@ -463,6 +529,7 @@ const STEPS: Record<TourId, readonly TourStep[]> = {
   energie: ENERGIE,
   gleichgewicht: GLEICHGEWICHT,
   saeuren: SAEUREN,
+  strom: STROM,
 };
 
 export const TOURS: readonly Tour[] = TOUR_META.map((meta) => ({ ...meta, steps: STEPS[meta.id] }));

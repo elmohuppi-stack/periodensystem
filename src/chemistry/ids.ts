@@ -174,3 +174,77 @@ export const INDICATOR_IDS: readonly string[] = [
   'bromthymolblau',
   'phenolphthalein',
 ];
+
+/** Teilchen des Oxidationszahlen-Trainers (Kapitel 11) */
+export const OX_IDS: readonly string[] = [
+  'wasser',
+  'sauerstoff',
+  'ammoniak',
+  'methan',
+  'chlorwasserstoff',
+  'kohlenstoffdioxid',
+  'kohlenstoffmonoxid',
+  'wasserstoffperoxid',
+  'methanol',
+  'ethanol',
+  'hydroxid',
+  'ammonium',
+  'schwefeldioxid',
+  'schwefelwasserstoff',
+  'stickstoff',
+  'methanal',
+  'ameisensaeure',
+  'essigsaeure',
+  'ethin',
+  'blausaeure',
+  'hydrazin',
+  'stickstoffmonoxid',
+  'salpetersaeure',
+  'nitrat',
+  'carbonat',
+  'schwefelsaeure',
+  'sulfat',
+];
+
+/** Reaktionen der Redoxgleichung in Schritten */
+export const REDOX_IDS: readonly string[] = [
+  'daniell',
+  'eisennagel',
+  'silberbaum',
+  'magnesium',
+  'natrium',
+  'halogene',
+  'brennstoffzelle',
+  'rost',
+  'permanganat',
+  'bleiakku',
+  'kupferchlorid',
+  'wasser-elektrolyse',
+];
+
+/** Halbzellen am Elektronen-Wasserfall */
+export const ELECTRODE_IDS: readonly string[] = [
+  'li',
+  'k',
+  'ca',
+  'na',
+  'mg',
+  'al',
+  'zn',
+  'fe',
+  'pbso4',
+  'ni',
+  'sn',
+  'pb',
+  'h2',
+  'cu',
+  'ag',
+  'au',
+  'pbo2',
+];
+
+/** Elektrolyse und Rost: was auf dem Tisch steht, und was das Eisen schützt */
+export const ELECTROLYSIS_IDS = ['kupferchlorid', 'rost'] as const;
+export type ElectrolysisId = (typeof ELECTROLYSIS_IDS)[number];
+export const PROTECTION_IDS = ['ohne', 'zink', 'kupfer'] as const;
+export type ProtectionId = (typeof PROTECTION_IDS)[number];

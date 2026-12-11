@@ -38,8 +38,9 @@ steht in 7.3. Auf Wunsch wurde Phase C vor der Rückmeldung gebaut
 (Reaktionen) ist in 7.4 ausgearbeitet; F1 Rechnen mit Kapitel 7 und F2
 Energie mit Kapitel 8 und F3 Tempo und Gleichgewicht mit Kapitel 9 sind
 umgesetzt (Dezember 2026). Damit ist Phase F fertig. Phase G (Säuren, Redox,
-Komplexe) ist in 7.5 ausgearbeitet; G1 Säuren und Basen mit Kapitel 10 ist
-umgesetzt (Dezember 2026), als Nächstes G2 Redox und Strom.
+Komplexe) ist in 7.5 ausgearbeitet; G1 Säuren und Basen mit Kapitel 10 und
+G2 Redox und Strom mit Kapitel 11 sind umgesetzt (Dezember 2026), als
+Nächstes G3 Komplexe.
 
 Entschieden:
 - **Zielgruppe:** Schüler und Studienanfänger (Dezember 2026).
@@ -1354,7 +1355,33 @@ Kapitel 10 (`#quiz5`). Umgesetzt (Dezember 2026), Adressen
 **G2 – Redox und Strom (Kapitel 11):** UE3 Oxidationszahlen-Trainer, UE4
 Redoxgleichung in Schritten, SR3 Elektronen-Wasserfall mit dem Bleiakku als
 Beispiel für SR4, SR5 Elektrolyse und Rost, Tour „Wie kommt Strom aus
-Chemie?“ und ein Quiz zu Kapitel 11 (`#quiz6`).
+Chemie?“ und ein Quiz zu Kapitel 11 (`#quiz6`). Umgesetzt (Dezember 2026),
+Adressen `#oxzahl/<teilchen>`, `#redox/<reaktion>`,
+`#wasserfall/<links>/<rechts>`, `#elektrolyse/kupferchlorid` und
+`#elektrolyse/rost/<ohne|zink|kupfer>`. Abweichungen vom Plan:
+
+- Der Oxidationszahlen-Trainer hat eine eigene Liste mit 27 Teilchen: 22 aus
+  dem Lewis-Trainer (ohne Ozon), dazu Ethanol, Essigsäure, Schwefelsäure,
+  Schwefelwasserstoff und Sauerstoff. Für die 50 Moleküle der Galerie prüft
+  ein Test, dass die Summe der Oxidationszahlen die Ladung ergibt. Gefragt sind alle Atome
+  außer Wasserstoff; der steht als +I schon da.
+- In der Redoxgleichung stehen H₃O⁺, OH⁻ und Wasser schon in der
+  Teilgleichung; man stellt die Zahlen ein. Schritt 1 fragt die
+  Oxidationszahlen nach den Schulregeln (Sauerstoff −II, Wasserstoff +I),
+  weil Mangan, Eisen und Blei keine Lewis-Formel der Werkbank haben. Ein Test
+  prüft die Regeln gegen die Lewis-Rechnung, wo beide gehen.
+- Am Wasserfall wählt man die Halbzellen aus einer Liste: 14 Metalle,
+  Wasserstoff an Platin und die beiden Platten des Bleiakkus.
+  Konzentrationen gibt es nur in der Vertiefung, für Metalle und Wasserstoff,
+  und nicht in der Adresse. Der Bleiakku steht bei Standardbedingungen.
+- Die Elektrolyse von Wasser steht nur im Text: Für ihre Überspannung fehlt
+  eine Quelle. Über der Zersetzungsspannung von Kupferchlorid steigt der Strom
+  mit einem angenommenen Widerstand von 2 Ω; die Szene sagt, dass das ein
+  Modell ist.
+- Lithium-Ionen (SR4) kommen als Text ohne Zahlen vor, wie geplant.
+- Das Hauptstück der Werkbank wächst um 4,3 kB auf 136,6 kB (Kapitel 11,
+  Adressen der vier Szenen, Tour im Kopf, Quellenzeile). Rechnung, Szenen und
+  Fragen laden mit den Szenen.
 
 **G3 – Komplexe (Kapitel 12):** SR6 Komplexe, Tour „Warum ist Kupfer-Ammin
 tiefblau?“; das Quiz zu Kapitel 11 wird zum Quiz zu Kapitel 11 und 12.

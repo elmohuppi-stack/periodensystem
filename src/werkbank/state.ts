@@ -7,7 +7,9 @@
  * `#gleichung/methan`, `#quiz3`. Kapitel 8: `#reaktion/methan`, `#berg/wasserstoffperoxid/iodid`,
  * `#kuehlkompresse/ammoniumnitrat`. Kapitel 9: `#teilchen/no2`, `#haber/450/200`. Quiz zu 8 und 9:
  * `#quiz4`. Kapitel 10: `#pingpong/essigsaeure/1` (c = 10⁻¹ mol/L),
- * `#titration/essigsaeure/phenolphthalein`, `#quiz5`.
+ * `#titration/essigsaeure/phenolphthalein`, `#quiz5`. Kapitel 11: `#oxzahl/ethanol`,
+ * `#redox/daniell`, `#wasserfall/zn/cu`, `#elektrolyse/kupferchlorid`, `#elektrolyse/rost/zink`,
+ * `#quiz6`.
  */
 import { create } from 'zustand';
 import { defaultPartner } from '../chemistry/bonding';
@@ -17,12 +19,19 @@ import {
   type BoxSystemId,
   CATALYST_IDS,
   type CatalystId,
+  ELECTRODE_IDS,
+  ELECTROLYSIS_IDS,
+  type ElectrolysisId,
   HILL_REACTION_IDS,
   INDICATOR_IDS,
   KONTO_REACTION_IDS,
+  OX_IDS,
   PARTICLE_IDS,
   PINGPONG_IDS,
+  PROTECTION_IDS,
+  type ProtectionId,
   REACTION_IDS,
+  REDOX_IDS,
   SOLUTE_IDS,
   TASK_IDS,
   TITRAND_IDS,
@@ -65,7 +74,12 @@ export type SceneId =
   | 'quiz4'
   | 'pingpong'
   | 'titration'
-  | 'quiz5';
+  | 'quiz5'
+  | 'oxzahl'
+  | 'redox'
+  | 'wasserfall'
+  | 'elektrolyse'
+  | 'quiz6';
 
 /** Die vier Darstellungen der Galerie */
 export type MoleculeView = 'kugelstab' | 'kalotten' | 'staebchen' | 'lewis';
@@ -97,7 +111,7 @@ export interface SceneInfo {
 }
 
 /** Die Nummern folgen dem Kapitelplan; 5 und 6 kommen mit den Phasen D und E */
-export type ChapterNumber = 1 | 2 | 3 | 4 | 7 | 8 | 9 | 10;
+export type ChapterNumber = 1 | 2 | 3 | 4 | 7 | 8 | 9 | 10 | 11;
 
 export const SCENES: readonly SceneInfo[] = [
   { id: 'bindung', code: 'BI1', title: 'Tauziehen um Elektronen', short: 'Tauziehen', chapter: 1 },
@@ -157,9 +171,38 @@ export const SCENES: readonly SceneInfo[] = [
   },
   { id: 'titration', code: 'SR2', title: 'Der Titrierplatz', short: 'Titration', chapter: 10 },
   { id: 'quiz5', code: 'BU1', title: 'Quiz zu Kapitel 10', short: 'Quiz', chapter: null },
+  {
+    id: 'oxzahl',
+    code: 'UE3',
+    title: 'Oxidationszahlen-Trainer',
+    short: 'Oxidationszahlen',
+    chapter: 11,
+  },
+  {
+    id: 'redox',
+    code: 'UE4',
+    title: 'Redoxgleichung in Schritten',
+    short: 'Redoxgleichung',
+    chapter: 11,
+  },
+  {
+    id: 'wasserfall',
+    code: 'SR3',
+    title: 'Der Elektronen-Wasserfall',
+    short: 'Wasserfall',
+    chapter: 11,
+  },
+  {
+    id: 'elektrolyse',
+    code: 'SR5',
+    title: 'Elektrolyse und Rost',
+    short: 'Elektrolyse',
+    chapter: 11,
+  },
+  { id: 'quiz6', code: 'BU1', title: 'Quiz zu Kapitel 11', short: 'Quiz', chapter: null },
 ];
 
-export type QuizId = 'quiz' | 'quiz2' | 'quiz3' | 'quiz4' | 'quiz5';
+export type QuizId = 'quiz' | 'quiz2' | 'quiz3' | 'quiz4' | 'quiz5' | 'quiz6';
 
 /** Zu welchen Kapiteln die beiden Quizze gehören */
 export const QUIZ_CHAPTERS: Record<QuizId, readonly ChapterNumber[]> = {
@@ -168,6 +211,7 @@ export const QUIZ_CHAPTERS: Record<QuizId, readonly ChapterNumber[]> = {
   quiz3: [7],
   quiz4: [8, 9],
   quiz5: [10],
+  quiz6: [11],
 };
 
 export function isQuiz(scene: SceneId): scene is QuizId {
@@ -176,7 +220,8 @@ export function isQuiz(scene: SceneId): scene is QuizId {
     scene === 'quiz2' ||
     scene === 'quiz3' ||
     scene === 'quiz4' ||
-    scene === 'quiz5'
+    scene === 'quiz5' ||
+    scene === 'quiz6'
   );
 }
 
@@ -225,6 +270,14 @@ export interface Route {
   /** Titrierplatz: Säure in der Vorlage und Indikator */
   titrand: string;
   indicator: string;
+  /** Oxidationszahlen-Trainer: Teilchen; Redoxgleichung: Reaktion */
+  oxParticle: string;
+  redox: string;
+  /** Elektronen-Wasserfall: linke und rechte Halbzelle */
+  cell: readonly [string, string];
+  /** Elektrolyse oder Rost, und was das Eisen schützt */
+  electrolysis: ElectrolysisId;
+  protection: ProtectionId;
 }
 
 export const DEFAULT_ROUTE: Route = {
@@ -253,6 +306,11 @@ export const DEFAULT_ROUTE: Route = {
   dilution: 1,
   titrand: 'essigsaeure',
   indicator: 'phenolphthalein',
+  oxParticle: 'wasser',
+  redox: 'daniell',
+  cell: ['zn', 'cu'],
+  electrolysis: 'kupferchlorid',
+  protection: 'ohne',
 };
 
 /** Höchstens so viel Natronlauge in mL passt in die Bürette */
@@ -390,6 +448,29 @@ export function parseHash(hash: string, fallback: Route = DEFAULT_ROUTE): Route 
       indicator: indicator ?? fallback.indicator,
     };
   }
+  if (scene === 'oxzahl') {
+    const oxParticle = OX_IDS.find((id) => id === first?.toLowerCase());
+    return { ...fallback, scene, oxParticle: oxParticle ?? fallback.oxParticle };
+  }
+  if (scene === 'redox') {
+    const redox = REDOX_IDS.find((id) => id === first?.toLowerCase());
+    return { ...fallback, scene, redox: redox ?? fallback.redox };
+  }
+  if (scene === 'wasserfall') {
+    const a = ELECTRODE_IDS.find((id) => id === first?.toLowerCase());
+    const b = ELECTRODE_IDS.find((id) => id === second?.toLowerCase());
+    return { ...fallback, scene, cell: [a ?? fallback.cell[0], b ?? fallback.cell[1]] };
+  }
+  if (scene === 'elektrolyse') {
+    const electrolysis = ELECTROLYSIS_IDS.find((id) => id === first?.toLowerCase());
+    const protection = PROTECTION_IDS.find((id) => id === second?.toLowerCase());
+    return {
+      ...fallback,
+      scene,
+      electrolysis: electrolysis ?? fallback.electrolysis,
+      protection: protection ?? (electrolysis ? 'ohne' : fallback.protection),
+    };
+  }
   if (scene === 'kuehlkompresse') {
     const solute = SOLUTE_IDS.find((id) => id === first?.toLowerCase());
     return { ...fallback, scene, solute: solute ?? fallback.solute };
@@ -463,7 +544,18 @@ export function routeToHash(route: Route): string {
     case 'quiz3':
     case 'quiz4':
     case 'quiz5':
+    case 'quiz6':
       return `#${route.scene}`;
+    case 'oxzahl':
+      return `#oxzahl/${route.oxParticle}`;
+    case 'redox':
+      return `#redox/${route.redox}`;
+    case 'wasserfall':
+      return `#wasserfall/${route.cell[0]}/${route.cell[1]}`;
+    case 'elektrolyse':
+      return route.electrolysis === 'rost'
+        ? `#elektrolyse/rost/${route.protection}`
+        : `#elektrolyse/${route.electrolysis}`;
     case 'pingpong':
       return `#pingpong/${route.acid}/${route.dilution}`;
     case 'titration':
@@ -583,9 +675,14 @@ interface WerkbankState extends Route {
   setTitrand: (titrand: string) => void;
   setIndicator: (indicator: string) => void;
   setBurette: (ml: number) => void;
+  setOxParticle: (id: string) => void;
+  setRedox: (id: string) => void;
+  setCell: (cell: readonly [string, string]) => void;
+  setElectrolysis: (id: ElectrolysisId) => void;
+  setProtection: (id: ProtectionId) => void;
 }
 
-/** Die Touren: Kapitel 1 und 2, Kapitel 3, Kapitel 4, Kapitel 7, 8, 9 und 10 */
+/** Die Touren: Kapitel 1 und 2, Kapitel 3, Kapitel 4, Kapitel 7, 8, 9, 10 und 11 */
 export type TourId =
   | 'bindung'
   | 'molekuele'
@@ -593,7 +690,8 @@ export type TourId =
   | 'rechnen'
   | 'energie'
   | 'gleichgewicht'
-  | 'saeuren';
+  | 'saeuren'
+  | 'strom';
 
 export const useWerkbank = create<WerkbankState>((set) => ({
   ...parseHash(typeof window === 'undefined' ? '' : window.location.hash),
@@ -686,4 +784,9 @@ export const useWerkbank = create<WerkbankState>((set) => ({
   setIndicator: (indicator) => set({ indicator }),
   setBurette: (ml) =>
     set({ burette: Math.max(0, Math.min(BURETTE_MAX, Math.round(ml * 100) / 100)) }),
+  setOxParticle: (oxParticle) => set({ oxParticle }),
+  setRedox: (redox) => set({ redox }),
+  setCell: (cell) => set({ cell }),
+  setElectrolysis: (electrolysis) => set({ electrolysis }),
+  setProtection: (protection) => set({ protection }),
 }));

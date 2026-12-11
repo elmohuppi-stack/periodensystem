@@ -26,6 +26,77 @@ export interface LewisViewProps {
   /** Atome mit Ring (etwa: noch kein Oktett) */
   marked: readonly number[];
   label: string;
+  /** Schildchen je Atom, etwa die Oxidationszahl (Kapitel 11) */
+  tags?: readonly (AtomTag | null)[];
+  /** Angetipptes Atom und was beim Antippen passiert */
+  selected?: number | null;
+  onAtom?: (i: number) => void;
+  /** Wem die Elektronen jeder Bindung gehören (Index des Atoms, `null` = geteilt) */
+  owners?: readonly (number | null)[];
+  /** Die Elektronen sind zu ihren Besitzern gewandert */
+  shifted?: boolean;
+}
+
+export interface AtomTag {
+  text: string;
+  tone: 'given' | 'answer' | 'right' | 'wrong' | 'solution';
+}
+
+const TAG_COLOR: Record<AtomTag['tone'], { fill: string; text: string }> = {
+  given: { fill: '#1f2937', text: '#9ca3af' },
+  answer: { fill: '#0c4a6e', text: '#e0f2fe' },
+  right: { fill: '#064e3b', text: '#a7f3d0' },
+  wrong: { fill: '#78350f', text: '#fde68a' },
+  solution: { fill: '#134e4a', text: '#99f6e4' },
+};
+
+/** Die Elektronen einer Bindung als Punkte, die zum Besitzer wandern können */
+function BondElectrons({
+  p,
+  q,
+  order,
+  owner,
+  shifted,
+}: {
+  p: { x: number; y: number };
+  q: { x: number; y: number };
+  order: number;
+  /** 0 = Atom p, 1 = Atom q, null = geteilt */
+  owner: 0 | 1 | null;
+  shifted: boolean;
+}) {
+  const len = Math.hypot(q.x - p.x, q.y - p.y) || 1;
+  const ux = (q.x - p.x) / len;
+  const uy = (q.y - p.y) / len;
+  const mx = (p.x + q.x) / 2;
+  const my = (p.y + q.y) / 2;
+  const n = 2 * order;
+  return (
+    <g>
+      {Array.from({ length: n }, (_, k) => {
+        const off = (k - (n - 1) / 2) * 0.085;
+        const side = owner === null ? (k % 2 === 0 ? 0 : 1) : owner;
+        // Ziel: kurz vor dem Besitzer, bei geteilten Bindungen je eines zu jedem Partner
+        const reach = owner === null ? 0.22 : len / 2 - 0.42;
+        const dx = shifted ? (side === 0 ? -ux : ux) * reach : 0;
+        const dy = shifted ? (side === 0 ? -uy : uy) * reach : 0;
+        return (
+          <circle
+            // biome-ignore lint/suspicious/noArrayIndexKey: Elektronen haben keine eigene Kennung
+            key={k}
+            cx={mx - uy * off}
+            cy={my + ux * off}
+            r={0.04}
+            fill="#fbbf24"
+            style={{
+              transform: `translate(${dx}px, ${dy}px)`,
+              transition: 'transform 0.9s ease-in-out',
+            }}
+          />
+        );
+      })}
+    </g>
+  );
 }
 
 function chargeText(charge: number): string {
@@ -43,6 +114,11 @@ export function LewisView({
   charges,
   marked,
   label,
+  tags,
+  selected = null,
+  onAtom,
+  owners,
+  shifted = false,
 }: LewisViewProps) {
   const { atoms } = drawing;
   const pad = 1.2;
@@ -77,7 +153,11 @@ export function LewisView({
         const gap = 0.24;
         const offsets = b.order === 1 ? [0] : b.order === 2 ? [-0.08, 0.08] : [-0.13, 0, 0.13];
         return (
-          <g key={`${b.a}-${b.b}`} className="transition-opacity">
+          <g
+            key={`${b.a}-${b.b}`}
+            className="transition-opacity duration-700"
+            opacity={owners && shifted ? 0.2 : 1}
+          >
             {offsets.map((o) => (
               <line
                 key={o}
@@ -93,6 +173,23 @@ export function LewisView({
           </g>
         );
       })}
+      {owners &&
+        bonds.map((b, k) => {
+          const p = atoms[b.a];
+          const q = atoms[b.b];
+          if (!p || !q) return null;
+          const o = owners[k];
+          return (
+            <BondElectrons
+              key={`e${b.a}-${b.b}`}
+              p={p}
+              q={q}
+              order={b.order}
+              owner={o === null || o === undefined ? null : o === b.a ? 0 : 1}
+              shifted={shifted}
+            />
+          );
+        })}
       {atoms.map((atom, i) => {
         const n = Math.floor(pairs[i] ?? 0);
         const dots = lonePairAngles(angles[i] ?? [], n + (unpaired[i] ? 1 : 0));
@@ -108,6 +205,25 @@ export function LewisView({
         return (
           // biome-ignore lint/suspicious/noArrayIndexKey: Atome haben keine eigene Kennung
           <g key={`a${i}`}>
+            {onAtom && (
+              // biome-ignore lint/a11y/useSemanticElements: ein Kreis im SVG, die Knöpfe daneben sind die Hauptbedienung
+              <circle
+                cx={atom.x}
+                cy={atom.y}
+                r={0.36}
+                fill={selected === i ? 'rgba(56,189,248,0.18)' : 'transparent'}
+                stroke={selected === i ? '#38bdf8' : 'none'}
+                strokeWidth={0.035}
+                role="button"
+                tabIndex={-1}
+                aria-label={`Atom ${atom.symbol} wählen`}
+                className="cursor-pointer"
+                onClick={() => onAtom(i)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') onAtom(i);
+                }}
+              />
+            )}
             {marked.includes(i) && (
               <circle
                 cx={atom.x}
@@ -171,6 +287,51 @@ export function LewisView({
                 fill="#fbbf24"
               />
             )}
+            {tags?.[i] &&
+              (() => {
+                const tag = tags[i] as AtomTag;
+                const tagAngle =
+                  lonePairAngles(
+                    [
+                      ...(angles[i] ?? []),
+                      ...dots,
+                      ...(dot !== undefined ? [dot] : []),
+                      ...(q !== 0 ? [qAngle] : []),
+                    ],
+                    1,
+                  )[0] ?? -Math.PI / 2;
+                const tx = atom.x + Math.cos(tagAngle) * 0.62;
+                const ty = atom.y + Math.sin(tagAngle) * 0.62;
+                const w = 0.14 + 0.13 * tag.text.length;
+                const c = TAG_COLOR[tag.tone];
+                return (
+                  <g pointerEvents="none">
+                    <rect
+                      x={tx - w / 2}
+                      y={ty - 0.15}
+                      width={w}
+                      height={0.3}
+                      rx={0.08}
+                      fill={c.fill}
+                      stroke={c.text}
+                      strokeOpacity={0.5}
+                      strokeWidth={0.02}
+                    />
+                    <text
+                      x={tx}
+                      y={ty + 0.01}
+                      fontSize={0.2}
+                      fontWeight={700}
+                      fill={c.text}
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      fontFamily="system-ui, sans-serif"
+                    >
+                      {tag.text}
+                    </text>
+                  </g>
+                );
+              })()}
             {q !== 0 && (
               <text
                 x={atom.x + Math.cos(qAngle) * 0.48}

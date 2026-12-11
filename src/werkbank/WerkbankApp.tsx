@@ -95,6 +95,22 @@ const TitrationPanel = later(titration, (m) => m.TitrationPanel);
 const quiz5 = () => import('./saeuren/Quiz5');
 const Quiz5Stage = later(quiz5, (m) => m.Quiz5Stage);
 const Quiz5Panel = later(quiz5, (m) => m.Quiz5Panel);
+// Kapitel 11: Redox und Strom
+const oxzahl = () => import('./redox/Oxzahl');
+const OxzahlStage = later(oxzahl, (m) => m.OxzahlStage);
+const OxzahlPanel = later(oxzahl, (m) => m.OxzahlPanel);
+const redox = () => import('./redox/Redox');
+const RedoxStage = later(redox, (m) => m.RedoxStage);
+const RedoxPanel = later(redox, (m) => m.RedoxPanel);
+const wasserfall = () => import('./redox/Wasserfall');
+const WasserfallStage = later(wasserfall, (m) => m.WasserfallStage);
+const WasserfallPanel = later(wasserfall, (m) => m.WasserfallPanel);
+const elektrolyse = () => import('./redox/Elektrolyse');
+const ElektrolyseStage = later(elektrolyse, (m) => m.ElektrolyseStage);
+const ElektrolysePanel = later(elektrolyse, (m) => m.ElektrolysePanel);
+const quiz6 = () => import('./redox/Quiz6');
+const Quiz6Stage = later(quiz6, (m) => m.Quiz6Stage);
+const Quiz6Panel = later(quiz6, (m) => m.Quiz6Panel);
 const quiz4 = () => import('./energie/Quiz4');
 const Quiz4Stage = later(quiz4, (m) => m.Quiz4Stage);
 const Quiz4Panel = later(quiz4, (m) => m.Quiz4Panel);
@@ -120,6 +136,11 @@ const LAZY: Partial<Record<SceneId, readonly [ComponentType, ComponentType]>> = 
   pingpong: [PingpongStage, PingpongPanel],
   titration: [TitrationStage, TitrationPanel],
   quiz5: [Quiz5Stage, Quiz5Panel],
+  oxzahl: [OxzahlStage, OxzahlPanel],
+  redox: [RedoxStage, RedoxPanel],
+  wasserfall: [WasserfallStage, WasserfallPanel],
+  elektrolyse: [ElektrolyseStage, ElektrolysePanel],
+  quiz6: [Quiz6Stage, Quiz6Panel],
 };
 
 function Loading() {
@@ -451,6 +472,13 @@ export function WerkbankApp() {
                 Säurekonstanten und K_W: OpenStax Chemistry 2e, Anhang H und I, Abschnitt 14.1.
                 Titrationskurven geprüft gegen OpenStax 14.7, Tabelle 14.2. Umschlagbereiche:
                 Wikipedia (en) „pH indicator“, geprüft gegen OpenStax 14.7.
+              </p>
+            )}
+            {scene !== 'galerie' && chapterNumber === 11 && (
+              <p>
+                Standardpotenziale: OpenStax Chemistry 2e, Anhang L (Tabelle L1). Faraday-Konstante
+                und Gaskonstante: SI, seit 2019 exakt. Elektronegativität nach Pauling (PubChem).
+                Lagen der Atome: OpenChemLib (BSD-3).
               </p>
             )}
             {scene !== 'galerie' && chapterNumber === 9 && (

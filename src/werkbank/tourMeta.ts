@@ -31,6 +31,7 @@ export const TOUR_META: readonly TourMeta[] = [
     quiz: 'quiz4',
   },
   { id: 'saeuren', title: 'Was misst der pH-Wert?', chapters: [10], quiz: 'quiz5' },
+  { id: 'strom', title: 'Wie kommt Strom aus Chemie?', chapters: [11], quiz: 'quiz6' },
 ];
 
 export function tourMetaForChapter(chapter: ChapterNumber): TourMeta {
