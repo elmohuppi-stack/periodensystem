@@ -2,7 +2,8 @@
  * Die Touren: „Warum halten Atome zusammen?“ durch Kapitel 1 und 2, „Wie liest und schreibt
  * man ein Molekül?“ durch Kapitel 3, „Warum ist Wasser gewinkelt?“ durch Kapitel 4 und „Wie
  * viele Teilchen sind das?“ durch Kapitel 7, „Woher kommt die Wärme einer Reaktion?“ durch
- * Kapitel 8 und „Warum hört eine Reaktion nicht einfach auf?“ durch Kapitel 9. Jeder
+ * Kapitel 8, „Warum hört eine Reaktion nicht einfach auf?“ durch Kapitel 9 und „Was misst der
+ * pH-Wert?“ durch Kapitel 10. Jeder
  * Schritt beginnt mit einer Frage zum Vermuten; die Antwort erscheint erst auf Wunsch.
  */
 import type { ChapterNumber, Route, TourId } from './state';
@@ -15,6 +16,8 @@ export interface TourStep {
   route: Partial<Route> & Pick<Route, 'scene'>;
   /** Für die Energietreppe: bei welchem Schritt sie steht */
   ladderStep?: number;
+  /** Für den Titrierplatz: so viel Natronlauge in mL ist schon zugegeben */
+  burette?: number;
 }
 
 const BINDUNG: readonly TourStep[] = [
@@ -382,6 +385,72 @@ const GLEICHGEWICHT: readonly TourStep[] = [
   },
 ];
 
+const SAEUREN: readonly TourStep[] = [
+  {
+    title: 'Ein Proton wandert',
+    question: 'Salzsäure ist Chlorwasserstoff in Wasser. Was macht das HCl mit dem Wasser?',
+    answer:
+      'Es gibt sein Proton an ein Wassermolekül ab: HCl + H₂O → Cl⁻ + H₃O⁺. Eine Säure gibt Protonen ab, eine Base nimmt sie auf (Brønsted). Hier ist das Wasser die Base, und das Oxonium-Ion H₃O⁺ macht die Lösung sauer.',
+    route: { scene: 'pingpong', acid: 'salzsaeure', dilution: 1 },
+  },
+  {
+    title: 'Stark und schwach',
+    question:
+      'Jetzt Essigsäure, genauso konzentriert. Geben auch hier fast alle Teilchen ihr Proton ab?',
+    answer:
+      'Nein, nur etwa jedes 75. Teilchen, und es holt sich das Proton oft zurück. Essigsäure ist schwach: Ihr Gleichgewicht liegt weit links. Darum ist der pH-Wert 2,9 und nicht 1.',
+    route: { scene: 'pingpong', acid: 'essigsaeure', dilution: 1 },
+  },
+  {
+    title: 'Ein Faktor zehn je Stufe',
+    question: 'Salzsäure, hundertmal verdünnt auf 0,001 mol/L. Welcher pH-Wert?',
+    answer:
+      'pH 3. Der pH-Wert zählt die Zehnerpotenzen der H₃O⁺-Konzentration: 10⁻³ mol/L heißt pH 3. Bei pH 1 sind es hundertmal so viele Oxonium-Ionen wie bei pH 3, nicht dreimal.',
+    route: { scene: 'pingpong', acid: 'salzsaeure', dilution: 3 },
+  },
+  {
+    title: 'Verdünnt gibt sie mehr ab',
+    question:
+      'Essigsäure, stark verdünnt auf 10⁻⁵ mol/L. Gibt jetzt ein größerer oder ein kleinerer Anteil der Teilchen ab?',
+    answer:
+      'Ein viel größerer: rund 70 % statt gut 1 %. Beim Verdünnen weicht das Gleichgewicht zur Seite mit mehr gelösten Teilchen aus, wie in Kapitel 9. Schwach bleibt die Säure trotzdem; der pH-Wert liegt bei 5,2.',
+    route: { scene: 'pingpong', acid: 'essigsaeure', dilution: 5 },
+  },
+  {
+    title: 'Basen nehmen Protonen',
+    question: 'Ammoniak hat keinen Sauerstoff. Woher kommen die OH⁻-Ionen in Salmiakgeist?',
+    answer:
+      'Aus dem Wasser: NH₃ nimmt ein Proton von H₂O, zurück bleibt OH⁻. Diesmal ist das Wasser die Säure. Wasser kann beides, es ist ein Ampholyt.',
+    route: { scene: 'pingpong', acid: 'ammoniak', dilution: 1 },
+  },
+  {
+    title: 'Der Sprung',
+    question:
+      '25 mL Salzsäure, dazu Natronlauge gleicher Konzentration. Wann ändert sich der pH-Wert am stärksten?',
+    answer:
+      'Kurz vor und nach 25 mL. Zwischen 24,9 und 25,1 mL springt er von 3,7 auf 10,3. Dort ist alle Säure neutralisiert: der Äquivalenzpunkt, bei Salzsäure genau pH 7.',
+    route: { scene: 'titration', titrand: 'salzsaeure', indicator: 'bromthymolblau' },
+    burette: 26,
+  },
+  {
+    title: 'Nicht neutral',
+    question: 'Bei Essigsäure liegt der Äquivalenzpunkt nicht bei 7. Darüber oder darunter?',
+    answer:
+      'Darüber, bei 8,72: Aus Essigsäure wurde Acetat, eine schwache Base. Phenolphthalein schlägt genau dort um. Methylorange wäre schon nach wenigen Millilitern gelb, viel zu früh.',
+    route: { scene: 'titration', titrand: 'essigsaeure', indicator: 'phenolphthalein' },
+    burette: 25,
+  },
+  {
+    title: 'Der Puffer',
+    question:
+      'Halb neutralisiert liegen Essigsäure und Acetat zu gleichen Teilen vor. Was passiert jetzt mit dem pH-Wert, wenn noch etwas Lauge dazukommt?',
+    answer:
+      'Fast nichts: Die Essigsäure fängt das OH⁻ ab. Ein Gemisch aus schwacher Säure und ihrer Base ist ein Puffer, sein pH liegt bei pK_S = 4,74. Reines Wasser springt schon bei einem Milliliter Lauge auf über 11. Das Blut puffert so mit Kohlensäure und Hydrogencarbonat.',
+    route: { scene: 'titration', titrand: 'essigsaeure', indicator: 'phenolphthalein' },
+    burette: 12.5,
+  },
+];
+
 export interface Tour extends TourMeta {
   steps: readonly TourStep[];
 }
@@ -393,6 +462,7 @@ const STEPS: Record<TourId, readonly TourStep[]> = {
   rechnen: RECHNEN,
   energie: ENERGIE,
   gleichgewicht: GLEICHGEWICHT,
+  saeuren: SAEUREN,
 };
 
 export const TOURS: readonly Tour[] = TOUR_META.map((meta) => ({ ...meta, steps: STEPS[meta.id] }));

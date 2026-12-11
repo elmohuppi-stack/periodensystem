@@ -44,6 +44,19 @@ import {
   signCheck,
   signed,
 } from './check8';
+import {
+  CHAPTER_QUIZ5_LENGTH,
+  chapterQuiz5,
+  conceptCheck10,
+  equivalenceCheck,
+  factorCheck,
+  halfCheck,
+  indicatorCheck,
+  phCheck,
+  pingpongCheck,
+  titrationCheck,
+  weakCheck,
+} from './check10';
 import { profile } from './energie/shapes';
 import { buildTable, energyAt } from './energie/table';
 import { searchMolecules } from './gallery/Galerie';
@@ -57,6 +70,7 @@ import {
 } from './texts';
 import { SCENE_TEXT_7 } from './texts7';
 import { SCENE_TEXT_8 } from './texts8';
+import { SCENE_TEXT_10 } from './texts10';
 import { SCENE_TEXT_34 } from './texts34';
 import { TOUR_META, tourMetaForChapter } from './tourMeta';
 import { TOURS, tourForChapter } from './tourSteps';
@@ -419,7 +433,7 @@ describe('Kapitel 7', () => {
 
   it('kennt im Kopf dieselben Touren, die später laden', () => {
     expect(TOUR_META.map((t) => t.id)).toEqual(TOURS.map((t) => t.id));
-    for (const chapter of [1, 2, 3, 4, 7, 8, 9] as const) {
+    for (const chapter of [1, 2, 3, 4, 7, 8, 9, 10] as const) {
       expect(tourMetaForChapter(chapter).id).toBe(tourForChapter(chapter).id);
     }
   });
@@ -566,6 +580,100 @@ describe('Kapitel 9', () => {
     expect(tourForChapter(9).id).toBe('gleichgewicht');
     expect(tourForChapter(9).quiz).toBe('quiz4');
     for (const step of tourForChapter(9).steps) {
+      const hash = routeToHash({ ...DEFAULT_ROUTE, ...step.route });
+      expect(routeToHash(parseHash(hash))).toBe(hash);
+    }
+  });
+});
+
+describe('Kapitel 10', () => {
+  it('liest und schreibt die Adressen der neuen Szenen', () => {
+    const cases: [string, Partial<Route>][] = [
+      ['#pingpong/essigsaeure/1', { scene: 'pingpong', acid: 'essigsaeure', dilution: 1 }],
+      ['#pingpong/ammoniak/6', { scene: 'pingpong', acid: 'ammoniak', dilution: 6 }],
+      [
+        '#titration/salzsaeure/bromthymolblau',
+        { scene: 'titration', titrand: 'salzsaeure', indicator: 'bromthymolblau' },
+      ],
+      ['#quiz5', { scene: 'quiz5' }],
+    ];
+    for (const [hash, expected] of cases) {
+      const route = parseHash(hash);
+      expect(route).toMatchObject(expected);
+      expect(routeToHash(route)).toBe(hash);
+    }
+  });
+
+  it('fällt bei Unbekanntem auf sinnvolle Werte zurück', () => {
+    expect(parseHash('#pingpong/zitronensaeure/2')).toMatchObject({
+      acid: DEFAULT_ROUTE.acid,
+      dilution: 2,
+    });
+    expect(parseHash('#pingpong/essigsaeure/9').dilution).toBe(DEFAULT_ROUTE.dilution);
+    expect(parseHash('#pingpong/essigsaeure/1.5').dilution).toBe(DEFAULT_ROUTE.dilution);
+    // Phosphorsäure titriert man, im Pingpong ist sie nicht
+    expect(parseHash('#pingpong/phosphorsaeure').acid).toBe(DEFAULT_ROUTE.acid);
+    expect(parseHash('#titration/ammoniak/lackmus')).toMatchObject({
+      titrand: DEFAULT_ROUTE.titrand,
+      indicator: DEFAULT_ROUTE.indicator,
+    });
+  });
+
+  it('hat für jede Szene Texte in beiden Tiefen', () => {
+    for (const t of Object.values(SCENE_TEXT_10)) {
+      expect(t.predict.options.filter((o) => o.correct)).toHaveLength(1);
+      expect(t.tryIt.einstieg.length).toBeGreaterThan(40);
+      expect(t.tryIt.vertiefung.length).toBeGreaterThan(40);
+    }
+  });
+
+  it('stellt Fragen mit genau einer richtigen Antwort', () => {
+    for (const make of [
+      phCheck,
+      factorCheck,
+      weakCheck,
+      equivalenceCheck,
+      indicatorCheck,
+      halfCheck,
+      conceptCheck10,
+      pingpongCheck,
+      titrationCheck,
+    ]) {
+      for (let seed = 1; seed < 200; seed += 1) {
+        const q = make(seed);
+        expect(
+          q.options.filter((o) => o.correct),
+          q.question,
+        ).toHaveLength(1);
+        expect(new Set(q.options.map((o) => o.label)).size, q.question).toBe(q.options.length);
+        expect(q.options.length, q.question).toBeGreaterThanOrEqual(2);
+      }
+    }
+  });
+
+  it('kennt die Äquivalenzpunkte richtig', () => {
+    const right = new Map<string, string>();
+    for (let seed = 1; seed < 300; seed += 1) {
+      const q = equivalenceCheck(seed);
+      right.set(q.question.split(',')[0] ?? '', q.options.find((o) => o.correct)?.label ?? '');
+    }
+    expect(right.get('Salzsäure mit Natronlauge')).toBe('genau 7');
+    expect(right.get('Essigsäure mit Natronlauge')).toBe('über 7');
+    expect(right.get('Ammoniak mit Salzsäure')).toBe('unter 7');
+  });
+
+  it('stellt ein Quiz mit acht verschiedenen Fragen', () => {
+    for (let seed = 1; seed < 40; seed += 1) {
+      const quiz = chapterQuiz5(seed);
+      expect(quiz).toHaveLength(CHAPTER_QUIZ5_LENGTH);
+      expect(new Set(quiz.map((q) => q.question)).size).toBe(quiz.length);
+    }
+  });
+
+  it('startet in Kapitel 10 die Tour „Was misst der pH-Wert?“', () => {
+    expect(tourForChapter(10).id).toBe('saeuren');
+    expect(tourForChapter(10).quiz).toBe('quiz5');
+    for (const step of tourForChapter(10).steps) {
       const hash = routeToHash({ ...DEFAULT_ROUTE, ...step.route });
       expect(routeToHash(parseHash(hash))).toBe(hash);
     }

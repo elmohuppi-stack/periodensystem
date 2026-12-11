@@ -27,7 +27,7 @@ Dieser Plan wächst in Stufen.
 | 2.1 | Durchsicht: fachliche Fehler behoben, Bindung vor Galerie, Bauen in 2D, Lücken im Stoff, Voraussetzungen je Kapitel, Kürzel und Vorrang je Idee, Rückmeldung und fachliche Durchsicht eingeplant | fertig (Dezember 2026), diese Fassung |
 | 3 | Phase C im Detail: Regeln der Werkbank, Konventionen der Lewis-Formeln, Liste der Aufgaben | fertig (Dezember 2026), Abschnitt 7.3 |
 | 4 | Liste der Reaktionen mit Quellen (Mechanismen mit Phase H) | fertig (Dezember 2026), Abschnitt 7.4 |
-| 5 | Phasen D bis J im Detail, jeweils vor Baubeginn | Phase F fertig (Dezember 2026), Abschnitt 7.4; die anderen offen |
+| 5 | Phasen D bis J im Detail, jeweils vor Baubeginn | Phase F (Abschnitt 7.4) und G (Abschnitt 7.5) fertig (Dezember 2026); die anderen offen |
 
 Umgesetzt: Phase A1 und A2 (Dezember 2026), live unter
 `games.elmarhepp.de/games/periodensystem/werkbank/`, und Phase B, die Galerie
@@ -37,7 +37,9 @@ steht in 7.3. Auf Wunsch wurde Phase C vor der Rückmeldung gebaut
 (Dezember 2026): C1 Bauen, C2 Üben und C3 Gestalt, mit Kapitel 4. Phase F
 (Reaktionen) ist in 7.4 ausgearbeitet; F1 Rechnen mit Kapitel 7 und F2
 Energie mit Kapitel 8 und F3 Tempo und Gleichgewicht mit Kapitel 9 sind
-umgesetzt (Dezember 2026). Damit ist Phase F fertig.
+umgesetzt (Dezember 2026). Damit ist Phase F fertig. Phase G (Säuren, Redox,
+Komplexe) ist in 7.5 ausgearbeitet; G1 Säuren und Basen mit Kapitel 10 ist
+umgesetzt (Dezember 2026), als Nächstes G2 Redox und Strom.
 
 Entschieden:
 - **Zielgruppe:** Schüler und Studienanfänger (Dezember 2026).
@@ -559,7 +561,10 @@ Aufrufe.
 | Standardbildungsenthalpien und -entropien für Phase F | CODATA Key Values (1989), NIST Chemistry WebBook (Chase 1998), OpenStax Chemistry 2e Anhang G | geprüft (Dezember 2026), Liste in 7.4 |
 | Aktivierungsenergien | LibreTexts, Kinetik 4.4 (H₂O₂); Lehrbuchwerte | festgelegt (Dezember 2026) |
 | Gleichgewicht von Ammoniak | NIST-JANAF Thermochemical Tables (log K_f, 298 bis 1000 K), geprüft gegen Brown, LeMay, Bursten Tabelle 15.2 | geprüft (Dezember 2026), siehe 7.4 |
-| pKₛ-Werte, Standardpotenziale | Quelle in Phase G festlegen | offen |
+| pK_S-Werte | OpenStax Chemistry 2e, Anhang H und I (25 °C) | festgelegt (Dezember 2026), Liste in 7.5 |
+| Standardpotenziale | OpenStax Chemistry 2e, Anhang L (Tabelle L1) | festgelegt (Dezember 2026), Liste in 7.5 |
+| Umschlagbereiche der Indikatoren | Wikipedia (en) „pH indicator“, geprüft gegen OpenStax 14.7 | geprüft (Dezember 2026), Liste in 7.5 |
+| Farben der Komplexe | Quelle vor G3 festlegen | offen |
 | Texte | Selbst geschrieben | – |
 
 ### 6.2 Konventionen, die vor dem Bauen feststehen müssen
@@ -1311,7 +1316,264 @@ Haber-Bosch – „Mehr Hitze, mehr Ammoniak?“
 - Kapitel 1 bis 4 und die Galerie nicht größer werden: Alles aus Phase F lädt
   mit seinen Szenen.
 
-### 7.5 Phasen D, E und G bis J
+### 7.5 Phase G im Detail: Säuren, Elektronen, Komplexe
+
+Ausgearbeitet in Stufe 5 (Dezember 2026), nachdem Phase F stand. Gewählt vor
+H (Organik), weil Kapitel 10 direkt auf Rechnen (7) und Gleichgewicht (9)
+aufbaut und Säuren, Basen und Redox in jedem Abitur vorkommen.
+
+**Was man danach kann:** den pH-Wert einer Lösung deuten und für starke und
+schwache Säuren ausrechnen, „stark“ von „konzentriert“ unterscheiden, eine
+Titrationskurve lesen und den Äquivalenzpunkt finden, erklären, warum ein
+Puffer den pH-Wert hält; Oxidationszahlen bestimmen, eine Redoxgleichung in
+Schritten aufstellen, aus der Spannungsreihe die Spannung einer Batterie
+vorhersagen und sagen, was bei einer Elektrolyse an welchem Pol passiert;
+einen Komplex nach Zentralion, Ligand und Koordinationszahl beschreiben.
+
+Geteilt in drei Teile, jeder für sich auslieferbar:
+
+**G1 – Säuren und Basen (Kapitel 10):** SR1 Protonen-Pingpong, SR2
+Titrierplatz mit Puffer, Tour „Was misst der pH-Wert?“ und ein Quiz zu
+Kapitel 10 (`#quiz5`). Umgesetzt (Dezember 2026), Adressen
+`#pingpong/<stoff>/<n>` (c = 10⁻ⁿ mol/L, n von 0 bis 6) und
+`#titration/<säure>/<indikator>`. Abweichungen vom Plan:
+
+- Die Vorlage hat 25 mL statt 20 mL, wie in OpenStax 14.7; so prüft der Test
+  die Kurven direkt gegen Tabelle 14.2.
+- Der Puffer ist kein eigener Versuch, sondern eine Zeile unter der Kurve:
+  dieselbe Lauge in 25 mL Wasser und in 25 mL Acetatpuffer.
+- Im Pingpong stehen sechs Säuren und zwei Basen (Ammoniak, Acetat);
+  Phosphorsäure gibt es nur am Titrierplatz, weil ihre drei Stufen im Bild
+  der springenden Protonen nicht zu trennen sind.
+- Wie viel Lauge in der Bürette ist, steht nicht in der Adresse; die Tour
+  stellt es je Schritt ein.
+- Das Hauptstück der Werkbank wächst um 2,8 kB auf 132,3 kB (Kapitel 10,
+  Adressen, Tour im Kopf, Quellenzeile). Rechnung und Szenen laden mit den
+  Szenen.
+
+**G2 – Redox und Strom (Kapitel 11):** UE3 Oxidationszahlen-Trainer, UE4
+Redoxgleichung in Schritten, SR3 Elektronen-Wasserfall mit dem Bleiakku als
+Beispiel für SR4, SR5 Elektrolyse und Rost, Tour „Wie kommt Strom aus
+Chemie?“ und ein Quiz zu Kapitel 11 (`#quiz6`).
+
+**G3 – Komplexe (Kapitel 12):** SR6 Komplexe, Tour „Warum ist Kupfer-Ammin
+tiefblau?“; das Quiz zu Kapitel 11 wird zum Quiz zu Kapitel 11 und 12.
+
+SR4 „Im Akku“ (Lithium-Ionen) ist eine S-Idee. Für die Spannung von
+Lithium-Ionen-Zellen fehlt eine Quelle in der Art von Tabelle L1; sie kommt
+deshalb nur als Text vor, gerechnet wird am Bleiakku.
+
+#### Konventionen
+
+Wie in 7.4 vor dem Bauen festgelegt:
+
+- **Schreibweise wie im Schulbuch:** Oxonium-Ion H₃O⁺ statt H⁺, Säurekonstante
+  K_S und pK_S, Basenkonstante K_B und pK_B. Wo OpenStax H⁺ schreibt (einige
+  Halbgleichungen in Tabelle L1), steht in der Werkbank H₃O⁺ mit dem nötigen
+  Wasser; das ändert E° nicht.
+- **pH-Wert:** pH = −lg(c(H₃O⁺) / (mol/L)). Gerechnet wird mit Konzentrationen
+  statt Aktivitäten. Über 0,1 mol/L wird das ungenau; die Vertiefung sagt das.
+  K_W = 1,0 · 10⁻¹⁴ bei 25 °C (OpenStax 14.1). Alles gilt für 25 °C.
+- **Rechnung statt Faustformel:** Jeder pH-Wert kommt aus der vollständigen
+  Ladungsbilanz mit der Autoprotolyse des Wassers (Nullstelle durch
+  Bisektion), auch für mehrprotonige Säuren. Die Näherungen der Schule
+  (pH = −lg c für starke, pH = ½ (pK_S − lg c) für schwache Säuren) zeigt die
+  Vertiefung daneben, mit dem Bereich, in dem sie stimmen.
+- **Starke Säuren:** HCl, HNO₃ und die erste Stufe von H₂SO₄ geben ihr Proton
+  vollständig ab. Die zweite Stufe von H₂SO₄ ist mit K_S(HSO₄⁻) = 1,2 · 10⁻²
+  schwach.
+- **Oxidationszahlen:** als römische Zahlen über dem Symbol (+II, −I, 0), wie
+  im Schulbuch. Bestimmt nach der Regel, die die Lewis-Formel liefert: Die
+  Elektronen jeder Bindung bekommt der Partner mit der höheren
+  Elektronegativität (Pauling), bei gleichen Atomen jeder die Hälfte.
+- **Oxidation und Reduktion:** Oxidation ist Abgabe von Elektronen, Reduktion
+  ist Aufnahme. Die Anode ist immer der Ort der Oxidation, die Kathode der Ort
+  der Reduktion, in der Batterie wie bei der Elektrolyse. Plus- und Minuspol
+  heißen getrennt davon, weil sie in den beiden Fällen vertauscht sind. Das
+  sagt jede Szene einmal.
+- **Spannung:** E° gegen die Standard-Wasserstoffelektrode,
+  Standardbedingungen 25 °C, 1 mol/L, 1 bar. Tabelle L1 nennt selbst keine
+  Bedingungen. Zellspannung ΔE = E°(Kathode) − E°(Anode). Die Vertiefung
+  rechnet mit der Nernst-Gleichung, Faktor RT·ln 10 / F = 0,05916 V bei 25 °C,
+  aus SI-Konstanten.
+- **Faraday-Konstante:** F = N_A · e = 96 485,332 12 C/mol, seit 2019 exakt.
+
+#### Daten (Stufe 4)
+
+**Säurekonstanten bei 25 °C**, OpenStax Chemistry 2e, Anhang H (Tabelle H1)
+und für Ammoniak Anhang I (Tabelle I1). pK_S hier gerundet nachgerechnet;
+der Code rechnet aus K_S.
+
+| Säure | Base | K_S | pK_S | Wozu |
+|---|---|---|---|---|
+| HCl, HNO₃, H₂SO₄ (1. Stufe) | Cl⁻, NO₃⁻, HSO₄⁻ | stark | – | Salzsäure, Titration |
+| HSO₄⁻ | SO₄²⁻ | 1,2 · 10⁻² | 1,92 | zweite Stufe der Schwefelsäure |
+| H₃PO₄ | H₂PO₄⁻ | 7,5 · 10⁻³ | 2,12 | Cola, mehrprotonig (Vertiefung) |
+| HF | F⁻ | 6,4 · 10⁻⁴ | 3,19 | schwach, obwohl ätzend |
+| HNO₂ | NO₂⁻ | 4,6 · 10⁻⁴ | 3,34 | |
+| HCOOH | HCOO⁻ | 1,8 · 10⁻⁴ | 3,74 | Ameisensäure |
+| CH₃COOH | CH₃COO⁻ | 1,8 · 10⁻⁵ | 4,74 | Essig, Puffer, Titration |
+| H₂CO₃ | HCO₃⁻ | 4,3 · 10⁻⁷ | 6,37 | Sprudel, Blut (scheinbare Konstante mit gelöstem CO₂) |
+| H₂PO₄⁻ | HPO₄²⁻ | 6,2 · 10⁻⁸ | 7,21 | Phosphatpuffer |
+| HClO | ClO⁻ | 2,9 · 10⁻⁸ | 7,54 | Chlorbleiche |
+| NH₄⁺ | NH₃ | 5,6 · 10⁻¹⁰ | 9,26 | aus K_B(NH₃) = 1,8 · 10⁻⁵ und K_W |
+| HCN | CN⁻ | 4,9 · 10⁻¹⁰ | 9,31 | |
+| HCO₃⁻ | CO₃²⁻ | 4,7 · 10⁻¹¹ | 10,33 | zweite Stufe |
+| HPO₄²⁻ | PO₄³⁻ | 4,2 · 10⁻¹³ | 12,38 | dritte Stufe |
+
+Zitronensäure, Milchsäure und Ascorbinsäure stehen nicht in Tabelle H1 und
+kommen ohne zweite Quelle nur als Text vor.
+
+**Versuch vor G1, erledigt (Dezember 2026):** Die vollständige Ladungsbilanz
+gibt die Titrationskurven aus OpenStax 14.7, Tabelle 14.2, wieder (25,00 mL
+Salzsäure und Essigsäure, je 0,100 mol/L, mit Natronlauge 0,100 mol/L):
+alle 38 Werte auf 0,005 genau, also innerhalb der Rundung. Äquivalenzpunkt
+bei Essigsäure pH 8,72, bei Salzsäure 7,00. Die Tabelle wird ein Test.
+
+**Indikatoren:** OpenStax 14.7 nennt im Text nur Phenolphthalein (farblos
+unter pH 8,3, rosa darüber), für Methylorange K_S = 4,0 · 10⁻⁴ (pK_S 3,4) und
+die Regel „Umschlag bei etwa pK_S ± 1“. Die übrigen Bereiche stehen nur in
+Abbildungen, deren Beschreibungen sich bei Methylorange widersprechen
+(Abb. 14.19: 4,2 bis 6,3; Abb. 14.20: 3 bis 4,2). Geprüft (Dezember 2026)
+gegen die Tabelle in Wikipedia (en) „pH indicator“; die Werkbank nimmt deren
+Bereiche, wo OpenStax übereinstimmt:
+
+| Indikator | sauer → basisch | Umschlag | OpenStax |
+|---|---|---|---|
+| Methylorange | rot → gelb | 3,1 bis 4,4 | Abb. 14.20: 3 bis 4,2; pK_S 3,4 im Text |
+| Methylrot | rot → gelb | 4,4 bis 6,2 | Abb. 14.19: 4,2 bis 6,3 |
+| Bromthymolblau | gelb → blau | 6,0 bis 7,6 | Abb. 14.19: 6 bis 7,6 |
+| Phenolphthalein | farblos → rosa | 8,3 bis 10,0 | Text: 8,3; Abb. 14.19: 8 bis 10 |
+
+Die Bereiche hängen etwas von Konzentration und Temperatur ab; die Szene
+sagt das. Lackmus (4,5 bis 8,3) und Universalindikator nur als Text.
+
+**Standardpotenziale**, OpenStax Chemistry 2e, Anhang L (Tabelle L1), in V:
+
+| Paar | E° | | Paar | E° |
+|---|---|---|---|---|
+| Li⁺/Li | −3,04 | | Pb²⁺/Pb | −0,1262 |
+| K⁺/K | −2,931 | | 2 H₃O⁺/H₂ | 0,00 |
+| Ca²⁺/Ca | −2,868 | | Cu²⁺/Cu | +0,337 |
+| Na⁺/Na | −2,71 | | I₂/I⁻ | +0,5355 |
+| Mg²⁺/Mg | −2,372 | | Fe³⁺/Fe²⁺ | +0,771 |
+| Al³⁺/Al | −1,662 | | Ag⁺/Ag | +0,7996 |
+| Zn²⁺/Zn | −0,7618 | | Br₂/Br⁻ | +1,0873 |
+| 2 H₂O/H₂ + 2 OH⁻ | −0,8277 | | O₂ + 4 H₃O⁺/H₂O | +1,229 |
+| Fe²⁺/Fe | −0,447 | | Cl₂/Cl⁻ | +1,35827 |
+| PbSO₄/Pb | −0,3505 | | Au³⁺/Au | +1,498 |
+| Ni²⁺/Ni | −0,257 | | MnO₄⁻/Mn²⁺ (sauer) | +1,507 |
+| Sn²⁺/Sn | −0,1375 | | PbO₂/PbSO₄ | +1,69 |
+| O₂ + 2 H₂O/OH⁻ | +0,401 | | F₂/F⁻ | +2,866 |
+
+**Redoxreaktionen** für G2, ΔE aus der Tabelle nachgerechnet:
+
+| Reaktion | ΔE (V) | Wozu |
+|---|---|---|
+| Zn + Cu²⁺ → Zn²⁺ + Cu | 1,10 | Daniell-Element |
+| Fe + Cu²⁺ → Fe²⁺ + Cu | 0,78 | Eisennagel in Kupfersulfat |
+| Cu + 2 Ag⁺ → Cu²⁺ + 2 Ag | 0,46 | Silberbaum |
+| Mg + 2 H₃O⁺ → Mg²⁺ + H₂ + 2 H₂O | 2,37 | unedles Metall in Säure |
+| 2 Na + 2 H₂O → 2 Na⁺ + 2 OH⁻ + H₂ | 1,88 | Natrium in Wasser |
+| Cl₂ + 2 I⁻ → 2 Cl⁻ + I₂ | 0,82 | Halogene verdrängen sich |
+| MnO₄⁻ + 5 Fe²⁺ + 8 H₃O⁺ → Mn²⁺ + 5 Fe³⁺ + 12 H₂O | 0,74 | Manganometrie, schwer auszugleichen |
+| 2 H₂ + O₂ → 2 H₂O | 1,23 | Brennstoffzelle |
+| Pb + PbO₂ + 2 SO₄²⁻ + 4 H₃O⁺ → 2 PbSO₄ + 6 H₂O | 2,04 | Bleiakku, sechs Zellen für 12 V |
+| 2 Fe + O₂ + 2 H₂O → 2 Fe²⁺ + 4 OH⁻ | 0,85 | Rost |
+| CuCl₂ → Cu + Cl₂ (Elektrolyse) | −1,02 | braucht mindestens 1,02 V |
+| 2 H₂O → 2 H₂ + O₂ (Elektrolyse) | −1,23 | in der Praxis mehr (Überspannung) |
+
+Die Gleichungen prüft der Ausgleicher aus F1 auf Atome und Ladungen (Test).
+
+**Komplexe (G3):** Farben und Geometrien von [Cu(H₂O)₆]²⁺, [Cu(NH₃)₄(H₂O)₂]²⁺,
+[CuCl₄]²⁻, [Fe(SCN)(H₂O)₅]²⁺, [Ag(NH₃)₂]⁺ und dem Häm. Geometrien erzeugt der
+Code aus der Koordinationszahl (wie die Kristallgitter in Phase A). **Vor G3:**
+eine Quelle für die Farben festlegen; Stabilitätskonstanten nur, wenn es
+dafür eine Tabelle mit Quelle gibt.
+
+#### Szenen
+
+- **SR1 Protonen-Pingpong (G1):** Ein Glas mit 200 Teilchen einer Säure.
+  Jedes Teilchen springt zwischen „hat das Proton“ und „hat es an Wasser
+  abgegeben“ hin und her; die Raten sind so gewählt, dass im Mittel genau der
+  berechnete Anteil abgegeben ist (Protolysegrad). Salzsäure gibt fast alle
+  ab, Essigsäure bei 0,1 mol/L etwa jedes 75. Teilchen. Regler für die
+  Konzentration in Zehnerschritten von 1 bis 10⁻⁶ mol/L; daneben der
+  pH-Wert und ein Balken für c(H₃O⁺) auf logarithmischer Skala. Verdünnen
+  zeigt: Schwache Säuren geben dann mehr ab. Basen (Ammoniak, Acetat) mit
+  OH⁻. Vertiefung: K_S, pK_S, die Formeln der Schule neben der exakten Lösung.
+- **SR2 Titrierplatz (G1):** 20 mL einer Säure (Salzsäure, Essigsäure,
+  Ammoniumchlorid; in der Vertiefung Phosphorsäure mit drei Stufen), aus der
+  Bürette Natronlauge in Tropfen von 0,05 mL oder in Schüben. Die Kurve
+  zeichnet sich mit, der Indikator färbt die Lösung. Markiert werden
+  Äquivalenzpunkt und Halbäquivalenzpunkt (pH = pK_S). Daneben der Puffer:
+  dieselben Tropfen in reines Wasser und in einen Acetatpuffer; das Wasser
+  springt um Einheiten, der Puffer kaum, bis er erschöpft ist.
+- **UE3 Oxidationszahlen-Trainer (G2):** Ein Molekül oder Ion aus der Galerie
+  als Lewis-Formel. Man tippt jedes Atom an und stellt die Zahl ein. Zur
+  Lösung wandern die Elektronen jeder Bindung sichtbar zum
+  elektronegativeren Partner. Die Zahlen rechnet der Code aus der
+  Lewis-Formel, nicht aus einer Liste (Test: Summe gleich Ladung, bekannte
+  Fälle wie H₂O₂ −I, CO₂ +IV, Ethanol −I und −III).
+- **UE4 Redoxgleichung in Schritten (G2):** Die Schrittfolge des Schulbuchs:
+  Oxidationszahlen, Teilgleichungen für Oxidation und Reduktion, Elektronen
+  auf das kleinste gemeinsame Vielfache bringen, Ladungen mit H₃O⁺ oder OH⁻
+  ausgleichen, Wasser ergänzen, prüfen. Jeder Schritt wird über Atom- und
+  Ladungsbilanz geprüft, nicht gegen eine gespeicherte Lösung.
+- **SR3 Elektronen-Wasserfall (G2):** Die Spannungsreihe als Treppe, unedle
+  Metalle oben. Zwei Metalle wählen, und die Elektronen fallen vom oberen zum
+  unteren; die Fallhöhe ist die Spannung. Darunter die Zelle mit zwei
+  Bechern, Draht und Salzbrücke: im Draht wandern Elektronen, in der Lösung
+  Ionen. Fertige Batterien: Daniell (1,10 V), Bleiakku (2,04 V).
+  Vertiefung: Konzentrationen einstellen, die Nernst-Gleichung verschiebt die
+  Stufen; eine Konzentrationszelle aus zweimal Kupfer.
+- **SR5 Elektrolyse und Rost (G2):** Der Wasserfall rückwärts: Eine Spannung
+  pumpt die Elektronen bergauf. Kupferchlorid zerlegen, ab 1,02 V scheidet
+  sich Kupfer ab; die Masse folgt aus Strom, Zeit und F. Daneben Rost als
+  galvanische Zelle im Wassertropfen und Zink als Opferanode.
+- **SR6 Komplexe (G3):** Ein Metall-Ion in 3D, ringsum Liganden, die je ein
+  Elektronenpaar spenden. Ammoniak tropfen: Die Wasser-Liganden werden
+  getauscht, die Lösung färbt sich tiefblau. Koordinationszahl und Gestalt
+  (linear, quadratisch-planar, tetraedrisch, oktaedrisch). Das Häm als
+  Komplex im Blut.
+
+**Vermuten** je Szene (1.4): Protonen-Pingpong – „Ist eine starke Säure
+dasselbe wie eine konzentrierte?“; Titrierplatz – „Ist die Lösung am
+Äquivalenzpunkt immer neutral?“; Oxidationszahlen – „Braucht eine Oxidation
+Sauerstoff?“; Redoxgleichung – „Wie viele Elektronen gibt ein Fe²⁺ ab, wenn
+MnO₄⁻ es oxidiert?“; Wasserfall – „Welches Metall wird bei Zink und Kupfer
+aufgelöst?“; Elektrolyse – „Ist die Anode immer der Pluspol?“; Komplexe –
+„Warum wird Kupfersulfatlösung mit Ammoniak dunkler, obwohl man verdünnt?“
+
+**Fehlvorstellungen** dazu, ergänzend zu 1.5:
+
+| Fehlvorstellung | Was stimmt | Szene |
+|---|---|---|
+| „Stark heißt konzentriert.“ | Stark heißt: gibt das Proton fast immer ab. Verdünnte Salzsäure ist stark, Eisessig ist schwach | SR1 |
+| „pH 2 ist doppelt so sauer wie pH 4.“ | Hundertmal mehr H₃O⁺: Jede Stufe ist ein Faktor zehn | SR1 |
+| „Neutrales Wasser enthält keine Ionen.“ | H₃O⁺ und OH⁻ je 10⁻⁷ mol/L, gleich viele | SR1 |
+| „Am Äquivalenzpunkt ist der pH-Wert 7.“ | Nur bei starker Säure und starker Base; Essigsäure mit Natronlauge: 8,72 | SR2 |
+| „Ein Puffer hält den pH-Wert, egal wie viel Säure kommt.“ | Bis er verbraucht ist, dann springt der pH-Wert | SR2 |
+| „Die Oxidationszahl ist die Ladung des Atoms.“ | Eine Rechengröße: als ob alle Bindungen Ionenbindungen wären | UE3 |
+| „In der Batterie fließen Elektronen durch die Lösung.“ | Im Draht Elektronen, in der Lösung und der Salzbrücke Ionen | SR3 |
+| „Die Anode ist der Pluspol.“ | Die Anode ist der Ort der Oxidation: in der Batterie der Minuspol, bei der Elektrolyse der Pluspol | SR3, SR5 |
+| „Eine leere Batterie hat keine Elektronen mehr.“ | Die Stoffe haben reagiert, bis keine Spannung mehr bleibt; Elektronen gehen nicht verloren | SR3 |
+
+#### Fertig, wenn
+
+- der pH-Rechner Tabelle 14.2 von OpenStax auf 0,01 genau wiedergibt und für
+  jede Säure der Liste im ganzen Bereich von 1 bis 10⁻⁶ mol/L zwischen 0 und
+  14 bleibt und mit der Verdünnung steigt (Test),
+- jeder K_S-Wert und jeder Umschlagbereich im Code seine Quelle nennt,
+- die Oxidationszahlen jedes Moleküls der Galerie in Summe seine Ladung
+  ergeben (Test),
+- jede Redoxgleichung der Liste in Atomen, Ladungen und Elektronen aufgeht
+  und ΔE aus Tabelle L1 folgt (Test),
+- Kapitel 1 bis 9 nicht größer werden: Alles aus Phase G lädt mit seinen
+  Szenen; das Hauptstück der Werkbank wächst nur um Kapitel, Adressen und
+  Touren im Kopf.
+
+### 7.6 Phasen D, E und H bis J
 
 Werden ausgearbeitet, sobald die Phase davor steht (Stufe 5 dieses Plans).
 
@@ -1333,6 +1595,11 @@ Werden ausgearbeitet, sobald die Phase davor steht (Stufe 5 dieses Plans).
 | ΔfH° und S° von CH₄, C₂H₄, SO₃, NO, NO₂, N₂O₄, HI (S°), Fe₂O₃, CaCl₂, NaOH, NaCl | NIST Chemistry WebBook, Chase 1998 (Review) |
 | ΔfH° von Propan, Octan, Ethan | NIST Chemistry WebBook: Pittam und Pilcher 1972, Prosen und Rossini 1945, Manion 2002 |
 | ΔfH° und S° von H₂O₂(l), NH₄NO₃(s), Ethanol, Methanol und für die Kühlkompresse NH₄⁺ und NO₃⁻ | OpenStax Chemistry 2e, Anhang G |
+| K_S schwacher Säuren bei 25 °C, K_B von Ammoniak | OpenStax Chemistry 2e, Anhang H (Tabelle H1) und I (Tabelle I1) |
+| K_W = 1,0 · 10⁻¹⁴ bei 25 °C | OpenStax Chemistry 2e, Abschnitt 14.1 |
+| Titrationskurven von Salzsäure und Essigsäure, zum Prüfen | OpenStax Chemistry 2e, Abschnitt 14.7, Tabelle 14.2 |
+| Standardpotenziale | OpenStax Chemistry 2e, Anhang L (Tabelle L1) |
+| Umschlagbereiche von Methylorange, Methylrot, Bromthymolblau, Phenolphthalein | Wikipedia (en) „pH indicator“, geprüft gegen OpenStax Chemistry 2e, Abschnitt 14.7 |
 | log K_f von NH₃ bei 298 bis 1000 K (Haber-Bosch) | NIST-JANAF Thermochemical Tables, Ammoniak (ideales Gas), Juni 1977 |
 | K von N₂ + 3 H₂ ⇌ 2 NH₃ bei 300 bis 600 °C, zum Prüfen | Brown, LeMay, Bursten, Chemistry: The Central Science, Tabelle 15.2 |
 
@@ -1342,8 +1609,9 @@ Werden ausgearbeitet, sobald die Phase davor steht (Stufe 5 dieses Plans).
 
 - **Name:** „Chemie-Werkbank“ ist ein Arbeitstitel. Andere Kandidaten:
   „Molekülwerkstatt“, „Stofflabor“.
-- **Schwerpunkt nach F:** G (Säuren und Redox) oder H (Organik)? D
-  (Orbitale) liegt eher am Studium.
+- **Schwerpunkt nach F:** entschieden (Dezember 2026): zuerst G (Säuren und
+  Redox). Offen: danach H (Organik), E (Stoffe) oder D (Orbitale, eher
+  Studium)?
 - **Fachliche Durchsicht:** Gibt es eine Chemielehrkraft, die die Texte
   einmal je Phase liest?
 - **Rückmeldung:** Wer kann nach Phase A die Seite ausprobieren?

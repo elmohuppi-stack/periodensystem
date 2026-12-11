@@ -330,6 +330,23 @@ Kapitel 9 „Gleichgewicht“:
 Dazu die Tour „Warum hört eine Reaktion nicht einfach auf?“ und ein Quiz zu
 Kapitel 8 und 9.
 
+Kapitel 10 „Säuren und Basen“:
+
+- **Protonen-Pingpong:** 200 Teilchen einer Säure oder Base im Wasser. Die
+  Protonen springen zum Wasser und zurück, im Mittel so oft, wie es der
+  Protolysegrad sagt: Salzsäure gibt fast alle ab, Essigsäure bei 0,1 mol/L
+  jedes 75. Teilchen. Daneben der pH-Wert auf seiner Skala und c(H₃O⁺) und
+  c(OH⁻). Verdünnen in Zehnerschritten bis 10⁻⁶ mol/L; in der Vertiefung die
+  Faustformel neben der exakten Rechnung.
+- **Titrierplatz:** Natronlauge zu Salzsäure, Essigsäure, Ammoniumchlorid oder
+  Phosphorsäure, tropfenweise oder in Schüben. Die Kurve zeichnet sich mit,
+  vier Indikatoren färben die Lösung, Äquivalenz- und Halbäquivalenzpunkt sind
+  markiert. Darunter dieselbe Lauge in Wasser und in einem Acetatpuffer.
+
+Gerechnet wird jeder pH-Wert exakt aus der Ladungsbilanz mit K_S-Werten aus
+OpenStax; die Titrationskurven treffen OpenStax Tabelle 14.2 auf 0,01. Dazu
+die Tour „Was misst der pH-Wert?“ und ein Quiz zu Kapitel 10.
+
 Adressen: `werkbank/#bindung/Na/Cl`, `werkbank/#mulde/N2`,
 `werkbank/#dreieck/Au/C`, `werkbank/#salz/NaCl`, `werkbank/#metall`,
 `werkbank/#formel/Al/O`, `werkbank/#quiz`, `werkbank/#ethanol`,
@@ -342,7 +359,9 @@ Paare), `werkbank/#pfeile/tetrachlormethan`, `werkbank/#flaeche/wasser`,
 `werkbank/#reaktion/methan`, `werkbank/#berg/wasserstoffperoxid/iodid`
 (Katalysatoren: `ohne`, `iodid`, `katalase`),
 `werkbank/#kuehlkompresse/ammoniumnitrat`, `werkbank/#teilchen/no2` (Systeme:
-`no2`, `hi`), `werkbank/#haber/450/200` (°C, bar), `werkbank/#quiz4`. Das
+`no2`, `hi`), `werkbank/#haber/450/200` (°C, bar), `werkbank/#quiz4`,
+`werkbank/#pingpong/essigsaeure/1` (c = 10⁻¹ mol/L),
+`werkbank/#titration/essigsaeure/phenolphthalein`, `werkbank/#quiz5`. Das
 Infofeld des Periodensystems verlinkt jedes
 Element mit „Wie bindet …?“. Die untere Leiste des Periodensystems führt mit
 „Werkbank“ zur Startseite der Werkbank.
@@ -418,6 +437,7 @@ src/
     energy.ts         Bindungsenthalpien, Energiekonto, Berg (Arrhenius), Lösen von Salzen (ΔG)
     equilibrium.ts    Haber-Bosch: K_p aus NIST-JANAF, Ammoniak im Gleichgewicht, Modell-Tempo
     box.ts            Teilchenkasten: Stöße, Reaktionen, Hin- und Rückrate (mit Startwert, getestet)
+    acids.ts          Säuren und Basen: pH aus der Ladungsbilanz, Titration, Puffer, Indikatoren
     ids.ts            Nur die Kennungen von Aufgaben, Teilchen und Reaktionen, für die Adressen
   werkbank/
     WerkbankApp.tsx   Kopf, Szenen, Tiefe, Adressen
@@ -430,10 +450,12 @@ src/
     check7.ts         Aufgaben zum Prüfen und das Quiz zu Kapitel 7
     texts8.ts         Texte der Szenen in Kapitel 8 und 9
     check8.ts         Aufgaben zum Prüfen und das Quiz zu Kapitel 8 und 9
+    texts10.ts        Texte der Szenen in Kapitel 10
+    check10.ts        Aufgaben zum Prüfen und das Quiz zu Kapitel 10
     numbers.ts        Große Zahlen und Faktoren in deutscher Schreibweise
     useNarrow.ts      Schmaler Bildschirm: Bilder mit größerer Schrift
     tourMeta.ts       Titel und Kapitel der Touren
-    tourSteps.ts      Die Schritte der sechs Touren, laden beim Start einer Tour
+    tourSteps.ts      Die Schritte der sieben Touren, laden beim Start einer Tour
     gallery/          Galerie: 3D-Moleküle, Lewis-Formel als SVG, Steckbrief, Suche
     builder/          Bauen und Aufgaben: Zeichenfläche, Werkzeuge, Web Worker mit OpenChemLib
     trainer/          Lewis-Formel-Trainer
@@ -441,6 +463,7 @@ src/
     rechnen/          Mol-Waage, Gleichungen ausgleichen, Quiz zu Kapitel 7
     energie/          Reaktionstisch mit Energiekonto, Berg, Kühlkompresse, Quiz zu Kapitel 8 und 9
     gleichgewicht/    Teilchenkasten (Canvas) und Haber-Bosch
+    saeuren/          Protonen-Pingpong, Titrierplatz, Quiz zu Kapitel 10
     scenes/           Tauziehen, Mulde, Dreieck, Salz, Metall, Formeln
   data/
     elements.json     Die 118 Elemente (erzeugt von scripts/fetch-elements.py)

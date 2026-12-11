@@ -30,6 +30,7 @@ export const TOUR_META: readonly TourMeta[] = [
     chapters: [9],
     quiz: 'quiz4',
   },
+  { id: 'saeuren', title: 'Was misst der pH-Wert?', chapters: [10], quiz: 'quiz5' },
 ];
 
 export function tourMetaForChapter(chapter: ChapterNumber): TourMeta {

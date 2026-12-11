@@ -6,7 +6,8 @@
  * `#pfeile/wasser`, `#flaeche/wasser`, `#quiz2`. Kapitel 7: `#molwaage/wasser/saccharose/masse`,
  * `#gleichung/methan`, `#quiz3`. Kapitel 8: `#reaktion/methan`, `#berg/wasserstoffperoxid/iodid`,
  * `#kuehlkompresse/ammoniumnitrat`. Kapitel 9: `#teilchen/no2`, `#haber/450/200`. Quiz zu 8 und 9:
- * `#quiz4`.
+ * `#quiz4`. Kapitel 10: `#pingpong/essigsaeure/1` (c = 10⁻¹ mol/L),
+ * `#titration/essigsaeure/phenolphthalein`, `#quiz5`.
  */
 import { create } from 'zustand';
 import { defaultPartner } from '../chemistry/bonding';
@@ -17,11 +18,14 @@ import {
   CATALYST_IDS,
   type CatalystId,
   HILL_REACTION_IDS,
+  INDICATOR_IDS,
   KONTO_REACTION_IDS,
   PARTICLE_IDS,
+  PINGPONG_IDS,
   REACTION_IDS,
   SOLUTE_IDS,
   TASK_IDS,
+  TITRAND_IDS,
   WEIGH_IDS,
 } from '../chemistry/ids';
 import { ANIONS, CATIONS } from '../chemistry/ions';
@@ -58,7 +62,10 @@ export type SceneId =
   | 'kuehlkompresse'
   | 'teilchen'
   | 'haber'
-  | 'quiz4';
+  | 'quiz4'
+  | 'pingpong'
+  | 'titration'
+  | 'quiz5';
 
 /** Die vier Darstellungen der Galerie */
 export type MoleculeView = 'kugelstab' | 'kalotten' | 'staebchen' | 'lewis';
@@ -90,7 +97,7 @@ export interface SceneInfo {
 }
 
 /** Die Nummern folgen dem Kapitelplan; 5 und 6 kommen mit den Phasen D und E */
-export type ChapterNumber = 1 | 2 | 3 | 4 | 7 | 8 | 9;
+export type ChapterNumber = 1 | 2 | 3 | 4 | 7 | 8 | 9 | 10;
 
 export const SCENES: readonly SceneInfo[] = [
   { id: 'bindung', code: 'BI1', title: 'Tauziehen um Elektronen', short: 'Tauziehen', chapter: 1 },
@@ -141,9 +148,18 @@ export const SCENES: readonly SceneInfo[] = [
   { id: 'teilchen', code: 'RE4', title: 'Der Teilchenkasten', short: 'Teilchenkasten', chapter: 9 },
   { id: 'haber', code: 'RE5', title: 'Haber-Bosch', short: 'Haber-Bosch', chapter: 9 },
   { id: 'quiz4', code: 'BU1', title: 'Quiz zu Kapitel 8 und 9', short: 'Quiz', chapter: null },
+  {
+    id: 'pingpong',
+    code: 'SR1',
+    title: 'Protonen-Pingpong',
+    short: 'Pingpong',
+    chapter: 10,
+  },
+  { id: 'titration', code: 'SR2', title: 'Der Titrierplatz', short: 'Titration', chapter: 10 },
+  { id: 'quiz5', code: 'BU1', title: 'Quiz zu Kapitel 10', short: 'Quiz', chapter: null },
 ];
 
-export type QuizId = 'quiz' | 'quiz2' | 'quiz3' | 'quiz4';
+export type QuizId = 'quiz' | 'quiz2' | 'quiz3' | 'quiz4' | 'quiz5';
 
 /** Zu welchen Kapiteln die beiden Quizze gehören */
 export const QUIZ_CHAPTERS: Record<QuizId, readonly ChapterNumber[]> = {
@@ -151,10 +167,17 @@ export const QUIZ_CHAPTERS: Record<QuizId, readonly ChapterNumber[]> = {
   quiz2: [3, 4],
   quiz3: [7],
   quiz4: [8, 9],
+  quiz5: [10],
 };
 
 export function isQuiz(scene: SceneId): scene is QuizId {
-  return scene === 'quiz' || scene === 'quiz2' || scene === 'quiz3' || scene === 'quiz4';
+  return (
+    scene === 'quiz' ||
+    scene === 'quiz2' ||
+    scene === 'quiz3' ||
+    scene === 'quiz4' ||
+    scene === 'quiz5'
+  );
 }
 
 /** Mol-Waage: beide Schalen gleich schwer oder mit gleich vielen Teilchen */
@@ -196,6 +219,12 @@ export interface Route {
   box: BoxSystemId;
   /** Haber-Bosch: Temperatur in °C und Druck in bar */
   haber: readonly [number, number];
+  /** Protonen-Pingpong: Säure oder Base und c = 10^−dilution mol/L */
+  acid: string;
+  dilution: number;
+  /** Titrierplatz: Säure in der Vorlage und Indikator */
+  titrand: string;
+  indicator: string;
 }
 
 export const DEFAULT_ROUTE: Route = {
@@ -220,7 +249,17 @@ export const DEFAULT_ROUTE: Route = {
   solute: 'ammoniumnitrat',
   box: 'no2',
   haber: [450, 200],
+  acid: 'essigsaeure',
+  dilution: 1,
+  titrand: 'essigsaeure',
+  indicator: 'phenolphthalein',
 };
+
+/** Höchstens so viel Natronlauge in mL passt in die Bürette */
+export const BURETTE_MAX = 50;
+
+/** Konzentration im Protonen-Pingpong: 10⁰ bis 10⁻⁶ mol/L */
+export const DILUTION = { min: 0, max: 6 } as const;
 
 /** Grenzen der Regler bei Haber-Bosch */
 export const HABER_T = { min: 200, max: 700, step: 10 } as const;
@@ -327,6 +366,30 @@ export function parseHash(hash: string, fallback: Route = DEFAULT_ROUTE): Route 
       haber: [t ?? fallback.haber[0], p ?? fallback.haber[1]],
     };
   }
+  if (scene === 'pingpong') {
+    const acid = PINGPONG_IDS.find((id) => id === first?.toLowerCase());
+    const n = Number(second);
+    const dilution =
+      second !== undefined && Number.isInteger(n) && n >= DILUTION.min && n <= DILUTION.max
+        ? n
+        : null;
+    return {
+      ...fallback,
+      scene,
+      acid: acid ?? fallback.acid,
+      dilution: dilution ?? fallback.dilution,
+    };
+  }
+  if (scene === 'titration') {
+    const titrand = TITRAND_IDS.find((id) => id === first?.toLowerCase());
+    const indicator = INDICATOR_IDS.find((id) => id === second?.toLowerCase());
+    return {
+      ...fallback,
+      scene,
+      titrand: titrand ?? fallback.titrand,
+      indicator: indicator ?? fallback.indicator,
+    };
+  }
   if (scene === 'kuehlkompresse') {
     const solute = SOLUTE_IDS.find((id) => id === first?.toLowerCase());
     return { ...fallback, scene, solute: solute ?? fallback.solute };
@@ -399,7 +462,12 @@ export function routeToHash(route: Route): string {
     case 'quiz2':
     case 'quiz3':
     case 'quiz4':
+    case 'quiz5':
       return `#${route.scene}`;
+    case 'pingpong':
+      return `#pingpong/${route.acid}/${route.dilution}`;
+    case 'titration':
+      return `#titration/${route.titrand}/${route.indicator}`;
     case 'reaktion':
       return `#reaktion/${route.konto}`;
     case 'berg':
@@ -466,6 +534,8 @@ interface WerkbankState extends Route {
   running: boolean;
   /** Energietreppe: wie viele Schritte schon gezeigt sind (0 bis 5) */
   ladderStep: number;
+  /** Titrierplatz: Natronlauge aus der Bürette in mL */
+  burette: number;
   /** Salzformel: wie viele Kationen und Anionen gerade auf dem Tisch liegen */
   counts: readonly [number, number];
   /** Laufende Tour und ihr Schritt, `null` ohne Tour */
@@ -508,10 +578,22 @@ interface WerkbankState extends Route {
   setSolute: (solute: string) => void;
   setBox: (box: BoxSystemId) => void;
   setHaber: (haber: readonly [number, number]) => void;
+  setAcid: (acid: string) => void;
+  setDilution: (dilution: number) => void;
+  setTitrand: (titrand: string) => void;
+  setIndicator: (indicator: string) => void;
+  setBurette: (ml: number) => void;
 }
 
-/** Die Touren: Kapitel 1 und 2, Kapitel 3, Kapitel 4, Kapitel 7, Kapitel 8, Kapitel 9 */
-export type TourId = 'bindung' | 'molekuele' | 'gestalt' | 'rechnen' | 'energie' | 'gleichgewicht';
+/** Die Touren: Kapitel 1 und 2, Kapitel 3, Kapitel 4, Kapitel 7, 8, 9 und 10 */
+export type TourId =
+  | 'bindung'
+  | 'molekuele'
+  | 'gestalt'
+  | 'rechnen'
+  | 'energie'
+  | 'gleichgewicht'
+  | 'saeuren';
 
 export const useWerkbank = create<WerkbankState>((set) => ({
   ...parseHash(typeof window === 'undefined' ? '' : window.location.hash),
@@ -523,6 +605,7 @@ export const useWerkbank = create<WerkbankState>((set) => ({
       ?.re ?? 0.74,
   running: false,
   ladderStep: 0,
+  burette: 0,
   counts: [1, 1],
   tour: null,
   convention: typeof window === 'undefined' ? 'ladungen' : storedConvention(),
@@ -536,6 +619,7 @@ export const useWerkbank = create<WerkbankState>((set) => ({
         ? { distance: diatomicById(route.molecule)?.re ?? 1, running: false }
         : {}),
       ...(route.salt !== s.salt ? { ladderStep: 0 } : {}),
+      ...(route.titrand !== s.titrand ? { burette: 0 } : {}),
       ...(route.ions[0] !== s.ions[0] || route.ions[1] !== s.ions[1]
         ? { counts: [1, 1] as const }
         : {}),
@@ -595,4 +679,11 @@ export const useWerkbank = create<WerkbankState>((set) => ({
   setSolute: (solute) => set({ solute }),
   setBox: (box) => set({ box }),
   setHaber: (haber) => set({ haber }),
+  setAcid: (acid) => set({ acid }),
+  setDilution: (dilution) =>
+    set({ dilution: Math.max(DILUTION.min, Math.min(DILUTION.max, Math.round(dilution))) }),
+  setTitrand: (titrand) => set({ titrand, burette: 0 }),
+  setIndicator: (indicator) => set({ indicator }),
+  setBurette: (ml) =>
+    set({ burette: Math.max(0, Math.min(BURETTE_MAX, Math.round(ml * 100) / 100)) }),
 }));

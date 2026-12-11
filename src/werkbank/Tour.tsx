@@ -27,6 +27,7 @@ export function goToTourStep(id: TourId, index: number) {
   const s = useWerkbank.getState();
   s.setRoute({ ...currentRoute(s), ...step.route });
   if (step.ladderStep !== undefined) s.setLadderStep(step.ladderStep);
+  if (step.burette !== undefined) s.setBurette(step.burette);
   s.setTour({ id, step: index });
 }
 

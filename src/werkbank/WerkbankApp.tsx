@@ -86,6 +86,15 @@ const TeilchenPanel = later(teilchen, (m) => m.TeilchenPanel);
 const haber = () => import('./gleichgewicht/Haber');
 const HaberStage = later(haber, (m) => m.HaberStage);
 const HaberPanel = later(haber, (m) => m.HaberPanel);
+const pingpong = () => import('./saeuren/Pingpong');
+const PingpongStage = later(pingpong, (m) => m.PingpongStage);
+const PingpongPanel = later(pingpong, (m) => m.PingpongPanel);
+const titration = () => import('./saeuren/Titration');
+const TitrationStage = later(titration, (m) => m.TitrationStage);
+const TitrationPanel = later(titration, (m) => m.TitrationPanel);
+const quiz5 = () => import('./saeuren/Quiz5');
+const Quiz5Stage = later(quiz5, (m) => m.Quiz5Stage);
+const Quiz5Panel = later(quiz5, (m) => m.Quiz5Panel);
 const quiz4 = () => import('./energie/Quiz4');
 const Quiz4Stage = later(quiz4, (m) => m.Quiz4Stage);
 const Quiz4Panel = later(quiz4, (m) => m.Quiz4Panel);
@@ -108,6 +117,9 @@ const LAZY: Partial<Record<SceneId, readonly [ComponentType, ComponentType]>> = 
   teilchen: [TeilchenStage, TeilchenPanel],
   haber: [HaberStage, HaberPanel],
   quiz4: [Quiz4Stage, Quiz4Panel],
+  pingpong: [PingpongStage, PingpongPanel],
+  titration: [TitrationStage, TitrationPanel],
+  quiz5: [Quiz5Stage, Quiz5Panel],
 };
 
 function Loading() {
@@ -432,6 +444,13 @@ export function WerkbankApp() {
                 Bindungsenthalpien: OpenStax Chemistry 2e, Tabelle 7.2. Bildungsenthalpien und
                 Entropien: CODATA Key Values (1989), NIST Chemistry WebBook, OpenStax Chemistry 2e.
                 Aktivierungsenergien: LibreTexts (Kinetik 4.4), Lehrbuchwerte. Strukturen: PubChem.
+              </p>
+            )}
+            {scene !== 'galerie' && chapterNumber === 10 && (
+              <p>
+                Säurekonstanten und K_W: OpenStax Chemistry 2e, Anhang H und I, Abschnitt 14.1.
+                Titrationskurven geprüft gegen OpenStax 14.7, Tabelle 14.2. Umschlagbereiche:
+                Wikipedia (en) „pH indicator“, geprüft gegen OpenStax 14.7.
               </p>
             )}
             {scene !== 'galerie' && chapterNumber === 9 && (

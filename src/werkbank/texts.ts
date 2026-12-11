@@ -88,6 +88,15 @@ export const CHAPTERS: readonly Chapter[] = [
     keywords:
       'chemisches Gleichgewicht, dynamisches Gleichgewicht, Hin- und Rückreaktion, Prinzip von Le Chatelier, Prinzip vom kleinsten Zwang, Massenwirkungsgesetz, Gleichgewichtskonstante, Haber-Bosch-Verfahren, Reaktionsgeschwindigkeit',
   },
+  {
+    number: 10,
+    title: 'Säuren und Basen',
+    question: 'Was misst der pH-Wert?',
+    needs:
+      'Stoffmenge und Konzentration (Kapitel 7), Gleichgewicht und Massenwirkungsgesetz (Kapitel 9)',
+    keywords:
+      'Säure, Base, Brønsted, Protolyse, Protonenübergang, Oxonium-Ion, Hydroxid-Ion, Autoprotolyse, pH-Wert, Säurekonstante, pKs-Wert, starke und schwache Säure, Neutralisation, Titration, Äquivalenzpunkt, Indikator, Puffer',
+  },
 ];
 
 /** Szenen der Kapitel 3 und 4: Ihre Texte laden mit den Szenen (texts34.ts) */
@@ -96,9 +105,23 @@ export type LateScene = 'bauen' | 'aufgaben' | 'trainer' | 'ballons' | 'pfeile' 
 export type Scene7 = 'molwaage' | 'gleichung';
 /** Szenen der Kapitel 8 und 9, Texte in texts8.ts */
 export type Scene8 = 'reaktion' | 'berg' | 'kuehlkompresse' | 'teilchen' | 'haber';
+/** Szenen von Kapitel 10, Texte in texts10.ts */
+export type Scene10 = 'pingpong' | 'titration';
 
 export const SCENE_TEXT: Record<
-  Exclude<SceneId, 'quiz' | 'quiz2' | 'quiz3' | 'quiz4' | 'galerie' | LateScene | Scene7 | Scene8>,
+  Exclude<
+    SceneId,
+    | 'quiz'
+    | 'quiz2'
+    | 'quiz3'
+    | 'quiz4'
+    | 'quiz5'
+    | 'galerie'
+    | LateScene
+    | Scene7
+    | Scene8
+    | Scene10
+  >,
   SceneText
 > = {
   bindung: {
