@@ -34,8 +34,9 @@ Umgesetzt: Phase A1 und A2 (Dezember 2026), live unter
 (Dezember 2026). Offen in Phase A: die fachliche Durchsicht und die
 Rückmeldung von Schülern (Abschnitt 7). Stufe 3 ist ausgearbeitet: Phase C
 steht in 7.3. Auf Wunsch wurde Phase C vor der Rückmeldung gebaut
-(Dezember 2026): C1 Bauen, C2 Üben und C3 Gestalt, mit Kapitel 4. Als
-Nächstes Phase F (Reaktionen), ausgearbeitet in 7.4.
+(Dezember 2026): C1 Bauen, C2 Üben und C3 Gestalt, mit Kapitel 4. Phase F
+(Reaktionen) ist in 7.4 ausgearbeitet; F1 Rechnen mit Kapitel 7 ist umgesetzt
+(Dezember 2026), als Nächstes F2 Energie.
 
 Entschieden:
 - **Zielgruppe:** Schüler und Studienanfänger (Dezember 2026).
@@ -1036,7 +1037,20 @@ wohin sich ein Gleichgewicht nach einer Störung verschiebt.
 Geteilt in drei Teile, jeder für sich auslieferbar:
 
 **F1 – Rechnen (Kapitel 7):** UE6 Mol-Waage, UE7 Gleichung ausgleichen, Tour
-„Wie viele Teilchen sind das?“ und Quiz zu Kapitel 7.
+„Wie viele Teilchen sind das?“ und Quiz zu Kapitel 7. Umgesetzt (Dezember
+2026), Adressen `#molwaage/<stoff>/<stoff>/<modus>`, `#gleichung/<reaktion>`
+und `#quiz3`. Abweichungen vom Plan:
+
+- Die Mol-Waage vergleicht zwei Schalen, entweder bei gleicher Masse oder bei
+  gleicher Stoffmenge, statt in Zehnerpotenzen bis zu den Teilchen zu zoomen.
+  Der Vergleich trifft die Fehlvorstellung „gleich schwer heißt gleich viel“
+  direkter; das Zählen der Teilchen steht in „Verstehen“.
+- 29 Reaktionen statt 30: Kalkbrennen fehlt, bis der Wert für CaCO₃ eine
+  Quelle hat.
+- Kapitel 7 steht in der Leiste vor 5 und 6, die noch fehlen.
+- Die Schritte der Touren laden erst beim Start einer Tour. Dadurch ist das
+  Hauptstück der Werkbank trotz Kapitel 7 kleiner als vorher (125 kB statt
+  129 kB).
 
 **F2 – Energie (Kapitel 8):** RE1 Reaktionstisch, RE2 Energiekonto, RE3 Der
 Berg dazwischen, RE6 Kühlkompresse, Tour „Woher kommt die Wärme einer

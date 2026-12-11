@@ -3,12 +3,13 @@
  * Adressen wie `#bindung/Na/Cl`, `#mulde/N2`, `#dreieck/Au/C`, `#salz/NaCl`, `#metall`,
  * `#formel/Al/O` oder `#quiz`. Die Galerie: `#galerie`, `#ethanol` oder `#ethanol/kalotten`.
  * Kapitel 3 und 4: `#bauen/CCO`, `#aufgaben/wasser`, `#trainer/so2`, `#ballons/2/2`,
- * `#pfeile/wasser`, `#flaeche/wasser`, `#quiz2`.
+ * `#pfeile/wasser`, `#flaeche/wasser`, `#quiz2`. Kapitel 7: `#molwaage/wasser/saccharose/masse`,
+ * `#gleichung/methan`, `#quiz3`.
  */
 import { create } from 'zustand';
 import { defaultPartner } from '../chemistry/bonding';
 import { type Salt, saltById } from '../chemistry/bornHaber';
-import { PARTICLE_IDS, TASK_IDS } from '../chemistry/ids';
+import { PARTICLE_IDS, REACTION_IDS, TASK_IDS, WEIGH_IDS } from '../chemistry/ids';
 import { ANIONS, CATIONS } from '../chemistry/ions';
 import {
   DEFAULT_GALLERY_MOLECULE,
@@ -34,7 +35,10 @@ export type SceneId =
   | 'ballons'
   | 'pfeile'
   | 'flaeche'
-  | 'quiz2';
+  | 'quiz2'
+  | 'molwaage'
+  | 'gleichung'
+  | 'quiz3';
 
 /** Die vier Darstellungen der Galerie */
 export type MoleculeView = 'kugelstab' | 'kalotten' | 'staebchen' | 'lewis';
@@ -65,7 +69,8 @@ export interface SceneInfo {
   chapter: ChapterNumber | null;
 }
 
-export type ChapterNumber = 1 | 2 | 3 | 4;
+/** Die Nummern folgen dem Kapitelplan; 5 und 6 kommen mit den Phasen D und E */
+export type ChapterNumber = 1 | 2 | 3 | 4 | 7;
 
 export const SCENES: readonly SceneInfo[] = [
   { id: 'bindung', code: 'BI1', title: 'Tauziehen um Elektronen', short: 'Tauziehen', chapter: 1 },
@@ -89,13 +94,32 @@ export const SCENES: readonly SceneInfo[] = [
   { id: 'pfeile', code: 'GE3', title: 'Polarität als Pfeile', short: 'Pfeile', chapter: 4 },
   { id: 'flaeche', code: 'GE4', title: 'Ladungsfläche', short: 'Ladungsfläche', chapter: 4 },
   { id: 'quiz2', code: 'BU1', title: 'Quiz zu Kapitel 3 und 4', short: 'Quiz', chapter: null },
+  { id: 'molwaage', code: 'UE6', title: 'Die Mol-Waage', short: 'Mol-Waage', chapter: 7 },
+  {
+    id: 'gleichung',
+    code: 'UE7',
+    title: 'Gleichungen ausgleichen',
+    short: 'Gleichungen',
+    chapter: 7,
+  },
+  { id: 'quiz3', code: 'BU1', title: 'Quiz zu Kapitel 7', short: 'Quiz', chapter: null },
 ];
 
+export type QuizId = 'quiz' | 'quiz2' | 'quiz3';
+
 /** Zu welchen Kapiteln die beiden Quizze gehören */
-export const QUIZ_CHAPTERS: Record<'quiz' | 'quiz2', readonly ChapterNumber[]> = {
+export const QUIZ_CHAPTERS: Record<QuizId, readonly ChapterNumber[]> = {
   quiz: [1, 2],
   quiz2: [3, 4],
+  quiz3: [7],
 };
+
+export function isQuiz(scene: SceneId): scene is QuizId {
+  return scene === 'quiz' || scene === 'quiz2' || scene === 'quiz3';
+}
+
+/** Mol-Waage: beide Schalen gleich schwer oder mit gleich vielen Teilchen */
+export type WeighMode = 'masse' | 'stoffmenge';
 
 export interface Route {
   scene: SceneId;
@@ -117,6 +141,11 @@ export interface Route {
   domains: readonly [number, number];
   /** Molekül für Pfeile und Ladungsfläche */
   probe: string;
+  /** Mol-Waage: Stoffe der beiden Schalen und was gleich ist */
+  weigh: readonly [string, string];
+  weighMode: WeighMode;
+  /** Gleichung zum Ausgleichen */
+  equation: string;
 }
 
 export const DEFAULT_ROUTE: Route = {
@@ -132,6 +161,9 @@ export const DEFAULT_ROUTE: Route = {
   particle: 'wasser',
   domains: [2, 2],
   probe: 'wasser',
+  weigh: ['wasser', 'saccharose'],
+  weighMode: 'masse',
+  equation: 'knallgas',
 };
 
 /** Erlaubte Luftballons: zwei bis sechs Bereiche, mindestens ein Partner */
@@ -178,7 +210,23 @@ export function parseHash(hash: string, fallback: Route = DEFAULT_ROUTE): Route 
       view: (picked ? viewOf(second) : viewOf(first)) ?? fallback.view,
     };
   }
-  if (scene === 'quiz' || scene === 'quiz2' || scene === 'metall') return { ...fallback, scene };
+  if (isQuiz(scene) || scene === 'metall') return { ...fallback, scene };
+  if (scene === 'molwaage') {
+    const a = WEIGH_IDS.find((id) => id === first?.toLowerCase());
+    const b = WEIGH_IDS.find((id) => id === second?.toLowerCase());
+    const third = decodeURIComponent(hash.replace(/^#/, '')).split('/')[3]?.toLowerCase();
+    return {
+      ...fallback,
+      scene,
+      weigh: [a ?? fallback.weigh[0], b ?? fallback.weigh[1]],
+      weighMode:
+        third === 'stoffmenge' ? 'stoffmenge' : third === 'masse' ? 'masse' : fallback.weighMode,
+    };
+  }
+  if (scene === 'gleichung') {
+    const equation = REACTION_IDS.find((id) => id === first?.toLowerCase());
+    return { ...fallback, scene, equation: equation ?? fallback.equation };
+  }
   if (scene === 'aufgaben') {
     const task = TASK_IDS.find((id) => id === first?.toLowerCase());
     return { ...fallback, scene, task: task ?? fallback.task };
@@ -245,7 +293,12 @@ export function routeToHash(route: Route): string {
     case 'metall':
     case 'quiz':
     case 'quiz2':
+    case 'quiz3':
       return `#${route.scene}`;
+    case 'molwaage':
+      return `#molwaage/${route.weigh[0]}/${route.weigh[1]}/${route.weighMode}`;
+    case 'gleichung':
+      return `#gleichung/${route.equation}`;
     case 'aufgaben':
       return `#aufgaben/${route.task}`;
     case 'trainer':
@@ -329,10 +382,13 @@ interface WerkbankState extends Route {
   setParticle: (particle: string) => void;
   setDomains: (domains: readonly [number, number]) => void;
   setProbe: (probe: string) => void;
+  setWeigh: (weigh: readonly [string, string]) => void;
+  setWeighMode: (mode: WeighMode) => void;
+  setEquation: (equation: string) => void;
 }
 
-/** Die drei Touren: Kapitel 1 und 2, Kapitel 3, Kapitel 4 */
-export type TourId = 'bindung' | 'molekuele' | 'gestalt';
+/** Die Touren: Kapitel 1 und 2, Kapitel 3, Kapitel 4, Kapitel 7 */
+export type TourId = 'bindung' | 'molekuele' | 'gestalt' | 'rechnen';
 
 export const useWerkbank = create<WerkbankState>((set) => ({
   ...parseHash(typeof window === 'undefined' ? '' : window.location.hash),
@@ -407,4 +463,7 @@ export const useWerkbank = create<WerkbankState>((set) => ({
   setParticle: (particle) => set({ particle }),
   setDomains: (domains) => set({ domains }),
   setProbe: (probe) => set({ probe }),
+  setWeigh: (weigh) => set({ weigh }),
+  setWeighMode: (weighMode) => set({ weighMode }),
+  setEquation: (equation) => set({ equation }),
 }));

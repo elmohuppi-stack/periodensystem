@@ -63,13 +63,23 @@ export const CHAPTERS: readonly Chapter[] = [
     keywords:
       'Elektronenpaarabstoßungsmodell (EPA-Modell, VSEPR), Molekülgeometrie, Bindungswinkel, Dipol, Dipolmoment, polare und unpolare Moleküle',
   },
+  {
+    number: 7,
+    title: 'Rechnen',
+    question: 'Wie viele Teilchen sind das?',
+    needs: 'Atommasse (Periodensystem), Kapitel 3',
+    keywords:
+      'Stoffmenge, Mol, molare Masse, Avogadro-Konstante, Teilchenzahl, Konzentration, Reaktionsgleichung, Koeffizient, Gesetz von der Erhaltung der Masse',
+  },
 ];
 
 /** Szenen der Kapitel 3 und 4: Ihre Texte laden mit den Szenen (texts34.ts) */
 export type LateScene = 'bauen' | 'aufgaben' | 'trainer' | 'ballons' | 'pfeile' | 'flaeche';
+/** Szenen von Kapitel 7, Texte in texts7.ts */
+export type Scene7 = 'molwaage' | 'gleichung';
 
 export const SCENE_TEXT: Record<
-  Exclude<SceneId, 'quiz' | 'quiz2' | 'galerie' | LateScene>,
+  Exclude<SceneId, 'quiz' | 'quiz2' | 'quiz3' | 'galerie' | LateScene | Scene7>,
   SceneText
 > = {
   bindung: {

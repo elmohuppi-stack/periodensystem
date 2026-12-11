@@ -10,6 +10,7 @@ import { TauziehenPanel, TauziehenStage } from './scenes/Tauziehen';
 import {
   type ChapterNumber,
   type Depth,
+  isQuiz,
   parseHash,
   QUIZ_CHAPTERS,
   routeToHash,
@@ -19,7 +20,7 @@ import {
 } from './state';
 import { goToTourStep, TourCard } from './Tour';
 import { CHAPTERS, SCENE_TEXT } from './texts';
-import { tourForChapter } from './tourSteps';
+import { tourMetaForChapter } from './tourMeta';
 import { chip, chipActive } from './ui';
 
 // Die Galerie bringt ihre Moleküldaten mit und lädt erst, wenn man sie öffnet
@@ -58,6 +59,16 @@ const FlaechePanel = later(flaeche, (m) => m.FlaechePanel);
 const quiz2 = () => import('./Quiz2');
 const Quiz2Stage = later(quiz2, (m) => m.Quiz2Stage);
 const Quiz2Panel = later(quiz2, (m) => m.Quiz2Panel);
+// Kapitel 7: Rechnen
+const molwaage = () => import('./rechnen/MolWaage');
+const MolWaageStage = later(molwaage, (m) => m.MolWaageStage);
+const MolWaagePanel = later(molwaage, (m) => m.MolWaagePanel);
+const gleichung = () => import('./rechnen/Gleichung');
+const GleichungStage = later(gleichung, (m) => m.GleichungStage);
+const GleichungPanel = later(gleichung, (m) => m.GleichungPanel);
+const quiz3 = () => import('./rechnen/Quiz3');
+const Quiz3Stage = later(quiz3, (m) => m.Quiz3Stage);
+const Quiz3Panel = later(quiz3, (m) => m.Quiz3Panel);
 
 /** Nachgeladene Teile je Szene: Bühne und Erklärung */
 const LAZY: Partial<Record<SceneId, readonly [ComponentType, ComponentType]>> = {
@@ -68,6 +79,9 @@ const LAZY: Partial<Record<SceneId, readonly [ComponentType, ComponentType]>> = 
   pfeile: [PfeileStage, PfeilePanel],
   flaeche: [FlaecheStage, FlaechePanel],
   quiz2: [Quiz2Stage, Quiz2Panel],
+  molwaage: [MolWaageStage, MolWaagePanel],
+  gleichung: [GleichungStage, GleichungPanel],
+  quiz3: [Quiz3Stage, Quiz3Panel],
 };
 
 function Loading() {
@@ -176,6 +190,9 @@ function useHashSync() {
   const particle = useWerkbank((s) => s.particle);
   const domains = useWerkbank((s) => s.domains);
   const probe = useWerkbank((s) => s.probe);
+  const weigh = useWerkbank((s) => s.weigh);
+  const weighMode = useWerkbank((s) => s.weighMode);
+  const equation = useWerkbank((s) => s.equation);
 
   useEffect(() => {
     const onHash = () => {
@@ -200,9 +217,28 @@ function useHashSync() {
       particle,
       domains,
       probe,
+      weigh,
+      weighMode,
+      equation,
     });
     if (window.location.hash !== hash) window.history.replaceState(null, '', hash);
-  }, [scene, pair, molecule, salt, ions, gallery, view, smiles, task, particle, domains, probe]);
+  }, [
+    scene,
+    pair,
+    molecule,
+    salt,
+    ions,
+    gallery,
+    view,
+    smiles,
+    task,
+    particle,
+    domains,
+    probe,
+    weigh,
+    weighMode,
+    equation,
+  ]);
 }
 
 export function WerkbankApp() {
@@ -219,7 +255,7 @@ export function WerkbankApp() {
   useEffect(() => {
     if (info?.chapter) setLastChapter(info.chapter);
   }, [info]);
-  const quizChapters = scene === 'quiz' || scene === 'quiz2' ? QUIZ_CHAPTERS[scene] : null;
+  const quizChapters = isQuiz(scene) ? QUIZ_CHAPTERS[scene] : null;
   const chapterNumber: ChapterNumber =
     info?.chapter ??
     (quizChapters
@@ -227,7 +263,7 @@ export function WerkbankApp() {
         ? lastChapter
         : (quizChapters[0] ?? 1)
       : lastChapter);
-  const isQuiz = quizChapters !== null;
+  const quizScene = quizChapters !== null;
   const chapter = CHAPTERS.find((c) => c.number === chapterNumber) ?? CHAPTERS[0];
 
   const first = elements[pair[0] - 1];
@@ -269,7 +305,7 @@ export function WerkbankApp() {
           Chemie-Werkbank
         </h1>
         <p className="mt-0.5 text-xs text-gray-400 md:text-sm">
-          {isQuiz
+          {quizScene
             ? info?.title
             : scene === 'galerie'
               ? 'Galerie: 50 Moleküle ansehen, drehen und vergleichen'
@@ -281,7 +317,7 @@ export function WerkbankApp() {
         aria-label="Kapitel und Szenen"
         className="flex shrink-0 flex-wrap items-center justify-center gap-2 px-3 pb-2"
       >
-        <fieldset className="flex gap-1">
+        <fieldset className="flex flex-wrap justify-center gap-1">
           <legend className="sr-only">Kapitel</legend>
           {CHAPTERS.map((c) => {
             const active = info?.chapter === c.number;
@@ -320,8 +356,7 @@ export function WerkbankApp() {
           {SCENES.filter(
             (s) =>
               s.chapter === chapterNumber ||
-              ((s.id === 'quiz' || s.id === 'quiz2') &&
-                QUIZ_CHAPTERS[s.id].includes(chapterNumber)),
+              (isQuiz(s.id) && QUIZ_CHAPTERS[s.id].includes(chapterNumber)),
           ).map((s) => (
             <button
               key={s.id}
@@ -354,9 +389,9 @@ export function WerkbankApp() {
         <button
           type="button"
           aria-pressed={tour !== null}
-          title={`Tour „${tourForChapter(chapterNumber).title}“`}
+          title={`Tour „${tourMetaForChapter(chapterNumber).title}“`}
           onClick={() =>
-            tour === null ? goToTourStep(tourForChapter(chapterNumber).id, 0) : setTour(null)
+            tour === null ? goToTourStep(tourMetaForChapter(chapterNumber).id, 0) : setTour(null)
           }
           className={tour !== null ? chipActive : chip}
         >
@@ -384,7 +419,7 @@ export function WerkbankApp() {
           )}
           <Panel key={scene} scene={scene} />
           <footer className="mt-6 space-y-1 border-t border-white/10 pt-3 text-[11px] text-gray-500">
-            {!isQuiz && scene !== 'galerie' && chapter && (
+            {!quizScene && scene !== 'galerie' && chapter && (
               <>
                 <p>Vorher kennen: {chapter.needs}.</p>
                 <p>Im Schulbuch unter: {chapter.keywords}.</p>
@@ -397,10 +432,17 @@ export function WerkbankApp() {
                 NIST Chemistry WebBook.
               </p>
             )}
-            {scene !== 'galerie' && chapterNumber >= 3 && (
+            {scene !== 'galerie' && (chapterNumber === 3 || chapterNumber === 4) && (
               <p>
                 Moleküle, 3D-Strukturen und Teilladungen (MMFF94): PubChem. Erkennen, Aufräumen und
                 Falten: OpenChemLib (BSD-3). Elektronegativität nach Pauling (PubChem).
+              </p>
+            )}
+            {scene !== 'galerie' && chapterNumber === 7 && (
+              <p>
+                Atommassen: PubChem, wie im Periodensystem. Avogadro-Konstante: SI, seit 2019 exakt.
+                Reaktionsenthalpien aus Bildungsenthalpien: CODATA Key Values (1989), NIST Chemistry
+                WebBook, OpenStax Chemistry 2e.
               </p>
             )}
           </footer>

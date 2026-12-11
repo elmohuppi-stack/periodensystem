@@ -1,11 +1,28 @@
 import { useEffect, useState } from 'react';
 import { type TourId, useWerkbank } from './state';
-import { tourById } from './tourSteps';
 import { chip, chipActive } from './ui';
+
+type TourModule = typeof import('./tourSteps');
+
+/** Die Schritte der Touren laden erst mit der ersten Tour */
+let tours: TourModule | null = null;
+let loading: Promise<TourModule> | null = null;
+
+function loadTours(): Promise<TourModule> {
+  loading ??= import('./tourSteps').then((m) => {
+    tours = m;
+    return m;
+  });
+  return loading;
+}
 
 /** Springt zu einem Schritt einer Tour: Szene und Auswahl wie dort vorgesehen */
 export function goToTourStep(id: TourId, index: number) {
-  const step = tourById(id).steps[index];
+  if (!tours) {
+    void loadTours().then(() => goToTourStep(id, index));
+    return;
+  }
+  const step = tours.tourById(id).steps[index];
   if (!step) return;
   const s = useWerkbank.getState();
   s.setRoute({
@@ -20,6 +37,9 @@ export function goToTourStep(id: TourId, index: number) {
     particle: s.particle,
     domains: s.domains,
     probe: s.probe,
+    weigh: s.weigh,
+    weighMode: s.weighMode,
+    equation: s.equation,
     ...step.route,
   });
   if (step.ladderStep !== undefined) s.setLadderStep(step.ladderStep);
@@ -30,11 +50,15 @@ export function goToTourStep(id: TourId, index: number) {
 export function TourCard() {
   const tour = useWerkbank((s) => s.tour);
   const [shown, setShown] = useState(false);
+  const [module, setModule] = useState(tours);
   // biome-ignore lint/correctness/useExhaustiveDependencies: neuer Schritt, neue Frage
   useEffect(() => setShown(false), [tour?.id, tour?.step]);
-  if (tour === null) return null;
+  useEffect(() => {
+    if (tour !== null && !module) void loadTours().then(setModule);
+  }, [tour, module]);
+  if (tour === null || !module) return null;
   const { id, step: index } = tour;
-  const info = tourById(id);
+  const info = module.tourById(id);
   const step = info.steps[index];
   if (!step) return null;
   const last = index === info.steps.length - 1;

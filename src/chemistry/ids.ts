@@ -1,7 +1,7 @@
 /**
  * Nur die Kennungen der Bauaufgaben und der Teilchen des Trainers. Die Adressen der Werkbank
  * prüfen damit, ohne die Aufgaben samt Regeln in Kapitel 1 und 2 zu laden. Ein Test hält die
- * Listen gleich mit `tasks.ts` und `particles.ts`.
+ * Listen gleich mit `tasks.ts`, `particles.ts`, `reactions.ts` und `weigh.ts`.
  */
 export const TASK_IDS: readonly string[] = [
   'wasser',
@@ -61,4 +61,56 @@ export const PARTICLE_IDS: readonly string[] = [
   'phosphorpentachlorid',
   'schwefelhexafluorid',
   'stickstoffmonoxid',
+];
+
+/** Reaktionen (Kapitel 7 bis 9) */
+export const REACTION_IDS: readonly string[] = [
+  'knallgas',
+  'methan',
+  'propan',
+  'octan',
+  'ethanol',
+  'kohle',
+  'kohlenmonoxid',
+  'schwefel',
+  'magnesium',
+  'rost',
+  'thermit',
+  'ammoniak',
+  'chlorwasserstoff',
+  'kochsalz',
+  'kontakt',
+  'stickstoffmonoxid',
+  'stickstoffdioxid',
+  'distickstofftetroxid',
+  'iodwasserstoff',
+  'wasserstoffperoxid',
+  'elektrolyse',
+  'neutralisation',
+  'silberchlorid',
+  'kuehlkompresse',
+  'calciumchlorid',
+  'kochsalz-loesen',
+  'natronlauge',
+  'hydrierung',
+  'methanol',
+];
+
+/** Stoffe auf der Mol-Waage */
+export const WEIGH_IDS: readonly string[] = [
+  'wasser',
+  'saccharose',
+  'glucose',
+  'kochsalz',
+  'ethanol',
+  'kohlenstoffdioxid',
+  'sauerstoff',
+  'wasserstoff',
+  'ammoniak',
+  'koffein',
+  'kalk',
+  'eisen',
+  'aluminium',
+  'gold',
+  'kohlenstoff',
 ];

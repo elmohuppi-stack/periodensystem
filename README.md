@@ -282,6 +282,19 @@ Kapitel 4 „Gestalt“:
 Dazu die Touren „Wie liest und schreibt man ein Molekül?“ und „Warum ist
 Wasser gewinkelt?“ und ein Quiz zu Kapitel 3 und 4.
 
+Kapitel 7 „Rechnen“:
+
+- **Mol-Waage:** Zwei Schalen mit zwei Stoffen, entweder gleich schwer oder
+  gleich viele Teilchen. 18 g Wasser enthalten mehr Teilchen als 18 g Zucker;
+  ein Mol Gold wiegt mehr als ein Mol Aluminium. In der Vertiefung n = m/M,
+  N = n·N_A und die Konzentration.
+- **Gleichungen ausgleichen:** 29 Reaktionen, von Knallgas bis Octan, mit
+  Ionen. Die Zahlen davor stellt man mit + und − ein, eine Tabelle zählt die
+  Atome je Seite, ein Tipp sagt, wo man anfängt. Nach dem Ausgleichen stimmt
+  auch die Massenbilanz.
+
+Dazu die Tour „Wie viele Teilchen sind das?“ und ein Quiz zu Kapitel 7.
+
 Adressen: `werkbank/#bindung/Na/Cl`, `werkbank/#mulde/N2`,
 `werkbank/#dreieck/Au/C`, `werkbank/#salz/NaCl`, `werkbank/#metall`,
 `werkbank/#formel/Al/O`, `werkbank/#quiz`, `werkbank/#ethanol`,
@@ -289,7 +302,8 @@ Adressen: `werkbank/#bindung/Na/Cl`, `werkbank/#mulde/N2`,
 `werkbank/#bauen/CCO` (die Zeichnung als SMILES), `werkbank/#aufgaben/ozon`,
 `werkbank/#trainer/schwefeldioxid`, `werkbank/#ballons/2/2` (Bindungen, freie
 Paare), `werkbank/#pfeile/tetrachlormethan`, `werkbank/#flaeche/wasser`,
-`werkbank/#quiz2`. Das Infofeld des Periodensystems verlinkt jedes
+`werkbank/#quiz2`, `werkbank/#molwaage/wasser/saccharose/masse` (Modi:
+`masse`, `stoffmenge`), `werkbank/#gleichung/methan`, `werkbank/#quiz3`. Das Infofeld des Periodensystems verlinkt jedes
 Element mit „Wie bindet …?“. Die untere Leiste des Periodensystems führt mit
 „Werkbank“ zur Startseite der Werkbank.
 
@@ -358,7 +372,10 @@ src/
     trainer.ts        Lewis-Formel in sechs Schritten: Zentralatom, Verteilung, Bilanz
     vsepr.ts          EPA-Modell: Gestalt aus Partnern und freien Paaren, Richtungen
     polarity.ts       Pfeile der Bindungen, Summe, Potenzial aus Teilladungen
-    ids.ts            Nur die Kennungen von Aufgaben und Teilchen, für die Adressen
+    stoich.ts         Formeln lesen, molare Masse, Teilchenzahl, Gleichungen ausgleichen
+    reactions.ts      Reaktionen mit Bildungsenthalpien und Entropien aus CODATA und NIST
+    weigh.ts          Die Stoffe der Mol-Waage
+    ids.ts            Nur die Kennungen von Aufgaben, Teilchen und Reaktionen, für die Adressen
   werkbank/
     WerkbankApp.tsx   Kopf, Szenen, Tiefe, Adressen
     state.ts          Zustand und Adressen der Werkbank
@@ -366,11 +383,15 @@ src/
     texts34.ts        Texte der Szenen in Kapitel 3 und 4, laden mit den Szenen
     check.ts          Aufgaben zum Prüfen und das Quiz zu Kapitel 1 und 2
     check2.ts         Aufgaben zum Prüfen und das Quiz zu Kapitel 3 und 4
-    tourSteps.ts      Die drei Touren
+    texts7.ts         Texte der Szenen in Kapitel 7
+    check7.ts         Aufgaben zum Prüfen und das Quiz zu Kapitel 7
+    tourMeta.ts       Titel und Kapitel der Touren
+    tourSteps.ts      Die Schritte der vier Touren, laden beim Start einer Tour
     gallery/          Galerie: 3D-Moleküle, Lewis-Formel als SVG, Steckbrief, Suche
     builder/          Bauen und Aufgaben: Zeichenfläche, Werkzeuge, Web Worker mit OpenChemLib
     trainer/          Lewis-Formel-Trainer
     shape/            Luftballons, Pfeile, Ladungsfläche
+    rechnen/          Mol-Waage, Gleichungen ausgleichen, Quiz zu Kapitel 7
     scenes/           Tauziehen, Mulde, Dreieck, Salz, Metall, Formeln
   data/
     elements.json     Die 118 Elemente (erzeugt von scripts/fetch-elements.py)

@@ -1,9 +1,11 @@
 /**
  * Die Touren: „Warum halten Atome zusammen?“ durch Kapitel 1 und 2, „Wie liest und schreibt
- * man ein Molekül?“ durch Kapitel 3 und „Warum ist Wasser gewinkelt?“ durch Kapitel 4. Jeder
+ * man ein Molekül?“ durch Kapitel 3, „Warum ist Wasser gewinkelt?“ durch Kapitel 4 und „Wie
+ * viele Teilchen sind das?“ durch Kapitel 7. Jeder
  * Schritt beginnt mit einer Frage zum Vermuten; die Antwort erscheint erst auf Wunsch.
  */
 import type { ChapterNumber, Route, TourId } from './state';
+import { TOUR_META, type TourMeta } from './tourMeta';
 
 export interface TourStep {
   title: string;
@@ -195,39 +197,79 @@ const GESTALT: readonly TourStep[] = [
   },
 ];
 
-export interface Tour {
-  id: TourId;
-  title: string;
-  /** Zu diesen Kapiteln startet der Knopf „Tour“ diese Tour */
-  chapters: readonly ChapterNumber[];
-  steps: readonly TourStep[];
-  /** Am Ende geht es zu diesem Quiz */
-  quiz: 'quiz' | 'quiz2';
-}
-
-export const TOURS: readonly Tour[] = [
+const RECHNEN: readonly TourStep[] = [
   {
-    id: 'bindung',
-    title: 'Warum halten Atome zusammen?',
-    chapters: [1, 2],
-    steps: BINDUNG,
-    quiz: 'quiz',
+    title: 'Gleich schwer',
+    question: 'Links Wasser, rechts Zucker, beide Schalen gleich schwer. Wo liegen mehr Teilchen?',
+    answer:
+      'Beim Wasser, 19-mal so viele. Ein Zuckermolekül ist 19-mal so schwer wie ein Wassermolekül. Gleiche Masse heißt nicht gleich viele Teilchen.',
+    route: { scene: 'molwaage', weigh: ['wasser', 'saccharose'], weighMode: 'masse' },
   },
   {
-    id: 'molekuele',
-    title: 'Wie liest und schreibt man ein Molekül?',
-    chapters: [3],
-    steps: MOLEKUELE,
-    quiz: 'quiz2',
+    title: 'Gleich viele',
+    question: 'Jetzt liegen auf beiden Seiten gleich viele Teilchen. Bleibt die Waage gerade?',
+    answer:
+      'Nein, der Zucker sinkt. Ein Mol Zucker wiegt 342 g, ein Mol Wasser 18 g. Die molare Masse sagt, wie schwer ein Mol eines Stoffes ist.',
+    route: { scene: 'molwaage', weigh: ['wasser', 'saccharose'], weighMode: 'stoffmenge' },
   },
   {
-    id: 'gestalt',
-    title: 'Warum ist Wasser gewinkelt?',
-    chapters: [4],
-    steps: GESTALT,
-    quiz: 'quiz2',
+    title: 'Was ist ein Mol?',
+    question: 'Ein Mol Gold und ein Mol Aluminium: Liegen gleich viele Atome auf den Schalen?',
+    answer:
+      'Ja, je 6,022 · 10²³. So viele Teilchen sind ein Mol, bei jedem Stoff. Das Gold wiegt 197 g, das Aluminium 27 g.',
+    route: { scene: 'molwaage', weigh: ['gold', 'aluminium'], weighMode: 'stoffmenge' },
+  },
+  {
+    title: 'Kein Atom geht verloren',
+    question: 'Wasserstoff verbrennt: H₂ + O₂ → H₂O. Was stimmt an dieser Gleichung nicht?',
+    answer:
+      'Links stehen zwei Sauerstoffatome, rechts nur eines. Mit 2 H₂O stimmt der Sauerstoff, dann fehlt links Wasserstoff: 2 H₂ + O₂ → 2 H₂O.',
+    route: { scene: 'gleichung', equation: 'knallgas' },
+  },
+  {
+    title: 'Womit anfangen?',
+    question:
+      'Erdgas verbrennt: CH₄ + O₂ → CO₂ + H₂O. Welches Element gleichst du zuerst aus, welches zuletzt?',
+    answer:
+      'Zuerst den Wasserstoff, er steckt je Seite in nur einem Stoff: 2 H₂O. Den Sauerstoff zuletzt, denn O₂ ändert nichts anderes: CH₄ + 2 O₂ → CO₂ + 2 H₂O.',
+    route: { scene: 'gleichung', equation: 'methan' },
+  },
+  {
+    title: 'Rost wird schwerer',
+    question: 'Ein Eisennagel rostet und wird dabei schwerer. Woher kommt die Masse?',
+    answer:
+      'Aus der Luft: 4 Fe + 3 O₂ → 2 Fe₂O₃. Die Sauerstoffatome stecken jetzt im Rost. Masse entsteht nicht, sie wechselt nur den Ort.',
+    route: { scene: 'gleichung', equation: 'rost' },
+  },
+  {
+    title: 'Auch die Ladung zählt',
+    question:
+      'Calciumchlorid löst sich in Wasser: CaCl₂ → Ca²⁺ + Cl⁻. Die Atome gehen mit 2 Cl⁻ auf. Was muss noch stimmen?',
+    answer:
+      'Die Ladung: links null, rechts 2+ und zweimal 1−, also auch null. Bei Ionen gleicht man Atome und Ladung aus.',
+    route: { scene: 'gleichung', equation: 'calciumchlorid' },
+  },
+  {
+    title: 'Große Zahlen',
+    question: 'Benzin, als Octan: C₈H₁₈ + O₂ → CO₂ + H₂O. Wie viele O₂ braucht ein Octanmolekül?',
+    answer:
+      'Zwölfeinhalb: 8 CO₂ und 9 H₂O enthalten 25 Sauerstoffatome. Ganze Zahlen gibt es erst mit allem doppelt: 2 C₈H₁₈ + 25 O₂ → 16 CO₂ + 18 H₂O.',
+    route: { scene: 'gleichung', equation: 'octan' },
   },
 ];
+
+export interface Tour extends TourMeta {
+  steps: readonly TourStep[];
+}
+
+const STEPS: Record<TourId, readonly TourStep[]> = {
+  bindung: BINDUNG,
+  molekuele: MOLEKUELE,
+  gestalt: GESTALT,
+  rechnen: RECHNEN,
+};
+
+export const TOURS: readonly Tour[] = TOUR_META.map((meta) => ({ ...meta, steps: STEPS[meta.id] }));
 
 export function tourById(id: TourId): Tour {
   return TOURS.find((t) => t.id === id) ?? (TOURS[0] as Tour);

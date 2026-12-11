@@ -19,6 +19,15 @@ import {
   wellCheck,
 } from './check';
 import { CHAPTER_QUIZ2_LENGTH, chapterQuiz2, particleCounts } from './check2';
+import {
+  amountCheck,
+  CHAPTER_QUIZ3_LENGTH,
+  chapterQuiz3,
+  coefficientCheck,
+  molarMassCheck,
+  particleCompareCheck,
+  roundedMolarMass,
+} from './check7';
 import { searchMolecules } from './gallery/Galerie';
 import { DEFAULT_ROUTE, parseHash, type Route, routeToHash, SCENES } from './state';
 import {
@@ -28,7 +37,9 @@ import {
   triangleExplanation,
   wellExplanation,
 } from './texts';
+import { SCENE_TEXT_7 } from './texts7';
 import { SCENE_TEXT_34 } from './texts34';
+import { TOUR_META, tourMetaForChapter } from './tourMeta';
 import { TOURS, tourForChapter } from './tourSteps';
 
 describe('Adressen der Werkbank', () => {
@@ -125,7 +136,11 @@ describe('Aufgaben zum Prüfen', () => {
 
 describe('Texte', () => {
   it('hat in jeder Vermutung genau eine richtige Antwort', () => {
-    for (const text of [...Object.values(SCENE_TEXT), ...Object.values(SCENE_TEXT_34)]) {
+    for (const text of [
+      ...Object.values(SCENE_TEXT),
+      ...Object.values(SCENE_TEXT_34),
+      ...Object.values(SCENE_TEXT_7),
+    ]) {
       expect(text.predict.options.filter((o) => o.correct)).toHaveLength(1);
     }
   });
@@ -319,5 +334,79 @@ describe('Kapitel 3 und 4', () => {
       expect(tourForChapter(chapter).chapters).toContain(chapter);
     }
     expect(tourForChapter(3).quiz).toBe('quiz2');
+  });
+});
+
+describe('Kapitel 7', () => {
+  it('liest und schreibt die Adressen der neuen Szenen', () => {
+    const cases: [string, Partial<Route>][] = [
+      [
+        '#molwaage/gold/aluminium/stoffmenge',
+        { scene: 'molwaage', weigh: ['gold', 'aluminium'], weighMode: 'stoffmenge' },
+      ],
+      ['#molwaage/wasser/saccharose/masse', { scene: 'molwaage', weighMode: 'masse' }],
+      ['#gleichung/octan', { scene: 'gleichung', equation: 'octan' }],
+      ['#quiz3', { scene: 'quiz3' }],
+    ];
+    for (const [hash, expected] of cases) {
+      const route = parseHash(hash);
+      expect(route).toMatchObject(expected);
+      expect(routeToHash(route)).toBe(hash);
+    }
+  });
+
+  it('fällt bei Unbekanntem auf sinnvolle Werte zurück', () => {
+    expect(parseHash('#gleichung/gibtsnicht').equation).toBe(DEFAULT_ROUTE.equation);
+    expect(parseHash('#molwaage/blei/gold').weigh).toEqual([DEFAULT_ROUTE.weigh[0], 'gold']);
+    expect(parseHash('#molwaage').weighMode).toBe(DEFAULT_ROUTE.weighMode);
+  });
+
+  it('hat für jede Szene Texte in beiden Tiefen', () => {
+    for (const t of Object.values(SCENE_TEXT_7)) {
+      expect(t.predict.options.filter((o) => o.correct)).toHaveLength(1);
+      expect(t.tryIt.einstieg.length).toBeGreaterThan(40);
+      expect(t.tryIt.vertiefung.length).toBeGreaterThan(40);
+    }
+  });
+
+  it('rechnet mit den gerundeten Atommassen der Schulbücher', () => {
+    expect(roundedMolarMass('H2O')).toBe(18);
+    expect(roundedMolarMass('NaCl')).toBe(58.5);
+    expect(roundedMolarMass('C6H12O6')).toBe(180);
+    expect(roundedMolarMass('CaCO3')).toBe(100);
+  });
+
+  it('stellt Fragen mit genau einer richtigen Antwort', () => {
+    for (const make of [molarMassCheck, amountCheck, particleCompareCheck, coefficientCheck]) {
+      for (let seed = 1; seed < 200; seed += 1) {
+        const q = make(seed);
+        expect(
+          q.options.filter((o) => o.correct),
+          q.question,
+        ).toHaveLength(1);
+        expect(new Set(q.options.map((o) => o.label)).size, q.question).toBe(q.options.length);
+        expect(q.options.length).toBeGreaterThanOrEqual(2);
+      }
+    }
+  });
+
+  it('stellt ein Quiz mit acht verschiedenen Fragen', () => {
+    for (let seed = 1; seed < 40; seed += 1) {
+      const quiz = chapterQuiz3(seed);
+      expect(quiz).toHaveLength(CHAPTER_QUIZ3_LENGTH);
+      expect(new Set(quiz.map((q) => q.question)).size).toBe(quiz.length);
+    }
+  });
+
+  it('kennt im Kopf dieselben Touren, die später laden', () => {
+    expect(TOUR_META.map((t) => t.id)).toEqual(TOURS.map((t) => t.id));
+    for (const chapter of [1, 2, 3, 4, 7] as const) {
+      expect(tourMetaForChapter(chapter).id).toBe(tourForChapter(chapter).id);
+    }
+  });
+
+  it('startet in Kapitel 7 die Tour „Wie viele Teilchen sind das?“', () => {
+    expect(tourForChapter(7).id).toBe('rechnen');
+    expect(tourForChapter(7).quiz).toBe('quiz3');
   });
 });
