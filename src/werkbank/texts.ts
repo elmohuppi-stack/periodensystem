@@ -21,16 +21,35 @@ export interface SceneText {
   tryIt: Record<Depth, string>;
 }
 
-export const CHAPTER = {
-  number: 1,
-  title: 'Bindung',
-  question: 'Warum halten Atome zusammen?',
-  needs: 'Atombau mit Kern und Schalen, Elektronegativität',
-  keywords:
-    'Elektronenpaarbindung, polare Bindung, Elektronegativität, Ionenbindung, Metallbindung',
-} as const;
+export interface Chapter {
+  number: 1 | 2;
+  title: string;
+  question: string;
+  /** Was man vorher kennen sollte */
+  needs: string;
+  /** Stichworte der Schulbücher, unter denen man das Thema findet */
+  keywords: string;
+}
 
-export const SCENE_TEXT: Record<SceneId, SceneText> = {
+export const CHAPTERS: readonly Chapter[] = [
+  {
+    number: 1,
+    title: 'Bindung',
+    question: 'Warum halten Atome zusammen?',
+    needs: 'Atombau mit Kern und Schalen, Elektronegativität',
+    keywords: 'Elektronenpaarbindung, polare Bindung, Elektronegativität, Bindungsenergie',
+  },
+  {
+    number: 2,
+    title: 'Salze und Metalle',
+    question: 'Wie wird aus Atomen ein Kristall?',
+    needs: 'Ionen, Kapitel 1',
+    keywords:
+      'Ionenbindung, Ionengitter, Gitterenergie, Born-Haber-Kreisprozess, Metallbindung, Elektronengas, Verhältnisformel',
+  },
+];
+
+export const SCENE_TEXT: Record<Exclude<SceneId, 'quiz'>, SceneText> = {
   bindung: {
     leitfrage: 'Wem gehören die Elektronen einer Bindung?',
     predict: {
@@ -92,7 +111,128 @@ export const SCENE_TEXT: Record<SceneId, SceneText> = {
         'Van-Arkel-Ketelaar-Dreieck: waagerecht der Mittelwert, senkrecht die Differenz der Pauling-Elektronegativitäten. Die Ecken sind Caesium, Fluor und Caesiumfluorid.',
     },
   },
+  salz: {
+    leitfrage: 'Warum entsteht Kochsalz, wenn Ionen zu bilden Energie kostet?',
+    predict: {
+      question:
+        'Natrium gibt ein Elektron an Chlor ab, beide haben danach eine volle Außenschale. Wird dabei Energie frei?',
+      options: [
+        { label: 'ja, viel: Volle Schalen sind günstig', correct: false },
+        { label: 'nein, das kostet Energie', correct: true },
+        { label: 'weder noch', correct: false },
+      ],
+      reveal:
+        'Es kostet Energie. Das Elektron vom Natrium abzulösen kostet 496 kJ/mol, Chlor gibt beim Aufnehmen nur 349 kJ/mol zurück. Die volle Schale allein lohnt sich also nicht. Der große Gewinn kommt erst danach: wenn sich die Ionen zum Gitter ordnen.',
+    },
+    tryIt: {
+      einstieg:
+        'Geh mit „Weiter“ Schritt für Schritt vom Metall und dem Gas zum Salzkristall. Die Treppe zeigt, was jeder Schritt kostet oder bringt.',
+      vertiefung:
+        'Born-Haber-Kreisprozess aus gemessenen Enthalpien. Die Gitterenergie misst man nicht direkt: Sie ergibt sich am Ende aus dem Satz von Hess.',
+    },
+  },
+  metall: {
+    leitfrage: 'Warum lässt sich Metall biegen, Salz aber nicht?',
+    predict: {
+      question:
+        'Du schlägst mit dem Hammer auf ein Stück Kupfer und auf einen Salzkristall. Was passiert?',
+      options: [
+        { label: 'beide zerspringen', correct: false },
+        { label: 'beide verbiegen sich', correct: false },
+        { label: 'Kupfer verformt sich, Salz zerspringt', correct: true },
+        { label: 'Salz verformt sich, Kupfer zerspringt', correct: false },
+      ],
+      reveal:
+        'Kupfer verformt sich, der Salzkristall zerspringt. Im Metall halten die frei beweglichen Elektronen die Atomrümpfe in jeder Lage zusammen. Im Salz rücken beim Verschieben gleiche Ladungen nebeneinander und stoßen sich ab.',
+    },
+    tryIt: {
+      einstieg:
+        'Leg Spannung an und sieh, wohin die Elektronen wandern. Dann schlag auf das Metall und auf das Salz.',
+      vertiefung:
+        'Die Außenelektronen sind über das ganze Gitter verteilt (delokalisiert). Spannung legt eine Drift über ihre ungeordnete Bewegung; ein Schlag verschiebt ganze Gitterebenen.',
+    },
+  },
+  formel: {
+    leitfrage: 'Wie viele Ionen von jeder Sorte braucht ein Salz?',
+    predict: {
+      question:
+        'Aluminium bildet Al³⁺-Ionen, Sauerstoff O²⁻-Ionen. Welche Formel hat Aluminiumoxid?',
+      options: [
+        { label: 'AlO', correct: false },
+        { label: 'Al₃O₂', correct: false },
+        { label: 'Al₂O₃', correct: true },
+        { label: 'AlO₃', correct: false },
+      ],
+      reveal:
+        'Al₂O₃. Zwei Aluminium-Ionen tragen zusammen sechs positive Ladungen, drei Oxid-Ionen sechs negative. Erst dann ist das Salz nach außen neutral.',
+    },
+    tryIt: {
+      einstieg:
+        'Wähle ein Metall und ein Nichtmetall. Füge Ionen hinzu oder nimm welche weg, bis sich die Ladungen aufheben.',
+      vertiefung:
+        'Die Ionenladung folgt aus der Gruppe. Die Verhältnisformel ist das kleinste ganzzahlige Verhältnis, in dem die Summe der Ladungen null wird.',
+    },
+  },
 };
+
+/** Ein Schritt der Energietreppe: Name und Erklärung */
+export interface LadderText {
+  title: string;
+  text: string;
+}
+
+/** Texte zur Treppe; Schritt 0 ist der Anfang, 5 das Gitter */
+export function ladderText(
+  step: number,
+  metal: string,
+  nonmetal: string,
+  gas: string,
+  depth: Depth,
+): LadderText {
+  const deep = depth === 'vertiefung';
+  switch (step) {
+    case 0:
+      return {
+        title: 'Am Anfang',
+        text: `Ein Stück ${metal}-Metall und das Gas ${gas}. Die Treppe beginnt bei null.`,
+      };
+    case 1:
+      return {
+        title: `${metal} verdampfen`,
+        text: deep
+          ? `Sublimationsenthalpie: Ein Atom verlässt das Metallgitter. Die Metallbindung muss dafür gelöst werden.`
+          : `Im Metall halten die Atome zusammen. Ein Atom herauszulösen kostet Energie.`,
+      };
+    case 2:
+      return {
+        title: 'Elektron abgeben',
+        text: deep
+          ? `Erste Ionisierungsenergie von ${metal}: Das Valenzelektron wird gegen die Anziehung des Kerns abgetrennt.`
+          : `Das ${metal}-Atom gibt sein Außenelektron ab. Das kostet viel Energie, auch wenn danach die Schale voll ist.`,
+      };
+    case 3:
+      return {
+        title: `${gas} spalten`,
+        text: deep
+          ? `Die halbe Dissoziationsenthalpie von ${gas}: Für ein Formelteilchen braucht man ein ${nonmetal}-Atom.`
+          : `Das Molekül ${gas} bricht in zwei Atome. Für ein Teilchen Salz braucht man eines davon. Auch das kostet Energie.`,
+      };
+    case 4:
+      return {
+        title: 'Elektron aufnehmen',
+        text: deep
+          ? `Elektronenaffinität von ${nonmetal}: Die Aufnahme ist exotherm, gleicht die Ionisierung aber nicht aus. Freie Ionen liegen energetisch über den Elementen.`
+          : `Das ${nonmetal}-Atom nimmt das Elektron auf. Dabei wird Energie frei, aber weniger als vorher nötig war. Die Ionen allein sind noch kein Gewinn.`,
+      };
+    default:
+      return {
+        title: 'Gitter bilden',
+        text: deep
+          ? 'Gitterenergie: Die Ionen ordnen sich zum Gitter, jedes umgeben von sechs Gegenionen. Messen kann man sie nicht direkt; sie ist die Lücke, die die Treppe schließt (Satz von Hess).'
+          : 'Plus- und Minus-Ionen ziehen sich an und ordnen sich zum Gitter. Das bringt am meisten Energie. Erst jetzt lohnt sich die Reaktion: Darum entsteht Salz, und darum gibt es keine einzelnen NaCl-Moleküle.',
+      };
+  }
+}
 
 const de = (n: number, digits = 2) =>
   n.toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: digits });

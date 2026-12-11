@@ -1,10 +1,15 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { elements } from '../data/elements';
+import { ChapterQuiz, CheatSheet } from './ChapterQuiz';
 import { DreieckPanel, DreieckStage } from './scenes/Dreieck';
+import { FormelPanel, FormelStage } from './scenes/Formel';
+import { MetallPanel, MetallStage } from './scenes/Metall';
 import { MuldePanel, MuldeStage } from './scenes/Mulde';
+import { SalzPanel, SalzStage } from './scenes/Salz';
 import { TauziehenPanel, TauziehenStage } from './scenes/Tauziehen';
 import { type Depth, parseHash, routeToHash, SCENES, type SceneId, useWerkbank } from './state';
-import { CHAPTER, SCENE_TEXT } from './texts';
+import { goToTourStep, TourCard } from './Tour';
+import { CHAPTERS, SCENE_TEXT } from './texts';
 import { chip, chipActive } from './ui';
 
 /** Pflichtlinks der Spielesammlung, Pfade relativ zu games/periodensystem/werkbank/ */
@@ -24,15 +29,45 @@ const DEPTHS: { id: Depth; label: string; hint: string }[] = [
 ];
 
 function Stage({ scene }: { scene: SceneId }) {
-  if (scene === 'mulde') return <MuldeStage />;
-  if (scene === 'dreieck') return <DreieckStage />;
-  return <TauziehenStage />;
+  switch (scene) {
+    case 'mulde':
+      return <MuldeStage />;
+    case 'dreieck':
+      return <DreieckStage />;
+    case 'salz':
+      return <SalzStage />;
+    case 'metall':
+      return <MetallStage />;
+    case 'formel':
+      return <FormelStage />;
+    case 'quiz':
+      return (
+        <div className="h-full overflow-y-auto">
+          <ChapterQuiz />
+        </div>
+      );
+    default:
+      return <TauziehenStage />;
+  }
 }
 
 function Panel({ scene }: { scene: SceneId }) {
-  if (scene === 'mulde') return <MuldePanel />;
-  if (scene === 'dreieck') return <DreieckPanel />;
-  return <TauziehenPanel />;
+  switch (scene) {
+    case 'mulde':
+      return <MuldePanel />;
+    case 'dreieck':
+      return <DreieckPanel />;
+    case 'salz':
+      return <SalzPanel />;
+    case 'metall':
+      return <MetallPanel />;
+    case 'formel':
+      return <FormelPanel />;
+    case 'quiz':
+      return <CheatSheet />;
+    default:
+      return <TauziehenPanel />;
+  }
 }
 
 /** Adresse und Zustand in beide Richtungen abgleichen */
@@ -40,6 +75,8 @@ function useHashSync() {
   const scene = useWerkbank((s) => s.scene);
   const pair = useWerkbank((s) => s.pair);
   const molecule = useWerkbank((s) => s.molecule);
+  const salt = useWerkbank((s) => s.salt);
+  const ions = useWerkbank((s) => s.ions);
 
   useEffect(() => {
     const onHash = () => {
@@ -51,22 +88,32 @@ function useHashSync() {
   }, []);
 
   useEffect(() => {
-    const hash = routeToHash({ scene, pair, molecule });
+    const hash = routeToHash({ scene, pair, molecule, salt, ions });
     if (window.location.hash !== hash) window.history.replaceState(null, '', hash);
-  }, [scene, pair, molecule]);
+  }, [scene, pair, molecule, salt, ions]);
 }
 
 export function WerkbankApp() {
   const scene = useWerkbank((s) => s.scene);
   const depth = useWerkbank((s) => s.depth);
   const pair = useWerkbank((s) => s.pair);
-  const { setScene, setDepth } = useWerkbank.getState();
+  const tour = useWerkbank((s) => s.tour);
+  const { setScene, setDepth, setTour } = useWerkbank.getState();
   useHashSync();
 
   const info = SCENES.find((s) => s.id === scene) ?? SCENES[0];
+  // Das Quiz gehört zu beiden Kapiteln; die Reiter zeigen dann das zuletzt besuchte
+  const [lastChapter, setLastChapter] = useState<1 | 2>(info?.chapter ?? 1);
+  useEffect(() => {
+    if (info?.chapter) setLastChapter(info.chapter);
+  }, [info]);
+  const chapterNumber = info?.chapter ?? lastChapter;
+  const chapter = CHAPTERS.find((c) => c.number === chapterNumber) ?? CHAPTERS[0];
+
   const first = elements[pair[0] - 1];
   // Zurück ins Periodensystem, mit dem ersten Atom gewählt
-  const tableLink = scene !== 'mulde' && first ? `../#${first.symbol}` : '../';
+  const tableLink =
+    (scene === 'bindung' || scene === 'dreieck') && first ? `../#${first.symbol}` : '../';
 
   useEffect(() => {
     document.title = `${info?.title ?? 'Bindung'} · Chemie-Werkbank`;
@@ -102,13 +149,40 @@ export function WerkbankApp() {
           Chemie-Werkbank
         </h1>
         <p className="mt-0.5 text-xs text-gray-400 md:text-sm">
-          Kapitel {CHAPTER.number} · {CHAPTER.title}: {CHAPTER.question}
+          {scene === 'quiz'
+            ? 'Quiz zu Kapitel 1 und 2'
+            : `Kapitel ${chapter?.number} · ${chapter?.title}: ${chapter?.question}`}
         </p>
       </header>
 
-      <div className="flex shrink-0 flex-wrap items-center justify-center gap-2 px-3 pb-2">
+      <nav
+        aria-label="Kapitel und Szenen"
+        className="flex shrink-0 flex-wrap items-center justify-center gap-2 px-3 pb-2"
+      >
+        <fieldset className="flex gap-1">
+          <legend className="sr-only">Kapitel</legend>
+          {CHAPTERS.map((c) => {
+            const active = info?.chapter === c.number;
+            return (
+              <button
+                key={c.number}
+                type="button"
+                aria-pressed={active}
+                title={c.question}
+                onClick={() => {
+                  const firstScene = SCENES.find((s) => s.chapter === c.number);
+                  if (firstScene) setScene(firstScene.id);
+                }}
+                className={active ? chipActive : chip}
+              >
+                {c.number} {c.title}
+              </button>
+            );
+          })}
+        </fieldset>
+        <span aria-hidden="true" className="hidden h-5 w-px bg-white/15 sm:block" />
         <div role="tablist" aria-label="Szenen" className="flex flex-wrap gap-1">
-          {SCENES.map((s) => (
+          {SCENES.filter((s) => s.chapter === chapterNumber || s.id === 'quiz').map((s) => (
             <button
               key={s.id}
               type="button"
@@ -137,7 +211,15 @@ export function WerkbankApp() {
             </button>
           ))}
         </fieldset>
-      </div>
+        <button
+          type="button"
+          aria-pressed={tour !== null}
+          onClick={() => (tour === null ? goToTourStep(0) : setTour(null))}
+          className={tour !== null ? chipActive : chip}
+        >
+          Tour
+        </button>
+      </nav>
 
       <main className="flex min-h-0 flex-1 flex-col md:flex-row">
         <section
@@ -150,15 +232,23 @@ export function WerkbankApp() {
           aria-label="Erklärung"
           className="shrink-0 border-white/10 px-4 pt-3 pb-6 md:w-[26rem] md:overflow-y-auto md:border-l lg:w-[30rem]"
         >
+          <TourCard />
           <h2 className="text-lg font-bold">{info?.title}</h2>
-          <p className="mb-3 text-sm text-gray-400">{SCENE_TEXT[scene].leitfrage}</p>
+          {scene !== 'quiz' && (
+            <p className="mb-3 text-sm text-gray-400">{SCENE_TEXT[scene].leitfrage}</p>
+          )}
           <Panel key={scene} scene={scene} />
           <footer className="mt-6 space-y-1 border-t border-white/10 pt-3 text-[11px] text-gray-500">
-            <p>Vorher kennen: {CHAPTER.needs}.</p>
-            <p>Im Schulbuch unter: {CHAPTER.keywords}.</p>
+            {scene !== 'quiz' && chapter && (
+              <>
+                <p>Vorher kennen: {chapter.needs}.</p>
+                <p>Im Schulbuch unter: {chapter.keywords}.</p>
+              </>
+            )}
             <p>
               Elektronegativität nach Pauling (PubChem). Bindungsenthalpien: OpenStax Chemistry 2e,
-              Abschnitt 7.5. Bindungslängen und Schwingungen: NIST Chemistry WebBook.
+              Abschnitt 7.5. Bindungslängen, Schwingungen und die Werte der Kochsalz-Treppe: NIST
+              Chemistry WebBook.
             </p>
           </footer>
         </aside>

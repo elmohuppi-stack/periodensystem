@@ -1,19 +1,36 @@
 /**
  * Zustand der Werkbank: welche Szene, welche Elemente, welches Molekül, welche Tiefe.
- * Adressen wie `#bindung/Na/Cl`, `#mulde/N2` oder `#dreieck/Au/C`.
+ * Adressen wie `#bindung/Na/Cl`, `#mulde/N2`, `#dreieck/Au/C`, `#salz/NaCl`, `#metall`,
+ * `#formel/Al/O` oder `#quiz`.
  */
 import { create } from 'zustand';
 import { defaultPartner } from '../chemistry/bonding';
+import { type Salt, saltById } from '../chemistry/bornHaber';
+import { ANIONS, CATIONS } from '../chemistry/ions';
 import { type Diatomic, diatomicById } from '../chemistry/morse';
 import { elements } from '../data/elements';
 
-export type SceneId = 'bindung' | 'mulde' | 'dreieck';
+export type SceneId = 'bindung' | 'mulde' | 'dreieck' | 'salz' | 'metall' | 'formel' | 'quiz';
 export type Depth = 'einstieg' | 'vertiefung';
 
-export const SCENES: readonly { id: SceneId; code: string; title: string; short: string }[] = [
-  { id: 'bindung', code: 'BI1', title: 'Tauziehen um Elektronen', short: 'Tauziehen' },
-  { id: 'mulde', code: 'BI2', title: 'Die Bindung als Mulde', short: 'Mulde' },
-  { id: 'dreieck', code: 'BI3', title: 'Das Bindungsdreieck', short: 'Dreieck' },
+export interface SceneInfo {
+  id: SceneId;
+  /** Kürzel der Idee im Plan */
+  code: string;
+  title: string;
+  short: string;
+  /** Kapitel; das Quiz gehört zu beiden */
+  chapter: 1 | 2 | null;
+}
+
+export const SCENES: readonly SceneInfo[] = [
+  { id: 'bindung', code: 'BI1', title: 'Tauziehen um Elektronen', short: 'Tauziehen', chapter: 1 },
+  { id: 'mulde', code: 'BI2', title: 'Die Bindung als Mulde', short: 'Mulde', chapter: 1 },
+  { id: 'dreieck', code: 'BI3', title: 'Das Bindungsdreieck', short: 'Dreieck', chapter: 1 },
+  { id: 'salz', code: 'BI4', title: 'Salz entsteht', short: 'Salz', chapter: 2 },
+  { id: 'metall', code: 'BI5', title: 'Elektronensee im Metall', short: 'Metall', chapter: 2 },
+  { id: 'formel', code: 'BI6', title: 'Salzformeln aufstellen', short: 'Formeln', chapter: 2 },
+  { id: 'quiz', code: 'BU1', title: 'Quiz zu Kapitel 1 und 2', short: 'Quiz', chapter: null },
 ];
 
 export interface Route {
@@ -21,9 +38,18 @@ export interface Route {
   /** Ordnungszahlen der beiden Atome */
   pair: readonly [number, number];
   molecule: Diatomic['id'];
+  salt: Salt['id'];
+  /** Kation und Anion für die Salzformel */
+  ions: readonly [number, number];
 }
 
-export const DEFAULT_ROUTE: Route = { scene: 'bindung', pair: [1, 17], molecule: 'H2' };
+export const DEFAULT_ROUTE: Route = {
+  scene: 'bindung',
+  pair: [1, 17],
+  molecule: 'H2',
+  salt: 'NaCl',
+  ions: [13, 8],
+};
 
 function zOf(token: string | undefined): number | null {
   if (!token) return null;
@@ -39,9 +65,26 @@ export function parseHash(hash: string, fallback: Route = DEFAULT_ROUTE): Route 
     .split('/');
   const scene = SCENES.find((s) => s.id === rawScene.toLowerCase())?.id;
   if (!scene) return fallback;
+  if (scene === 'quiz' || scene === 'metall') return { ...fallback, scene };
   if (scene === 'mulde') {
     const molecule = first ? diatomicById(first)?.id : undefined;
     return { ...fallback, scene, molecule: molecule ?? fallback.molecule };
+  }
+  if (scene === 'salz') {
+    const salt = first ? saltById(first)?.id : undefined;
+    return { ...fallback, scene, salt: salt ?? fallback.salt };
+  }
+  if (scene === 'formel') {
+    const c = zOf(first);
+    const a = zOf(second);
+    return {
+      ...fallback,
+      scene,
+      ions: [
+        c !== null && CATIONS.includes(c) ? c : fallback.ions[0],
+        a !== null && ANIONS.includes(a) ? a : fallback.ions[1],
+      ],
+    };
   }
   const a = zOf(first);
   if (a === null) return { ...fallback, scene };
@@ -53,10 +96,22 @@ export function parseHash(hash: string, fallback: Route = DEFAULT_ROUTE): Route 
   return { ...fallback, scene, pair: [a, b ?? a] };
 }
 
+const symbolOf = (z: number) => elements[z - 1]?.symbol ?? String(z);
+
 export function routeToHash(route: Route): string {
-  if (route.scene === 'mulde') return `#mulde/${route.molecule}`;
-  const [a, b] = route.pair.map((z) => elements[z - 1]?.symbol ?? String(z));
-  return `#${route.scene}/${a}/${b}`;
+  switch (route.scene) {
+    case 'mulde':
+      return `#mulde/${route.molecule}`;
+    case 'salz':
+      return `#salz/${route.salt}`;
+    case 'metall':
+    case 'quiz':
+      return `#${route.scene}`;
+    case 'formel':
+      return `#formel/${route.ions.map(symbolOf).join('/')}`;
+    default:
+      return `#${route.scene}/${route.pair.map(symbolOf).join('/')}`;
+  }
 }
 
 const DEPTH_KEY = 'periodensystem.werkbank.tiefe';
@@ -78,6 +133,12 @@ interface WerkbankState extends Route {
   /** Mulde: Abstand der Atome in Å und ob das Molekül gerade frei schwingt */
   distance: number;
   running: boolean;
+  /** Energietreppe: wie viele Schritte schon gezeigt sind (0 bis 5) */
+  ladderStep: number;
+  /** Salzformel: wie viele Kationen und Anionen gerade auf dem Tisch liegen */
+  counts: readonly [number, number];
+  /** Laufender Schritt der Tour, `null` ohne Tour */
+  tour: number | null;
   setRoute: (route: Route) => void;
   setScene: (scene: SceneId) => void;
   setElement: (slot: 0 | 1, z: number) => void;
@@ -87,6 +148,11 @@ interface WerkbankState extends Route {
   setDepth: (depth: Depth) => void;
   setFree: (free: number | null) => void;
   setDistance: (distance: number, running?: boolean) => void;
+  setSalt: (salt: Salt['id']) => void;
+  setLadderStep: (step: number) => void;
+  setIons: (ions: readonly [number, number]) => void;
+  setTour: (step: number | null) => void;
+  setCounts: (counts: readonly [number, number]) => void;
 }
 
 export const useWerkbank = create<WerkbankState>((set) => ({
@@ -98,7 +164,21 @@ export const useWerkbank = create<WerkbankState>((set) => ({
     diatomicById(parseHash(typeof window === 'undefined' ? '' : window.location.hash).molecule)
       ?.re ?? 0.74,
   running: false,
-  setRoute: (route) => set({ ...route, free: null }),
+  ladderStep: 0,
+  counts: [1, 1],
+  tour: null,
+  setRoute: (route) =>
+    set((s) => ({
+      ...route,
+      free: null,
+      ...(route.molecule !== s.molecule
+        ? { distance: diatomicById(route.molecule)?.re ?? 1, running: false }
+        : {}),
+      ...(route.salt !== s.salt ? { ladderStep: 0 } : {}),
+      ...(route.ions[0] !== s.ions[0] || route.ions[1] !== s.ions[1]
+        ? { counts: [1, 1] as const }
+        : {}),
+    })),
   setScene: (scene) => set({ scene }),
   setElement: (slot, z) =>
     set((s) => {
@@ -121,4 +201,10 @@ export const useWerkbank = create<WerkbankState>((set) => ({
   },
   setFree: (free) => set({ free }),
   setDistance: (distance, running = false) => set({ distance, running }),
+  setSalt: (salt) => set({ salt, ladderStep: 0 }),
+  setLadderStep: (ladderStep) => set({ ladderStep: Math.max(0, Math.min(5, ladderStep)) }),
+  setIons: (ions) => set({ ions, counts: [1, 1] }),
+  setCounts: (counts) =>
+    set({ counts: [Math.max(1, Math.min(6, counts[0])), Math.max(1, Math.min(6, counts[1]))] }),
+  setTour: (tour) => set({ tour }),
 }));

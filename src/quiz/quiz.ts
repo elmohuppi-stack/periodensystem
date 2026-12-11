@@ -11,6 +11,7 @@
  * Auf der Stufe „leicht“ zeigen die Kacheln ihr Symbol, auf „schwer“ sind sie leer: Dann
  * zählt, wo ein Element steht.
  */
+import { bondVerdict } from '../chemistry/bonding';
 import { type ChemElement, elementByZ, elements } from '../data/elements';
 import { propertyDef } from '../data/properties';
 import { block, classicCell, group, period } from '../layout/grid';
@@ -30,7 +31,9 @@ export type GroupId =
   | 'gas'
   | 'fluessig'
   | 'halbmetall'
-  | 'lanthanoid';
+  | 'lanthanoid'
+  | 'salz'
+  | 'paar';
 
 export interface FindQuestion {
   kind: 'finde';
@@ -135,6 +138,12 @@ interface GroupInfo {
   hard?: boolean;
 }
 
+/** Welche Bindung geht ein Element mit Chlor ein? Für die Fragen zur Bindungsart */
+function withChlorine(e: ChemElement): string {
+  const chlorine = elementByZ(17);
+  return chlorine ? bondVerdict(e, chlorine).kind : '';
+}
+
 export const GROUPS: readonly GroupInfo[] = [
   {
     id: 'alkali',
@@ -187,6 +196,20 @@ export const GROUPS: readonly GroupInfo[] = [
     where: 'Die Lanthanoide stehen in der oberen der beiden Zeilen unter dem Periodensystem.',
     test: (e) => block(e.z) === 'f' && period(e.z) === 6,
     hard: true,
+  },
+  {
+    id: 'salz',
+    prompt: 'Finde ein Element, das mit Chlor ein Salz bildet (Ionenbindung).',
+    where:
+      'Salze bilden mit Chlor die Metalle: alles links der Halbmetall-Treppe. Sie geben ihre Außenelektronen ganz an das Chlor ab. Mehr dazu in der Chemie-Werkbank.',
+    test: (e) => withChlorine(e) === 'ionisch',
+  },
+  {
+    id: 'paar',
+    prompt: 'Finde ein Element, das mit Chlor eine Elektronenpaarbindung eingeht.',
+    where:
+      'Elektronenpaare teilen mit Chlor die Nichtmetalle rechts oben und die Halbmetalle auf der Treppe, ohne die Edelgase. Mehr dazu in der Chemie-Werkbank.',
+    test: (e) => ['polar', 'unpolar', 'kovalent'].includes(withChlorine(e)),
   },
 ];
 

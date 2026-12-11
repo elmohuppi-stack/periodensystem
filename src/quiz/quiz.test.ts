@@ -89,6 +89,15 @@ describe('Quiz: Inhalte', () => {
     expect(members('edelgas')).toContain('Ne');
   });
 
+  it('Bindungsart mit Chlor: Metalle bilden Salze, Nichtmetalle teilen Elektronenpaare', () => {
+    expect(members('salz')).toEqual(expect.arrayContaining(['Na', 'Mg', 'Fe', 'Cs']));
+    expect(members('salz')).not.toContain('C');
+    expect(members('salz')).not.toContain('H');
+    expect(members('paar')).toEqual(expect.arrayContaining(['H', 'C', 'O', 'Cl', 'Si']));
+    expect(members('paar')).not.toContain('Na');
+    expect(members('paar')).not.toContain('Ne');
+  });
+
   it('Trends folgen der Regel und haben überall Beispiele', () => {
     for (const t of TRENDS) {
       for (const level of ['leicht', 'schwer'] as const) {

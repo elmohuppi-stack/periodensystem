@@ -3,6 +3,15 @@
  * Reine Rechnung, getestet.
  */
 import { type BondKind, bondVerdict, triangleWeights } from '../chemistry/bonding';
+import {
+  ANIONS,
+  CATIONS,
+  formulaOf,
+  ionCharge,
+  ionLabel,
+  saltName,
+  saltRatio,
+} from '../chemistry/ions';
 import { DIATOMICS } from '../chemistry/morse';
 import { elements } from '../data/elements';
 import { random } from '../quiz/quiz';
@@ -156,4 +165,166 @@ export function triangleCheck(seed: number): Check {
           : 'Beide ziehen stark und gleich: Sie teilen sich die Elektronen.'
     }`,
   };
+}
+
+/** Salzformel: Welche Formel hat das Salz aus einem Metall und einem Nichtmetall? */
+export function saltCheck(seed: number): Check {
+  const rand = random(seed);
+  const cation = pick(CATIONS, rand);
+  const anion = pick(ANIONS, rand);
+  const [nc, na] = saltRatio(cation, anion);
+  const right = formulaOf(cation, nc, anion, na);
+  const wrong = [
+    formulaOf(cation, na, anion, nc),
+    formulaOf(cation, 1, anion, 1),
+    formulaOf(cation, nc * 2, anion, na),
+    formulaOf(cation, 1, anion, Math.abs(ionCharge(cation) ?? 1) + 1),
+    formulaOf(cation, Math.abs(ionCharge(anion) ?? 1) + 1, anion, 1),
+  ].filter((f, i, all) => f !== right && all.indexOf(f) === i);
+  const options = [right, ...wrong.slice(0, 3)]
+    .map((label) => ({ label, correct: label === right, key: rand() }))
+    .sort((a, b) => a.key - b.key)
+    .map(({ label, correct }) => ({ label, correct }));
+  const qc = ionCharge(cation) ?? 0;
+  const qa = ionCharge(anion) ?? 0;
+  return {
+    question: `Welche Formel hat das Salz aus ${elements[cation - 1]?.name} und ${elements[anion - 1]?.name}?`,
+    options,
+    explain: `${saltName(cation, anion)}: Die Ionen sind ${ionLabel(cation)} und ${ionLabel(anion)}. ${nc} × (+${qc}) und ${na} × (${String(qa).replace('-', '−')}) ergeben zusammen null, also ${right}.`,
+  };
+}
+
+const LADDER_POOL: readonly Check[] = [
+  {
+    question: 'Welcher Schritt bringt beim Entstehen von Kochsalz am meisten Energie?',
+    options: [
+      { label: 'Natrium gibt sein Elektron ab', correct: false },
+      { label: 'Chlor nimmt das Elektron auf', correct: false },
+      { label: 'Die Ionen bilden das Gitter', correct: true },
+    ],
+    explain:
+      'Das Gitter bringt rund 787 kJ/mol, viel mehr als alle anderen Schritte. Die Elektronenaufnahme bringt nur 349 kJ/mol, die Abgabe kostet 496 kJ/mol.',
+  },
+  {
+    question: 'Was gilt für einzelne Na⁺- und Cl⁻-Ionen im Vergleich zu Natrium und Chlor?',
+    options: [
+      { label: 'Sie haben weniger Energie: volle Schalen', correct: false },
+      { label: 'Sie haben mehr Energie: Ionen zu bilden kostet', correct: true },
+      { label: 'Sie haben gleich viel Energie', correct: false },
+    ],
+    explain:
+      'Vom Metall und dem Gas bis zu freien Ionen kostet es zusammen rund 376 kJ/mol. Erst das Gitter macht die Bilanz negativ.',
+  },
+  {
+    question: 'Wie bestimmt man die Gitterenergie von Kochsalz?',
+    options: [
+      { label: 'Man misst sie direkt am Kristall', correct: false },
+      { label: 'Man rechnet sie aus den anderen Schritten der Treppe', correct: true },
+      { label: 'Sie ist gleich der Bildungsenthalpie', correct: false },
+    ],
+    explain:
+      'Direkt messen kann man sie nicht. Weil der Umweg über die Treppe dieselbe Energie bringt wie die direkte Bildung des Salzes, ist sie die Lücke, die die Treppe schließt.',
+  },
+  {
+    question: 'Woraus besteht ein Kochsalzkristall?',
+    options: [
+      { label: 'aus NaCl-Molekülen', correct: false },
+      { label: 'aus einem Gitter von Na⁺- und Cl⁻-Ionen', correct: true },
+      { label: 'aus Natrium- und Chlor-Atomen', correct: false },
+    ],
+    explain:
+      'Es gibt keine einzelnen NaCl-Moleküle. Jedes Ion ist von sechs Ionen der anderen Sorte umgeben; NaCl gibt nur das Verhältnis an.',
+  },
+];
+
+const METAL_POOL: readonly Check[] = [
+  {
+    question: 'Warum leitet Kupfer den elektrischen Strom?',
+    options: [
+      { label: 'Die Kupfer-Ionen wandern durch den Draht', correct: false },
+      { label: 'Frei bewegliche Elektronen wandern zwischen den Atomrümpfen', correct: true },
+      { label: 'Kupfer enthält Wasser', correct: false },
+    ],
+    explain:
+      'Die Atomrümpfe bleiben an ihrem Platz. Die Außenelektronen gehören allen gemeinsam und wandern, sobald Spannung anliegt.',
+  },
+  {
+    question: 'Warum lässt sich Gold zu hauchdünnem Blattgold hämmern?',
+    options: [
+      { label: 'Die Gitterebenen gleiten, der Elektronensee hält sie zusammen', correct: true },
+      { label: 'Gold ist eigentlich flüssig', correct: false },
+      { label: 'Die Goldatome werden beim Hämmern kleiner', correct: false },
+    ],
+    explain:
+      'Beim Verschieben ändert sich für die Atomrümpfe kaum etwas: Der Elektronensee umgibt sie in jeder Lage.',
+  },
+  {
+    question: 'Warum zerspringt ein Salzkristall, wenn man draufschlägt?',
+    options: [
+      { label: 'Gleiche Ladungen rücken nebeneinander und stoßen sich ab', correct: true },
+      { label: 'Salz enthält Luftblasen', correct: false },
+      { label: 'Die Elektronen fließen ab', correct: false },
+    ],
+    explain:
+      'Verschiebt man eine Ebene um ein Ion, liegt Plus neben Plus und Minus neben Minus. Die Abstoßung sprengt den Kristall entlang der Ebene.',
+  },
+  {
+    question: 'Leitet ein fester Salzkristall den Strom?',
+    options: [
+      { label: 'ja, wie ein Metall', correct: false },
+      {
+        label: 'nein, seine Ionen sitzen fest; erst geschmolzen oder gelöst leitet er',
+        correct: true,
+      },
+    ],
+    explain:
+      'Im festen Salz gibt es keine freien Elektronen, und die Ionen können nicht wandern. In der Schmelze oder in Wasser werden die Ionen beweglich.',
+  },
+];
+
+function fromPool(pool: readonly Check[], seed: number): Check {
+  return pick(pool, random(seed));
+}
+
+export function ladderCheck(seed: number): Check {
+  return fromPool(LADDER_POOL, seed);
+}
+
+export function metalCheck(seed: number): Check {
+  return fromPool(METAL_POOL, seed);
+}
+
+/** Länge des Quiz zu Kapitel 1 und 2 */
+export const CHAPTER_QUIZ_LENGTH = 8;
+
+/**
+ * Das Quiz zu Kapitel 1 und 2: je Szene mindestens eine Frage, keine doppelt. Die
+ * Reihenfolge der Szenen ist gemischt.
+ */
+export function chapterQuiz(seed: number): Check[] {
+  const rand = random(seed);
+  const makers = [
+    bondCheck,
+    bondCheck,
+    wellCheck,
+    triangleCheck,
+    ladderCheck,
+    metalCheck,
+    saltCheck,
+    saltCheck,
+  ];
+  const out: Check[] = [];
+  for (const make of makers) {
+    let s = Math.floor(rand() * 1e9);
+    let check = make(s);
+    for (let i = 0; i < 30 && out.some((c) => c.question === check.question); i += 1) {
+      s += 7919;
+      check = make(s);
+    }
+    out.push(check);
+  }
+  return out
+    .map((c) => ({ c, key: rand() }))
+    .sort((a, b) => a.key - b.key)
+    .map(({ c }) => c);
 }

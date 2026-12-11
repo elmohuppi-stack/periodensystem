@@ -29,6 +29,10 @@ Dieser Plan wächst in Stufen.
 | 4 | Liste der Reaktionen und Mechanismen mit Quellen | offen |
 | 5 | Phasen D bis J im Detail, jeweils vor Baubeginn | offen |
 
+Umgesetzt: Phase A1 und A2 (Dezember 2026), live unter
+`games.elmarhepp.de/games/periodensystem/werkbank/`. Offen in Phase A: die
+fachliche Durchsicht und die Rückmeldung von Schülern (Abschnitt 7).
+
 Entschieden:
 - **Zielgruppe:** Schüler und Studienanfänger (Dezember 2026).
 - **Ort:** eine zweite Seite im Repository des Periodensystems, ausgeliefert
@@ -673,14 +677,16 @@ Formel eines Salzes aufstellen.
 
 Geteilt in zwei Teile:
 
-**A1 – Seite und Bindung (Kapitel 1)**
+**A1 – Seite und Bindung (Kapitel 1)** – umgesetzt
 - Zweite Seite `werkbank/` mit Kopf, Kapitelübersicht, Schalter für die zwei
   Tiefen und Auswahl der Elemente als kleines Periodensystem
 - BI1 Tauziehen, BI2 Mulde, BI3 Dreieck, jeweils mit den vier Schritten
 - Link aus dem Infofeld des Periodensystems und zurück
 - Adressen wie `werkbank/#bindung/Na/Cl` und `werkbank/#mulde/N2`
 
-**A2 – Salze und Metalle (Kapitel 2)**
+**A2 – Salze und Metalle (Kapitel 2)** – umgesetzt. Die Ionen im Gitter
+haben ihre echten Größenverhältnisse (Shannon 1976); der Elektronensee ist
+eine 2D-Animation, weil sie auf dem Handy klarer ist als 3D.
 - BI4 Salz entsteht mit Treppe, BI5 Elektronensee, BI6 Salzformeln
 - UE2 Salzformel-Trainer, UE8 Bindungsart als Frage im Quiz
 - Tour „Warum halten Atome zusammen?“ und Quiz zu Kapitel 1 und 2

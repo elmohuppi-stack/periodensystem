@@ -160,7 +160,8 @@ Foto und Steckbrief öffnen.
   gibt.
 - **Quiz** (Knopf „Quiz“ oder Q): zehn Fragen auf dem Periodensystem selbst.
   „Wo steht Eisen?“, Rätsel aus dem Alltag („Steckt in Knochen, Zähnen und
-  Kreide“), „Finde ein Edelgas“ und Trends wie „Welches Atom ist größer?“. Auf
+  Kreide“), „Finde ein Edelgas“ oder „ein Element, das mit Chlor ein Salz
+  bildet“ und Trends wie „Welches Atom ist größer?“. Auf
   der Stufe „leicht“ zeigen die Kacheln ihr Symbol, auf „schwer“ sind sie leer.
   Nach jeder Antwort wird die richtige Kachel grün und ein Satz erklärt, warum;
   beim Trend stehen danach alle Kacheln als Säulen. Die beste Runde merkt sich
@@ -200,9 +201,10 @@ Foto und Steckbrief öffnen.
 
 Eine zweite Seite unter `werkbank/` führt vom Atom zur Bindung, für Schüler
 und Studienanfänger. Der Plan steht in [PLAN-CHEMIE.md](PLAN-CHEMIE.md).
-Kapitel 1 „Bindung“ hat drei Szenen, jede mit den Schritten Vermuten,
-Ausprobieren, Verstehen und Prüfen und in zwei Tiefen (Einstieg und
-Vertiefung):
+Jede Szene hat die Schritte Vermuten, Ausprobieren, Verstehen und Prüfen
+und zwei Tiefen (Einstieg und Vertiefung).
+
+Kapitel 1 „Bindung“:
 
 - **Tauziehen:** Zwei Elemente wählen, die Elektronenwolke wandert zum
   stärker ziehenden Atom. Das Urteil folgt der Regel nach Metall und
@@ -214,8 +216,25 @@ Vertiefung):
 - **Dreieck:** Das Bindungsdreieck nach Van Arkel und Ketelaar, mit seinen
   Grenzen (Gold und Kohlenstoff landen auf demselben Punkt).
 
+Kapitel 2 „Salze und Metalle“:
+
+- **Salz entsteht:** Schritt für Schritt vom Metall und dem Gas zum
+  Ionengitter, in 3D und als Energietreppe (Born-Haber-Kreisprozess) für
+  Kochsalz (NIST) und Caesiumfluorid (OpenStax). Die Gitterenergie ergibt
+  sich aus der Treppe, bei Kochsalz rund 787 kJ/mol.
+- **Metall:** Kupfer und Kochsalz nebeneinander. Unter Spannung wandern im
+  Metall die Elektronen, im Salz nichts. Ein Schlag verformt das Metall und
+  sprengt das Salz.
+- **Formeln:** Ionen zusammenstecken, bis sich die Ladungen aufheben
+  (Al₂O₃, Ca₃N₂).
+
+Dazu eine Tour „Warum halten Atome zusammen?“ in acht Schritten, ein Quiz
+zu beiden Kapiteln mit Spickzettel und im Quiz des Periodensystems Fragen
+zur Bindung mit Chlor.
+
 Adressen: `werkbank/#bindung/Na/Cl`, `werkbank/#mulde/N2`,
-`werkbank/#dreieck/Au/C`. Das Infofeld des Periodensystems verlinkt jedes
+`werkbank/#dreieck/Au/C`, `werkbank/#salz/NaCl`, `werkbank/#metall`,
+`werkbank/#formel/Al/O`, `werkbank/#quiz`. Das Infofeld des Periodensystems verlinkt jedes
 Element mit „Wie bindet …?“.
 
 ## Schnellstart
@@ -271,12 +290,15 @@ src/
   chemistry/
     bonding.ts        Welche Bindung? Regel, Faustregel, ionischer Anteil, Dreieck
     morse.ts          Bindung als Mulde: Morse-Kurve und Schwingung aus Messwerten
+    bornHaber.ts      Energietreppe von Salzen, Gitterenergie aus Messwerten
+    ions.ts           Ionenladung aus der Gruppe, Salzformel und Name
   werkbank/
     WerkbankApp.tsx   Kopf, Szenen, Tiefe, Adressen
     state.ts          Zustand und Adressen der Werkbank
     texts.ts          Texte in zwei Tiefen
-    check.ts          Aufgaben zum Prüfen
-    scenes/           Tauziehen, Mulde, Dreieck
+    check.ts          Aufgaben zum Prüfen und das Quiz zu Kapitel 1 und 2
+    tourSteps.ts      Die Tour durch beide Kapitel
+    scenes/           Tauziehen, Mulde, Dreieck, Salz, Metall, Formeln
   data/
     elements.json     Die 118 Elemente (erzeugt von scripts/fetch-elements.py)
     elements.ts       Typen, Kategorien mit Farben, Quellen
