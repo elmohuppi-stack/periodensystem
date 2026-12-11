@@ -25,15 +25,15 @@ Dieser Plan wächst in Stufen.
 | 1 | Lehrbücher gesichtet, Ideen gesammelt, Phasen grob | fertig (Dezember 2026) |
 | 2 | Zielgruppe entschieden. Lernweg, Fehlvorstellungen, Übungen, Kapitelplan, erste Phasen im Detail | fertig (Dezember 2026) |
 | 2.1 | Durchsicht: fachliche Fehler behoben, Bindung vor Galerie, Bauen in 2D, Lücken im Stoff, Voraussetzungen je Kapitel, Kürzel und Vorrang je Idee, Rückmeldung und fachliche Durchsicht eingeplant | fertig (Dezember 2026), diese Fassung |
-| 3 | Phase C im Detail: Regeln der Werkbank, Konventionen der Lewis-Formeln, Liste der Aufgaben | begonnen: Lewis-Formeln entschieden (Dezember 2026) |
+| 3 | Phase C im Detail: Regeln der Werkbank, Konventionen der Lewis-Formeln, Liste der Aufgaben | fertig (Dezember 2026), Abschnitt 7.3 |
 | 4 | Liste der Reaktionen und Mechanismen mit Quellen | offen |
 | 5 | Phasen D bis J im Detail, jeweils vor Baubeginn | offen |
 
 Umgesetzt: Phase A1 und A2 (Dezember 2026), live unter
 `games.elmarhepp.de/games/periodensystem/werkbank/`, und Phase B, die Galerie
 (Dezember 2026). Offen in Phase A: die fachliche Durchsicht und die
-Rückmeldung von Schülern (Abschnitt 7). Von Stufe 3 steht die Schreibweise der
-Lewis-Formeln fest.
+Rückmeldung von Schülern (Abschnitt 7). Stufe 3 ist ausgearbeitet: Phase C
+steht in 7.3 und kann nach der Rückmeldung gebaut werden.
 
 Entschieden:
 - **Zielgruppe:** Schüler und Studienanfänger (Dezember 2026).
@@ -221,7 +221,7 @@ passt.
   eine Doppelbindung. Fehlende Wasserstoffe füllt ein Knopf auf. Für
   koordinative Bindungen (NH₄⁺, H₃O⁺, CO), bei denen ein Partner beide
   Elektronen stellt, gibt es einen eigenen Griff mit Formalladung. Die
-  genauen Regeln legt Stufe 3 fest.
+  genauen Regeln stehen in 7.3.
 - **WB4 Die Formel schreibt mit ★ (M):** Unter der Zeichnung stehen live
   Summenformel, molare Masse und Name. Wie im Atom-Baukasten erkennt die
   Werkbank, was man gebaut hat: „Das ist Ethanol.“
@@ -654,7 +654,7 @@ kleinen Versuch, ohne dass eine Auslieferung davon abhängt.
 |---|---|---|---|
 | A – Bindung verstehen | 1, 2 | BI1–BI6, UE2, UE8 | Die drei Bindungsarten zum Anfassen. Details in 7.1 |
 | B – Galerie | – | BU3, GE1 (ohne Orbitale) | Moleküle ansehen, drehen, in vier Darstellungen. Details in 7.2 |
-| C – Werkbank | 3, 4 | WB1–WB6, GE2–GE4, UE1 | Der Kern des Ganzen: selbst bauen |
+| C – Werkbank | 3, 4 | WB1–WB6, GE2–GE4, UE1 | Der Kern des Ganzen: selbst bauen. Details in 7.3 |
 | D – Orbitale | 5 | OR1–OR5 | Bindung auf Studienniveau |
 | E – Stoffe | 6 | ST1–ST5 | Vom Molekül zum Stoff |
 | F – Reaktionen | 7, 8, 9 | UE6, UE7, RE1–RE6 | Lösen und Knüpfen |
@@ -791,13 +791,196 @@ Fertig, wenn:
 - Summenformel und molare Masse aus den Atomen berechnet und getestet sind,
 - die Seite auf dem Handy bedienbar ist und per Tastatur.
 
-### 7.3 Phasen C bis J
+### 7.3 Phase C im Detail: Werkbank und Gestalt
 
-Werden ausgearbeitet, sobald die Phase davor steht (Stufen 3 bis 5 dieses
-Plans). Für Phase C fehlen vor allem die genauen Regeln der Werkbank: Welche
-Elemente darf man verbauen, wie viele Bindungen je Atom, wie werden
-koordinative Bindungen gesetzt, was passiert bei Molekülen, die es nicht
-gibt?
+Ausgearbeitet in Stufe 3 (Dezember 2026). Gebaut wird erst nach der
+Rückmeldung von Schülern oder einer Lehrkraft zu Phase A und B (siehe
+„Qualität in jeder Phase“).
+
+**Was man danach kann:** die Lewis-Formel eines kleinen Moleküls oder Ions
+selbst aufstellen, Formalladungen bestimmen, aus der Lewis-Formel die Gestalt
+vorhersagen und sagen, ob das Molekül polar ist.
+
+Geteilt in drei Teile, jeder für sich auslieferbar:
+
+**C1 – Bauen (Kapitel 3):** WB1 bis WB5, die Erkennung, das Falten in 3D,
+Adressen wie `werkbank/#bauen/CCO`.
+
+**C2 – Üben (Kapitel 3):** WB6 Bauaufgaben, UE1 Lewis-Formel-Trainer, Tour
+„Wie liest und schreibt man ein Molekül?“ und Quiz zu Kapitel 3.
+
+**C3 – Gestalt (Kapitel 4):** GE2 Luftballons, GE3 Polarität als Pfeile,
+GE4 Ladungsfläche (S), Tour „Warum ist Wasser gewinkelt?“ und Quiz zu
+Kapitel 4.
+
+#### Regeln der Werkbank
+
+Die Regeln sind reine Rechnung (wie `src/chemistry/structure.ts`) und
+getestet. Sie sagen nur, ob eine Lewis-Formel aufgeht, nicht, ob es den Stoff
+gibt (6.4).
+
+1. **Elemente.** In der Palette (WB1) sind die Nichtmetalle baubar: H, B, C,
+   N, O, F, Si, P, S, Cl, Br, I. Metalle sind ausgegraut, mit dem Hinweis
+   „Metalle bilden Salze oder Metallgitter, siehe Kapitel 2“. Edelgase lassen
+   sich setzen, binden aber nicht; die Vertiefung nennt die Xenonfluoride als
+   Ausnahme.
+2. **Was ein Atom hat.** Valenzelektronen v aus der Gruppe, Summe der
+   Bindungsordnungen b, Formalladung q. Nichtbindende Elektronen e = v − q − b.
+   Sie werden von selbst zu freien Paaren (e / 2, abgerundet); bleibt eines
+   übrig, ist es ein ungepaartes Elektron und erscheint als Punkt.
+3. **Bindung setzen.** Ein Strich zwischen zwei Atomen wird zur Bindung, wenn
+   jedes noch ein nichtbindendes Elektron hat (e ≥ 1). Ein zweiter Strich
+   erhöht die Ordnung, höchstens bis drei.
+4. **Wie viele Elektronen um ein Atom.** Gezählt werden 2 · b + e.
+   Wasserstoff höchstens 2 (Duett), die zweite Periode höchstens 8 – ohne
+   Ausnahme. Was mehr ergäbe, lehnt die Werkbank ab und sagt warum:
+   „Stickstoff hätte dann neun Elektronen. In der zweiten Periode passen
+   höchstens acht. Ein vierter Partner geht nur über eine koordinative
+   Bindung (NH₄⁺).“ Ab der dritten Periode höchstens 12 (SF₆).
+5. **Koordinative Bindung.** Eigener Griff: vom Atom mit freiem Paar
+   (Spender) zum Atom mit Lücke (Empfänger). Der Spender bekommt +1, der
+   Empfänger −1; die Gesamtladung bleibt. So entstehen NH₄⁺ (aus NH₃ und
+   einem H⁺), H₃O⁺ und die Dreifachbindung in CO mit C⁻ und O⁺.
+6. **Ladung.** Ein Werkzeug setzt +1 oder −1 an ein Atom (OH⁻, CN⁻, H⁺).
+   Formalladungen sonst nie von Hand: Sie ergeben sich aus den Regeln.
+   Die Gesamtladung steht unter der Zeichnung.
+7. **Wasserstoff auffüllen.** Ein Knopf setzt an jedes Atom so viele H, wie
+   seine ungepaarten Elektronen erlauben, bis Oktett oder Duett voll sind.
+8. **Schreibweise.** Atome ab der dritten Periode mit mehr als acht
+   Elektronen sind erlaubt. In der Schreibweise mit Formalladungen schlägt
+   die Werkbank die gleichwertige Form vor (6.2) und schreibt sie auf Knopfdruck
+   um. Wo es keine gibt (PCl₅, SF₆), bleibt das erweiterte Oktett in beiden
+   Schreibweisen; der Text nennt das.
+
+**Ampel (WB5)** je Atom: voll (ruhig) – Oktett oder Duett erfüllt;
+erweitert – mehr als acht, ab Periode 3; Elektronenmangel – Bor mit sechs
+(BF₃), benannt, nicht falsch; Radikal – ein ungepaartes Elektron (NO, NO₂),
+benannt, nicht falsch; offen – noch freie Elektronen, an die etwas binden
+könnte (pulsiert).
+
+**Moleküle, die es nicht gibt.** Die Werkbank baut alles, was die Regeln
+erlauben. Die Vertiefung prüft dazu die Regeln für die beste Lewis-Formel und
+sagt, wenn eine bessere möglich ist: möglichst wenige Formalladungen, aber
+nur unter Formeln, die die gewählte Schreibweise erlaubt (mit Formalladungen
+gilt das Oktett streng, darum ist S²⁺ in H₂SO₄ dort richtig); eine negative
+Ladung am Atom mit der höheren Elektronegativität; keine gleichen Ladungen
+nebeneinander. Für O₃ und H₂SO₄ heißt das: keine Warnung. Ein O⁺ neben einem
+C⁻, wo es ohne Ladungen ginge: Hinweis.
+
+#### Erkennen und Falten
+
+- **Erkennen (WB4):** Die Zeichnung wird erst in die strenge Schreibweise
+  gebracht (`lewisFormula`), dann bekommt sie mit OpenChemLib einen Schlüssel
+  ohne Stereo. Versuch (Dezember 2026): Ohne diesen Schritt bekommen die beiden
+  Schreibweisen von H₂SO₄ verschiedene Schlüssel. Eine gezeichnete Milchsäure
+  ohne Keile erkennt die Werkbank als Milchsäure und sagt, dass es zwei
+  Spiegelbilder gibt. Bekannt sind die Moleküle der Galerie und die Ziele der
+  Aufgaben; alles andere heißt „unbekanntes Molekül“ mit Summenformel.
+- **Falten (WB2):** Erkannte Moleküle der Galerie nehmen die 3D-Struktur aus
+  PubChem. Alle anderen faltet OpenChemLib (Konformer und MMFF94). Das braucht
+  bei kleinen Molekülen Millisekunden, bei Saccharose 1,9 s auf einem
+  schnellen Rechner. Darum läuft es in einem Web Worker, verzögert nach der
+  letzten Änderung, und die alte Gestalt bleibt stehen, bis die neue fertig
+  ist.
+- **Laden:** OpenChemLib (342 KB gzip) und seine Ressourcen (471 KB gzip)
+  kommen erst mit der Szene „Bauen“. Galerie und Kapitel 1 und 2 laden sie nie.
+- **Aufräumen:** Ein Knopf ordnet die Zeichnung neu (`inventCoordinates`).
+- **Adresse:** Die Zeichnung steht als SMILES in der Adresse
+  (`#bauen/CCO`), zum Teilen und für Links aus der Galerie („Selbst bauen“).
+
+#### Bedienung
+
+- **Zeiger und Handy:** Kachel in der Palette antippen wählt das Element.
+  Ins Leere tippen setzt ein Atom, von einem Atom ins Leere ziehen setzt ein
+  gebundenes neues. Von Atom zu Atom ziehen setzt eine Bindung, eine Bindung
+  antippen erhöht die Ordnung (1 → 2 → 3 → 1). Werkzeuge als Knöpfe:
+  koordinativ, Ladung, Radierer, Rückgängig, H auffüllen, Aufräumen, Leeren.
+- **Tastatur:** Tab und Pfeiltasten wählen Atome. Ein Elementsymbol tippen
+  setzt ein neues Atom an das gewählte. 1, 2, 3 setzen die Ordnung der
+  zuletzt gesetzten Bindung, Entf löscht. Die Lewis-Formel ist zusätzlich als
+  Text lesbar („C, an C, an O mit zwei freien Paaren …“).
+
+#### Aufgaben
+
+**WB6 Bauaufgaben**, jedes Ziel als SMILES im Code; geprüft wird über den
+Schlüssel, Bedingungen über die Regeln:
+
+| Stufe | Aufgaben |
+|---|---|
+| Einstieg | Wasser, Ammoniak, Methan, Chlorwasserstoff; Kohlenstoffdioxid (zwei Doppelbindungen), Stickstoff (Dreifachbindung), Ethen, Ethin, Methanal, Blausäure (HCN) |
+| Isomere | beide C₄H₁₀ (Butan, Isobutan); beide C₂H₆O (Ethanol, Dimethylether); alle drei C₃H₈O (Propan-1-ol, Propan-2-ol, Ethylmethylether) |
+| Bedingungen | ein Molekül mit Dreifachbindung; eines mit genau zwei Kohlenstoff- und einem Sauerstoffatom; eines, in dem Sauerstoff drei Bindungen hat (H₃O⁺) |
+| Ionen und Ladungen | Ammonium-Ion (koordinativ), Oxonium-Ion, Hydroxid-Ion, Kohlenstoffmonoxid mit Oktett an beiden Atomen, Ozon |
+| Vertiefung | Schwefelsäure in beiden Schreibweisen, Salpetersäure, Bortrifluorid (Elektronenmangel), Stickstoffmonoxid (Radikal) |
+
+**UE1 Lewis-Formel-Trainer** in der Schrittfolge der Schulbücher:
+(1) Valenzelektronen zählen, als Zahl eingeben; (2) Gerüst: Das Zentralatom
+ist das mit der kleinsten Elektronegativität, Wasserstoff immer außen; (3)
+Einfachbindungen setzen; (4) die übrigen Elektronen als freie Paare
+verteilen, außen zuerst; (5) Oktett prüfen, fehlende Elektronen über
+Mehrfachbindungen; (6) Formalladungen bestimmen. Jeder Schritt wird geprüft
+und sagt bei einem Fehler, welche Regel verletzt ist. Aufgaben aus rund 30
+Teilchen:
+
+| Tiefe | Teilchen |
+|---|---|
+| Einstieg | H₂O, NH₃, CH₄, HCl, CO₂, N₂, HCN, CH₂O, C₂H₂, H₂O₂, CH₃OH, NH₄⁺, H₃O⁺, OH⁻ |
+| Vertiefung | CO, O₃, SO₂, HNO₃, NO₃⁻, CO₃²⁻, SO₄²⁻, CN⁻, HCOOH, N₂H₄, BF₃, PCl₃, PCl₅, SF₆, NO |
+
+#### Gestalt (C3)
+
+- **GE2 Luftballons:** Je Zentralatom zählen Bindungspartner und freie Paare
+  als Elektronenpaarbereiche (eine Mehrfachbindung zählt einmal). Daraus
+  Grundform und Gestalt mit den Namen der Schulbücher: linear, gewinkelt,
+  trigonal-planar, trigonal-pyramidal, tetraedrisch, trigonal-bipyramidal,
+  oktaedrisch. In der Szene stoßen sich Ballons auf einer Kugel ab, freie
+  Paare etwas stärker; man fügt Paare hinzu und nimmt sie weg. Daneben der
+  echte Winkel aus der 3D-Struktur (Wasser 104,5°).
+- **GE3 Polarität als Pfeile:** Jede Bindung trägt einen Pfeil zum Atom mit
+  der höheren Elektronegativität, so lang wie die Differenz. Die Summe ergibt
+  den Pfeil des Moleküls. Das ist eine Näherung und so gekennzeichnet; die
+  Vertiefung nennt den Fall, an dem sie scheitert (CO: kleines Dipolmoment,
+  nicht zum Sauerstoff hin).
+- **GE4 Ladungsfläche (S):** die Kalotten eingefärbt nach dem Potenzial der
+  Teilladungen (MMFF94), Rot negativ, Blau positiv. Die Vertiefung zeigt
+  daneben: Eine Formalladung ist keine echte Ladung. In H₂SO₄ tragen zwei
+  Sauerstoffatome in der Formel 1−, die anderen beiden nichts; nach den
+  Teilladungen (MMFF94) sind alle vier fast gleich (−0,68 und −0,65).
+
+**Vermuten** je Szene (1.4): Bauen – „Wie viele Bindungen geht Stickstoff
+ein, wenn jedes Atom acht Elektronen haben soll?“; Luftballons – „Wasser hat
+zwei Bindungen wie CO₂. Ist es auch gestreckt?“; Pfeile – „Die C=O-Bindung ist
+polar. Ist CO₂ ein polares Molekül?“
+
+**Fehlvorstellungen** dazu, ergänzend zu 1.5:
+
+| Fehlvorstellung | Was stimmt | Szene |
+|---|---|---|
+| „Die Lewis-Formel zeigt die Gestalt.“ | Sie zeigt nur, wer mit wem verbunden ist. H–O–H steht gerade auf dem Papier und ist gewinkelt | WB2, GE2 |
+| „Freie Elektronenpaare sind für die Form egal.“ | Sie brauchen sogar mehr Platz als Bindungen | GE2 |
+| „Eine Formalladung ist eine echte Ladung.“ | Sie ist eine Buchhaltung der Elektronen; die echte Verteilung zeigen die Teilladungen | GE4 |
+
+#### Fertig, wenn
+
+- jedes Molekül der Galerie sich nach den Regeln bauen lässt und als es
+  selbst erkannt wird, in beiden Schreibweisen (Test),
+- die Regeln ablehnen, was sie ablehnen sollen: fünfbindiger Kohlenstoff,
+  vierbindiger Stickstoff ohne Ladung, zweibindiger Wasserstoff, ein neuntes
+  Elektron in der zweiten Periode (Test),
+- die Valenzelektronen und Formalladungen aller Teilchen des Trainers stimmen
+  (Test),
+- die Gestalt für H₂O, NH₃, CH₄, CO₂, BF₃, SO₂, HCN, CH₂O, H₃O⁺, NH₄⁺, PCl₅
+  und SF₆ richtig benannt wird (Test),
+- CO₂, CH₄, CCl₄ und BF₃ als unpolar, H₂O, NH₃, HCl und CH₂Cl₂ als polar
+  gelten (Test),
+- eine SMILES-Adresse nach dem Laden dasselbe Molekül ergibt (Test),
+- die Seite beim Falten von Saccharose auf dem Handy bedienbar bleibt,
+- Bauen auf dem Handy und per Tastatur geht,
+- Galerie und Kapitel 1 und 2 nicht größer geworden sind.
+
+### 7.4 Phasen D bis J
+
+Werden ausgearbeitet, sobald die Phase davor steht (Stufe 5 dieses Plans).
 
 ---
 
@@ -825,6 +1008,9 @@ gibt?
 - **Fachliche Durchsicht:** Gibt es eine Chemielehrkraft, die die Texte
   einmal je Phase liest?
 - **Rückmeldung:** Wer kann nach Phase A die Seite ausprobieren?
+- **Größe der Galerie:** 6.1 nennt rund 200 Moleküle, ausgeliefert sind 50.
+  Die Erkennung in Phase C kennt nur, was in der Galerie steht. Erweitern vor
+  Phase C oder mit ihr?
 - **Erst der Feinschliff am Periodensystem** (Phase 5d dort: Handy,
   Ladezeiten, Barrierefreiheit) oder parallel?
 - **Sprache:** nur Deutsch, wie bisher?
