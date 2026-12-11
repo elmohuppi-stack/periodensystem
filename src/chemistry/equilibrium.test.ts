@@ -82,7 +82,8 @@ function shareAfter(system: 'no2' | 'hi', change: (box: Box) => void): number {
   return settle(box, 15);
 }
 
-describe('Teilchenkasten', () => {
+// Die Simulation braucht einige Sekunden; unter Last (Build daneben) auch mehr als fünf
+describe('Teilchenkasten', { timeout: 60_000 }, () => {
   it('erhält die Atome', () => {
     for (const system of ['no2', 'hi'] as const) {
       const box = createBox(system, 3);
