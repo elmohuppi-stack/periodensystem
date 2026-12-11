@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { elements } from '../data/elements';
 import { ChapterQuiz, CheatSheet } from './ChapterQuiz';
 import { DreieckPanel, DreieckStage } from './scenes/Dreieck';
@@ -11,6 +11,18 @@ import { type Depth, parseHash, routeToHash, SCENES, type SceneId, useWerkbank }
 import { goToTourStep, TourCard } from './Tour';
 import { CHAPTERS, SCENE_TEXT } from './texts';
 import { chip, chipActive } from './ui';
+
+// Die Galerie bringt ihre Moleküldaten mit und lädt erst, wenn man sie öffnet
+const GalerieStage = lazy(() =>
+  import('./gallery/Galerie').then((m) => ({ default: m.GalerieStage })),
+);
+const GaleriePanel = lazy(() =>
+  import('./gallery/Galerie').then((m) => ({ default: m.GaleriePanel })),
+);
+
+function Loading() {
+  return <p className="p-4 text-sm text-gray-400">Lädt die Moleküle …</p>;
+}
 
 /** Pflichtlinks der Spielesammlung, Pfade relativ zu games/periodensystem/werkbank/ */
 const SAMMLUNG = {
@@ -40,6 +52,12 @@ function Stage({ scene }: { scene: SceneId }) {
       return <MetallStage />;
     case 'formel':
       return <FormelStage />;
+    case 'galerie':
+      return (
+        <Suspense fallback={<Loading />}>
+          <GalerieStage />
+        </Suspense>
+      );
     case 'quiz':
       return (
         <div className="h-full overflow-y-auto">
@@ -63,6 +81,12 @@ function Panel({ scene }: { scene: SceneId }) {
       return <MetallPanel />;
     case 'formel':
       return <FormelPanel />;
+    case 'galerie':
+      return (
+        <Suspense fallback={<Loading />}>
+          <GaleriePanel />
+        </Suspense>
+      );
     case 'quiz':
       return <CheatSheet />;
     default:
@@ -77,6 +101,8 @@ function useHashSync() {
   const molecule = useWerkbank((s) => s.molecule);
   const salt = useWerkbank((s) => s.salt);
   const ions = useWerkbank((s) => s.ions);
+  const gallery = useWerkbank((s) => s.gallery);
+  const view = useWerkbank((s) => s.view);
 
   useEffect(() => {
     const onHash = () => {
@@ -88,9 +114,9 @@ function useHashSync() {
   }, []);
 
   useEffect(() => {
-    const hash = routeToHash({ scene, pair, molecule, salt, ions });
+    const hash = routeToHash({ scene, pair, molecule, salt, ions, gallery, view });
     if (window.location.hash !== hash) window.history.replaceState(null, '', hash);
-  }, [scene, pair, molecule, salt, ions]);
+  }, [scene, pair, molecule, salt, ions, gallery, view]);
 }
 
 export function WerkbankApp() {
@@ -151,7 +177,9 @@ export function WerkbankApp() {
         <p className="mt-0.5 text-xs text-gray-400 md:text-sm">
           {scene === 'quiz'
             ? 'Quiz zu Kapitel 1 und 2'
-            : `Kapitel ${chapter?.number} · ${chapter?.title}: ${chapter?.question}`}
+            : scene === 'galerie'
+              ? 'Galerie: 50 Moleküle ansehen, drehen und vergleichen'
+              : `Kapitel ${chapter?.number} · ${chapter?.title}: ${chapter?.question}`}
         </p>
       </header>
 
@@ -179,9 +207,22 @@ export function WerkbankApp() {
               </button>
             );
           })}
+          <button
+            type="button"
+            aria-pressed={scene === 'galerie'}
+            title="Moleküle ansehen, drehen und in vier Darstellungen vergleichen"
+            onClick={() => setScene('galerie')}
+            className={scene === 'galerie' ? chipActive : chip}
+          >
+            Galerie
+          </button>
         </fieldset>
         <span aria-hidden="true" className="hidden h-5 w-px bg-white/15 sm:block" />
-        <div role="tablist" aria-label="Szenen" className="flex flex-wrap gap-1">
+        <div
+          role="tablist"
+          aria-label="Szenen"
+          className={scene === 'galerie' ? 'hidden' : 'flex flex-wrap gap-1'}
+        >
           {SCENES.filter((s) => s.chapter === chapterNumber || s.id === 'quiz').map((s) => (
             <button
               key={s.id}
@@ -234,22 +275,24 @@ export function WerkbankApp() {
         >
           <TourCard />
           <h2 className="text-lg font-bold">{info?.title}</h2>
-          {scene !== 'quiz' && (
+          {scene !== 'quiz' && scene !== 'galerie' && (
             <p className="mb-3 text-sm text-gray-400">{SCENE_TEXT[scene].leitfrage}</p>
           )}
           <Panel key={scene} scene={scene} />
           <footer className="mt-6 space-y-1 border-t border-white/10 pt-3 text-[11px] text-gray-500">
-            {scene !== 'quiz' && chapter && (
+            {scene !== 'quiz' && scene !== 'galerie' && chapter && (
               <>
                 <p>Vorher kennen: {chapter.needs}.</p>
                 <p>Im Schulbuch unter: {chapter.keywords}.</p>
               </>
             )}
-            <p>
-              Elektronegativität nach Pauling (PubChem). Bindungsenthalpien: OpenStax Chemistry 2e,
-              Abschnitt 7.5. Bindungslängen, Schwingungen und die Werte der Kochsalz-Treppe: NIST
-              Chemistry WebBook.
-            </p>
+            {scene !== 'galerie' && (
+              <p>
+                Elektronegativität nach Pauling (PubChem). Bindungsenthalpien: OpenStax Chemistry
+                2e, Abschnitt 7.5. Bindungslängen, Schwingungen und die Werte der Kochsalz-Treppe:
+                NIST Chemistry WebBook.
+              </p>
+            )}
           </footer>
         </aside>
       </main>

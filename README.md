@@ -232,9 +232,21 @@ Dazu eine Tour „Warum halten Atome zusammen?“ in acht Schritten, ein Quiz
 zu beiden Kapiteln mit Spickzettel und im Quiz des Periodensystems Fragen
 zur Bindung mit Chlor.
 
+Die **Galerie** zeigt 50 Moleküle, von Wasserstoff bis Saccharose, in vier
+Darstellungen mit weichem Übergang: Kugel-Stab, Kalotten (Van-der-Waals-Radien),
+Stäbchen und Lewis-Formel als Valenzstrichformel. Die Lewis-Formel gibt es in
+zwei gleichwertigen Schreibweisen, mit Formalladungen (voreingestellt) oder mit
+erweitertem Oktett; der Schalter erscheint nur, wo sie sich unterscheiden
+(Schwefelsäure, Phosphorsäure, Schwefeldioxid). Ein angetipptes Atom zeigt
+seine Teilladung und führt ins Periodensystem. Der Steckbrief nennt Summenformel,
+molare Masse (aus den Atomen gerechnet), Zustand bei 20 °C, Schmelz- und
+Siedepunkt und wo einem der Stoff begegnet. Suche nach Name, Trivialname oder
+Summenformel, mit den Pfeiltasten. Die Moleküldaten laden erst mit der Galerie.
+
 Adressen: `werkbank/#bindung/Na/Cl`, `werkbank/#mulde/N2`,
 `werkbank/#dreieck/Au/C`, `werkbank/#salz/NaCl`, `werkbank/#metall`,
-`werkbank/#formel/Al/O`, `werkbank/#quiz`. Das Infofeld des Periodensystems verlinkt jedes
+`werkbank/#formel/Al/O`, `werkbank/#quiz`, `werkbank/#ethanol`,
+`werkbank/#benzol/lewis` (Darstellungen: `kalotten`, `staebchen`, `lewis`). Das Infofeld des Periodensystems verlinkt jedes
 Element mit „Wie bindet …?“.
 
 ## Schnellstart
@@ -259,6 +271,7 @@ npm run dev         # Entwicklungsserver auf http://localhost:3001
 | `npm run data:spectra` | Spektrallinien neu holen (siehe unten) |
 | `npm run data:isotopes` | Isotope neu holen (siehe unten) |
 | `npm run data:origins` | Herkunft der Elemente neu holen (siehe unten) |
+| `npm run data:molecules` | Moleküle der Galerie neu holen (siehe unten) |
 | `npm run to-games` | Prüfen, bauen und in die Spielesammlung kopieren (siehe unten) |
 
 Vor einem Commit sollten `lint`, `typecheck` und `test` grün sein.
@@ -292,12 +305,15 @@ src/
     morse.ts          Bindung als Mulde: Morse-Kurve und Schwingung aus Messwerten
     bornHaber.ts      Energietreppe von Salzen, Gitterenergie aus Messwerten
     ions.ts           Ionenladung aus der Gruppe, Salzformel und Name
+    molecules.ts      Die 50 Moleküle der Galerie: Namen, Texte, geprüfte Korrekturen
+    structure.ts      Summenformel, molare Masse, Lewis-Formel in zwei Schreibweisen
   werkbank/
     WerkbankApp.tsx   Kopf, Szenen, Tiefe, Adressen
     state.ts          Zustand und Adressen der Werkbank
     texts.ts          Texte in zwei Tiefen
     check.ts          Aufgaben zum Prüfen und das Quiz zu Kapitel 1 und 2
     tourSteps.ts      Die Tour durch beide Kapitel
+    gallery/          Galerie: 3D-Moleküle, Lewis-Formel als SVG, Steckbrief, Suche
     scenes/           Tauziehen, Mulde, Dreieck, Salz, Metall, Formeln
   data/
     elements.json     Die 118 Elemente (erzeugt von scripts/fetch-elements.py)
@@ -361,6 +377,7 @@ scripts/
   fetch-spectra.py    Spektrallinien von NIST holen
   fetch-isotopes.py   Isotope von der IAEA holen
   fetch-origins.py    Herkunft der Elemente aus der Commons-Grafik lesen
+  fetch-molecules.py  Moleküle der Galerie von PubChem holen
   to-games.sh         Build in die Spielesammlung kopieren
 ```
 
@@ -387,9 +404,17 @@ Sonnensystem.
 `public/images/elements/`. `npm run data:spectra` holt die Spektrallinien und
 schreibt `src/data/spectra.json`, `npm run data:isotopes` die Isotope nach
 `src/data/isotopes.json`, `npm run data:origins` die Herkunft nach
-`src/data/origins.json`. Die Rohantworten liegen in `scripts/.cache/`,
+`src/data/origins.json`, `npm run data:molecules` die Moleküle der Galerie
+nach `src/data/molecules.json`. Die Rohantworten liegen in `scripts/.cache/`,
 das nicht im Repo ist. Zum erneuten Holen den Ordner löschen.
 
+- **Moleküle der Galerie:** [PubChem](https://pubchem.ncbi.nlm.nih.gov/):
+  3D-Konformere mit Teilladungen nach MMFF94, 2D-Zeichnungen für die
+  Lewis-Formel. Wasserstoff hat dort kein 3D-Konformer; er wird mit der
+  Bindungslänge von NIST gebaut. Schmelz- und Siedepunkte sind der Median der
+  Angaben in PubChem. Wo der Median Lösungen, Salze oder Zersetzung mitzählt,
+  korrigiert `src/chemistry/molecules.ts` den Wert und sagt, warum (16 Fälle,
+  etwa Kohlenstoffdioxid und Koffein, die sublimieren).
 - **Eigenschaften:** [PubChem Periodic Table](https://pubchem.ncbi.nlm.nih.gov/periodic-table/)
   (NIH/NLM), unverändert übernommen. Die Werte schwerer Elemente sind oft
   berechnet. PubChem kennzeichnet sie, das Infofeld weist darauf hin.

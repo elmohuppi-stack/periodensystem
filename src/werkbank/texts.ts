@@ -49,7 +49,7 @@ export const CHAPTERS: readonly Chapter[] = [
   },
 ];
 
-export const SCENE_TEXT: Record<Exclude<SceneId, 'quiz'>, SceneText> = {
+export const SCENE_TEXT: Record<Exclude<SceneId, 'quiz' | 'galerie'>, SceneText> = {
   bindung: {
     leitfrage: 'Wem gehören die Elektronen einer Bindung?',
     predict: {

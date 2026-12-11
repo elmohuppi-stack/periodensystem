@@ -25,13 +25,15 @@ Dieser Plan wächst in Stufen.
 | 1 | Lehrbücher gesichtet, Ideen gesammelt, Phasen grob | fertig (Dezember 2026) |
 | 2 | Zielgruppe entschieden. Lernweg, Fehlvorstellungen, Übungen, Kapitelplan, erste Phasen im Detail | fertig (Dezember 2026) |
 | 2.1 | Durchsicht: fachliche Fehler behoben, Bindung vor Galerie, Bauen in 2D, Lücken im Stoff, Voraussetzungen je Kapitel, Kürzel und Vorrang je Idee, Rückmeldung und fachliche Durchsicht eingeplant | fertig (Dezember 2026), diese Fassung |
-| 3 | Phase C im Detail: Regeln der Werkbank, Konventionen der Lewis-Formeln, Liste der Aufgaben | offen |
+| 3 | Phase C im Detail: Regeln der Werkbank, Konventionen der Lewis-Formeln, Liste der Aufgaben | begonnen: Lewis-Formeln entschieden (Dezember 2026) |
 | 4 | Liste der Reaktionen und Mechanismen mit Quellen | offen |
 | 5 | Phasen D bis J im Detail, jeweils vor Baubeginn | offen |
 
 Umgesetzt: Phase A1 und A2 (Dezember 2026), live unter
-`games.elmarhepp.de/games/periodensystem/werkbank/`. Offen in Phase A: die
-fachliche Durchsicht und die Rückmeldung von Schülern (Abschnitt 7).
+`games.elmarhepp.de/games/periodensystem/werkbank/`, und Phase B, die Galerie
+(Dezember 2026). Offen in Phase A: die fachliche Durchsicht und die
+Rückmeldung von Schülern (Abschnitt 7). Von Stufe 3 steht die Schreibweise der
+Lewis-Formeln fest.
 
 Entschieden:
 - **Zielgruppe:** Schüler und Studienanfänger (Dezember 2026).
@@ -44,6 +46,8 @@ Entschieden:
   Abschnitt 7 (Dezember 2026).
 - **Lehrplan:** am Klett-Gesamtband ausgerichtet, nicht auf ein Bundesland
   zugeschnitten (Dezember 2026).
+- **Lewis-Formeln:** beide Schreibweisen gleichwertig mit Umschalter,
+  voreingestellt mit Formalladungen, siehe 6.2 (Dezember 2026).
 
 Noch zu entscheiden: siehe Abschnitt 9.
 
@@ -542,8 +546,9 @@ Aufrufe.
 | Bindungsenthalpien | OpenStax Chemistry 2e, Abschnitt 7.5 (nur Zahlen, mit Quellenangabe) | geprüft (Dezember 2026) |
 | Bindungslängen und Schwingungen zweiatomiger Moleküle | NIST Chemistry WebBook (Huber und Herzberg) | geprüft (Dezember 2026) |
 | Treppe für Kochsalz | NIST Chemistry WebBook: Bildungsenthalpien von Na(g), Cl(g) und NaCl(s), Ionisierungsenergie von Na, Elektronenaffinität von Cl | geprüft (Dezember 2026) |
-| 3D-Strukturen von rund 200 Molekülen | PubChem (3D-Konformere, mit Teilladungen) | Abruf und Nutzungsregeln in Phase B prüfen |
-| Deutsche Namen der Moleküle | Selbst gepflegt, siehe 6.2. PubChem liefert nur englische | offen |
+| 3D-Strukturen von rund 200 Molekülen | PubChem (3D-Konformere, mit Teilladungen nach MMFF94; 2D-Zeichnungen für die Lewis-Formel). Abruf per Skript, höchstens fünf Anfragen je Sekunde; PubChem stellt die Daten ohne Einschränkung bereit | 50 geholt (Dezember 2026), `scripts/fetch-molecules.py` |
+| Deutsche Namen der Moleküle | Selbst gepflegt, siehe 6.2. PubChem liefert nur englische | 50 fertig (Dezember 2026) |
+| Schmelz- und Siedepunkte der Moleküle | PubChem, Median der Angaben. Der Median mischt manchmal Lösungen, Salze oder Zersetzung hinein: 16 Werte von Hand korrigiert, jeder mit Begründung im Code | geprüft (Dezember 2026) |
 | Kristallstrukturen | Aus Elementarzellen selbst erzeugt (wenige Zahlen je Gitter) | machbar ohne Quelle |
 | pKₛ-Werte, Standardpotenziale | Quelle in Phase G festlegen | offen |
 | Texte | Selbst geschrieben | – |
@@ -557,7 +562,16 @@ nennen die andere Schreibweise dazu.
 - **Lewis-Formeln mit Formalladungen oder erweitertem Oktett:** Ozon,
   Salpetersäure, Schwefelsäure und Phosphorsäure stehen schon in der ersten
   Galerie. Schulbücher zeichnen H₂SO₄ mit Doppelbindungen am Schwefel oder
-  mit Einfachbindungen und Ladungen. Entscheidung in Stufe 3, vor Phase B.
+  mit Einfachbindungen und Ladungen. **Entschieden (Dezember 2026):** beide
+  gleichwertig mit Umschalter, voreingestellt mit Formalladungen (Oktettregel
+  streng; fachlich näher an der Wirklichkeit, weil d-Orbitale kaum zur
+  Bindung beitragen). Der Schalter erscheint nur, wo sich beide unterscheiden
+  (in der Galerie: H₂SO₄, H₃PO₄, SO₂); ein Satz nennt jeweils die andere
+  Schreibweise. Atome der zweiten Periode halten das Oktett in beiden.
+  PubChem selbst mischt (H₂SO₄ mit S=O, HNO₃ mit Ladungen), darum rechnet
+  `src/chemistry/structure.ts` jede Formel erst in die strenge Form um.
+- **Freie Elektronenpaare:** als Striche am Atom, wie in der deutschen
+  Valenzstrichformel, nicht als Punktpaare.
 - **Mesomerie:** Grenzformeln mit Doppelpfeil, dazu die Wolke, die zeigt,
   dass es nur eine Form gibt.
 - **Namen:** die Nomenklatur der aktuellen Schulbücher (Propan-2-ol statt
@@ -587,7 +601,13 @@ Zusätzlich zum bestehenden Aufbau:
   Bedarf geladen. Ungeprüft sind noch, ob die JavaScript-Fassung 3D-Koordinaten
   erzeugen kann und wie groß sie ist. Das klärt ein kurzer Versuch in Phase B,
   bevor wir uns festlegen. Die Alternative RDKit ist mächtiger, aber mehrere
-  MB groß.
+  MB groß. **Versuch (Dezember 2026), bestanden:** Fassung 9.26, BSD-3.
+  Gleiche Moleküle bekommen denselben Schlüssel (CCO und OCC), Ethanol und
+  Dimethylether verschiedene. Der Konformer-Generator mit MMFF94 baut
+  3D-Koordinaten für Ethanol, Wasser, Benzol und Koffein in 1 bis 70 ms; ein
+  fünfbindiger Kohlenstoff wird abgelehnt („atom valence exceeded“). Größe:
+  1,1 MB (342 KB gzip) plus 1,35 MB Ressourcen für Torsionen und Kraftfeld.
+  Also nur in Phase C und nur bei Bedarf laden.
 - **Erkennung:** Nur Moleküle aus unserer Galerie bekommen einen Namen.
   Alles andere heißt „unbekanntes Molekül“ mit Summenformel. Namen aus der
   Struktur zu erzeugen, ist ein eigenes Projekt.
@@ -717,6 +737,16 @@ Fertig, wenn:
 
 ### 7.2 Phase B im Detail: Galerie
 
+**Umgesetzt (Dezember 2026).** Die drei Vorab-Prüfungen sind erledigt
+(PubChem und OpenChemLib siehe 6.1 und 6.3, Konventionen siehe 6.2). Die
+Galerie lädt als eigenes Stück nach (20 KB gzip mit allen 50 Molekülen), das
+Periodensystem ist nicht größer geworden. Die räumlichen Strukturen werden in
+ihre Hauptachsen gedreht, damit man die größte Fläche sieht (Benzol liegt
+flach). Atome tragen auf Wunsch ihr Symbol. Gezeigte Stereoformen:
+L-Milchsäure, (−)-Menthol, (S)-Nikotin, β-D-Glucose, L-Alanin; der
+Steckbrief sagt es. Nicht umgesetzt: der weiche Übergang von 3D in die flache
+Lewis-Formel ist eine Überblendung, keine Verwandlung der Atome.
+
 **Was man danach kann:** ein Molekül aus einer Liste wählen, drehen, in vier
 Darstellungen ansehen und seinen Steckbrief lesen.
 
@@ -779,6 +809,9 @@ gibt?
 | Bindungslängen und Schwingungen von H₂, HF, HCl, Cl₂, O₂, N₂ | NIST Chemistry WebBook, Konstanten zweiatomiger Moleküle (Huber und Herzberg) |
 | ΔfH° Na(g) 107,5; Cl(g) 121,301; NaCl(s) −411,12 kJ/mol | NIST Chemistry WebBook (CODATA bzw. Chase 1998) |
 | Ionisierungsenergie Na 5,13908 eV; Elektronenaffinität Cl 3,6131 eV | NIST Chemistry WebBook |
+| Strukturen, Teilladungen, Schmelz- und Siedepunkte der 50 Moleküle der Galerie | PubChem; Korrekturen mit Begründung in `src/chemistry/molecules.ts` |
+| Schmelzpunkt L-Milchsäure 53 °C (PubChem nennt nur den des Gemischs, 16,8 °C) | Merck/Sigma-Aldrich, Apollo Scientific |
+| Van-der-Waals-Radien der Kalotten | Bondi (1964) |
 
 ---
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bondVerdict } from '../chemistry/bonding';
+import { MOLECULES } from '../chemistry/molecules';
 import { DIATOMICS } from '../chemistry/morse';
 import { elements } from '../data/elements';
 import {
@@ -14,7 +15,8 @@ import {
   triangleCheck,
   wellCheck,
 } from './check';
-import { DEFAULT_ROUTE, parseHash, type Route, routeToHash } from './state';
+import { searchMolecules } from './gallery/Galerie';
+import { DEFAULT_ROUTE, parseHash, type Route, routeToHash, SCENES } from './state';
 import {
   ladderText,
   pairExplanation,
@@ -179,5 +181,44 @@ describe('Kapitel 2', () => {
       const route = { ...DEFAULT_ROUTE, ...step.route };
       expect(parseHash(routeToHash(route), route)).toEqual(route);
     }
+  });
+});
+
+describe('Galerie', () => {
+  it('liest Moleküle direkt und mit Darstellung', () => {
+    expect(parseHash('#ethanol')).toMatchObject({
+      scene: 'galerie',
+      gallery: 'ethanol',
+      view: 'kugelstab',
+    });
+    expect(parseHash('#ethanol/kalotten')).toMatchObject({ gallery: 'ethanol', view: 'kalotten' });
+    expect(parseHash('#galerie')).toMatchObject({ scene: 'galerie', gallery: 'ethanol' });
+    expect(parseHash('#galerie/benzol/lewis')).toMatchObject({ gallery: 'benzol', view: 'lewis' });
+    expect(parseHash('#galerie/staebchen')).toMatchObject({
+      gallery: 'ethanol',
+      view: 'staebchen',
+    });
+    expect(parseHash('#ethanol/quatsch').view).toBe('kugelstab');
+  });
+
+  it('schreibt die Adresse zurück', () => {
+    for (const hash of ['#ethanol', '#benzol/lewis', '#koffein/kalotten']) {
+      expect(routeToHash(parseHash(hash))).toBe(hash);
+    }
+  });
+
+  it('kein Molekül heißt wie eine Szene', () => {
+    for (const m of MOLECULES) expect(SCENES.map((s) => s.id)).not.toContain(m.id);
+  });
+
+  it('findet Moleküle über Name, Trivialname und Summenformel', () => {
+    const ids = (q: string) => searchMolecules(q).map((m) => m.id);
+    expect(ids('Ethansäure')).toEqual(['essigsaeure']);
+    expect(ids('essig')).toContain('essigsaeureethylester');
+    expect(ids('C2H6O')).toEqual(['ethanol']);
+    expect(ids('C₄H₁₀')).toEqual(['butan', 'isobutan']);
+    expect(ids('H2SO4')).toEqual(['schwefelsaeure']);
+    expect(ids('Traubenzucker')).toEqual(['glucose']);
+    expect(ids('')).toHaveLength(50);
   });
 });

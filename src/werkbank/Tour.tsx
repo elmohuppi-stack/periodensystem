@@ -13,6 +13,8 @@ export function goToTourStep(index: number) {
     molecule: s.molecule,
     salt: s.salt,
     ions: s.ions,
+    gallery: s.gallery,
+    view: s.view,
     ...step.route,
   });
   if (step.ladderStep !== undefined) s.setLadderStep(step.ladderStep);
