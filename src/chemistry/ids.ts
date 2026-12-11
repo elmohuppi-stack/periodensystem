@@ -114,3 +114,33 @@ export const WEIGH_IDS: readonly string[] = [
   'gold',
   'kohlenstoff',
 ];
+
+/** Reaktionen am Reaktionstisch mit Energiekonto (Kapitel 8) */
+export const KONTO_REACTION_IDS: readonly string[] = [
+  'knallgas',
+  'chlorwasserstoff',
+  'ammoniak',
+  'hydrierung',
+  'elektrolyse',
+  'methan',
+  'propan',
+  'kohlenmonoxid',
+];
+
+/** Reaktionen am Berg und die Katalysatoren für Wasserstoffperoxid */
+export const HILL_REACTION_IDS: readonly string[] = [
+  'wasserstoffperoxid',
+  'knallgas',
+  'methan',
+  'stickstoffmonoxid',
+];
+export const CATALYST_IDS = ['ohne', 'iodid', 'katalase'] as const;
+export type CatalystId = (typeof CATALYST_IDS)[number];
+
+/** Salze der Kühlkompresse */
+export const SOLUTE_IDS: readonly string[] = [
+  'ammoniumnitrat',
+  'calciumchlorid',
+  'kochsalz',
+  'natriumhydroxid',
+];

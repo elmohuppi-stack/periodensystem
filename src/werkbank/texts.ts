@@ -71,15 +71,25 @@ export const CHAPTERS: readonly Chapter[] = [
     keywords:
       'Stoffmenge, Mol, molare Masse, Avogadro-Konstante, Teilchenzahl, Konzentration, Reaktionsgleichung, Koeffizient, Gesetz von der Erhaltung der Masse',
   },
+  {
+    number: 8,
+    title: 'Energie',
+    question: 'Woher kommt die Wärme einer Reaktion?',
+    needs: 'Bindungsenthalpie (Kapitel 1), Reaktionsgleichungen (Kapitel 7)',
+    keywords:
+      'Reaktionsenthalpie, exotherm, endotherm, Bindungsenthalpie, Energiediagramm, Aktivierungsenergie, Katalysator, Enzym, Lösungsenthalpie, Entropie, freie Enthalpie, Gibbs-Helmholtz-Gleichung',
+  },
 ];
 
 /** Szenen der Kapitel 3 und 4: Ihre Texte laden mit den Szenen (texts34.ts) */
 export type LateScene = 'bauen' | 'aufgaben' | 'trainer' | 'ballons' | 'pfeile' | 'flaeche';
 /** Szenen von Kapitel 7, Texte in texts7.ts */
 export type Scene7 = 'molwaage' | 'gleichung';
+/** Szenen von Kapitel 8, Texte in texts8.ts */
+export type Scene8 = 'reaktion' | 'berg' | 'kuehlkompresse';
 
 export const SCENE_TEXT: Record<
-  Exclude<SceneId, 'quiz' | 'quiz2' | 'quiz3' | 'galerie' | LateScene | Scene7>,
+  Exclude<SceneId, 'quiz' | 'quiz2' | 'quiz3' | 'quiz4' | 'galerie' | LateScene | Scene7 | Scene8>,
   SceneText
 > = {
   bindung: {

@@ -295,6 +295,24 @@ Kapitel 7 „Rechnen“:
 
 Dazu die Tour „Wie viele Teilchen sind das?“ und ein Quiz zu Kapitel 7.
 
+Kapitel 8 „Energie“:
+
+- **Reaktionstisch und Energiekonto:** Acht Reaktionen in 3D. „Zünden“ löst
+  die Bindungen nacheinander, die Atome fliegen zu ihren Plätzen in den
+  Produkten, neue Bindungen entstehen. Darunter das Konto aus mittleren
+  Bindungsenthalpien: Brechen kostet, Knüpfen bringt. Am Ende steht das Konto
+  neben dem gemessenen Wert; bei Verbrennungen liegt es daneben, und die
+  Szene sagt, warum.
+- **Der Berg dazwischen:** Das Energieprofil als Weg über einen Pass. Bei
+  Wasserstoffperoxid mit Zahlen, ohne Katalysator, mit Iodid und mit dem Enzym
+  Katalase; in der Vertiefung Arrhenius und die Temperatur.
+- **Kühlkompresse:** Vier Salze lösen sich in Wasser, das Thermometer zeigt
+  warm oder kalt. Daneben die zwei Kräfte Wärme und Unordnung; in der
+  Vertiefung ΔG = ΔH − TΔS und die Temperatur, bei der es kippt.
+
+Dazu die Tour „Woher kommt die Wärme einer Reaktion?“ und ein Quiz zu
+Kapitel 8.
+
 Adressen: `werkbank/#bindung/Na/Cl`, `werkbank/#mulde/N2`,
 `werkbank/#dreieck/Au/C`, `werkbank/#salz/NaCl`, `werkbank/#metall`,
 `werkbank/#formel/Al/O`, `werkbank/#quiz`, `werkbank/#ethanol`,
@@ -303,7 +321,10 @@ Adressen: `werkbank/#bindung/Na/Cl`, `werkbank/#mulde/N2`,
 `werkbank/#trainer/schwefeldioxid`, `werkbank/#ballons/2/2` (Bindungen, freie
 Paare), `werkbank/#pfeile/tetrachlormethan`, `werkbank/#flaeche/wasser`,
 `werkbank/#quiz2`, `werkbank/#molwaage/wasser/saccharose/masse` (Modi:
-`masse`, `stoffmenge`), `werkbank/#gleichung/methan`, `werkbank/#quiz3`. Das Infofeld des Periodensystems verlinkt jedes
+`masse`, `stoffmenge`), `werkbank/#gleichung/methan`, `werkbank/#quiz3`,
+`werkbank/#reaktion/methan`, `werkbank/#berg/wasserstoffperoxid/iodid`
+(Katalysatoren: `ohne`, `iodid`, `katalase`),
+`werkbank/#kuehlkompresse/ammoniumnitrat`, `werkbank/#quiz4`. Das Infofeld des Periodensystems verlinkt jedes
 Element mit „Wie bindet …?“. Die untere Leiste des Periodensystems führt mit
 „Werkbank“ zur Startseite der Werkbank.
 
@@ -375,6 +396,7 @@ src/
     stoich.ts         Formeln lesen, molare Masse, Teilchenzahl, Gleichungen ausgleichen
     reactions.ts      Reaktionen mit Bildungsenthalpien und Entropien aus CODATA und NIST
     weigh.ts          Die Stoffe der Mol-Waage
+    energy.ts         Bindungsenthalpien, Energiekonto, Berg (Arrhenius), Lösen von Salzen (ΔG)
     ids.ts            Nur die Kennungen von Aufgaben, Teilchen und Reaktionen, für die Adressen
   werkbank/
     WerkbankApp.tsx   Kopf, Szenen, Tiefe, Adressen
@@ -385,13 +407,18 @@ src/
     check2.ts         Aufgaben zum Prüfen und das Quiz zu Kapitel 3 und 4
     texts7.ts         Texte der Szenen in Kapitel 7
     check7.ts         Aufgaben zum Prüfen und das Quiz zu Kapitel 7
+    texts8.ts         Texte der Szenen in Kapitel 8
+    check8.ts         Aufgaben zum Prüfen und das Quiz zu Kapitel 8
+    numbers.ts        Große Zahlen und Faktoren in deutscher Schreibweise
+    useNarrow.ts      Schmaler Bildschirm: Bilder mit größerer Schrift
     tourMeta.ts       Titel und Kapitel der Touren
-    tourSteps.ts      Die Schritte der vier Touren, laden beim Start einer Tour
+    tourSteps.ts      Die Schritte der fünf Touren, laden beim Start einer Tour
     gallery/          Galerie: 3D-Moleküle, Lewis-Formel als SVG, Steckbrief, Suche
     builder/          Bauen und Aufgaben: Zeichenfläche, Werkzeuge, Web Worker mit OpenChemLib
     trainer/          Lewis-Formel-Trainer
     shape/            Luftballons, Pfeile, Ladungsfläche
     rechnen/          Mol-Waage, Gleichungen ausgleichen, Quiz zu Kapitel 7
+    energie/          Reaktionstisch mit Energiekonto, Berg, Kühlkompresse, Quiz zu Kapitel 8
     scenes/           Tauziehen, Mulde, Dreieck, Salz, Metall, Formeln
   data/
     elements.json     Die 118 Elemente (erzeugt von scripts/fetch-elements.py)

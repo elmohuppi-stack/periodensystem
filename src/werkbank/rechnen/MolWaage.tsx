@@ -4,7 +4,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { create } from 'zustand';
-import { AVOGADRO, formulaText, molarMassOf, powerText, scientific } from '../../chemistry/stoich';
+import { AVOGADRO, formulaText, molarMassOf } from '../../chemistry/stoich';
 import {
   KIND_LABEL,
   WEIGH_SUBSTANCES,
@@ -13,10 +13,12 @@ import {
 } from '../../chemistry/weigh';
 import { elements } from '../../data/elements';
 import { weighCheck } from '../check7';
+import { bigNumber } from '../numbers';
 import { CheckStep, PredictStep, TryStep, UnderstandStep } from '../Steps';
 import { useWerkbank, type WeighMode } from '../state';
 import { SCENE_TEXT_7 } from '../texts7';
 import { chip, chipActive } from '../ui';
+import { useNarrow } from '../useNarrow';
 
 const massOf = (symbol: string) => elements.find((e) => e.symbol === symbol)?.mass ?? 0;
 
@@ -37,13 +39,6 @@ export const useAmounts = create<Amounts>((set) => ({
 
 const de = (n: number, digits = 2) =>
   n.toLocaleString('de-DE', { maximumFractionDigits: digits, minimumFractionDigits: 0 });
-
-/** „6,02 · 10²³“ */
-export function bigNumber(x: number, digits = 2): string {
-  const { mantissa, exponent } = scientific(x, digits);
-  if (exponent < 4 && exponent > -3) return de(x, 3);
-  return `${mantissa.toLocaleString('de-DE', { minimumFractionDigits: digits, maximumFractionDigits: digits })} · ${powerText(exponent)}`;
-}
 
 export interface Pan {
   substance: WeighSubstance;
@@ -119,21 +114,6 @@ function dotPositions(n: number, seed: number): [number, number][] {
 }
 
 const MAX_DOTS = 60;
-
-/** Schmaler Bildschirm: größere Schrift im Bild, kürzerer Balken */
-function useNarrow(): boolean {
-  const query = '(max-width: 640px)';
-  const [narrow, setNarrow] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia(query).matches,
-  );
-  useEffect(() => {
-    const m = window.matchMedia(query);
-    const on = () => setNarrow(m.matches);
-    m.addEventListener('change', on);
-    return () => m.removeEventListener('change', on);
-  }, []);
-  return narrow;
-}
 
 function PanView({
   x,

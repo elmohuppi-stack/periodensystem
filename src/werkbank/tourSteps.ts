@@ -1,7 +1,8 @@
 /**
  * Die Touren: „Warum halten Atome zusammen?“ durch Kapitel 1 und 2, „Wie liest und schreibt
  * man ein Molekül?“ durch Kapitel 3, „Warum ist Wasser gewinkelt?“ durch Kapitel 4 und „Wie
- * viele Teilchen sind das?“ durch Kapitel 7. Jeder
+ * viele Teilchen sind das?“ durch Kapitel 7 und „Woher kommt die Wärme einer Reaktion?“ durch
+ * Kapitel 8. Jeder
  * Schritt beginnt mit einer Frage zum Vermuten; die Antwort erscheint erst auf Wunsch.
  */
 import type { ChapterNumber, Route, TourId } from './state';
@@ -258,6 +259,68 @@ const RECHNEN: readonly TourStep[] = [
   },
 ];
 
+const ENERGIE: readonly TourStep[] = [
+  {
+    title: 'Brechen kostet',
+    question:
+      'Wasserstoff verbrennt mit Sauerstoff. Zuerst brechen alle Bindungen. Steigt oder fällt der Balken dabei?',
+    answer:
+      'Er steigt: Bindungen zu brechen kostet immer Energie, hier 1370 kJ/mol. Erst wenn die O–H-Bindungen entstehen, wird Energie frei, 1856 kJ/mol. Unterm Strich −486: Es wird warm.',
+    route: { scene: 'reaktion', konto: 'knallgas' },
+  },
+  {
+    title: 'Rückwärts',
+    question: 'Jetzt wird Wasser in Wasserstoff und Sauerstoff zerlegt. Was zeigt das Konto?',
+    answer:
+      'Genau dieselben Bindungen, nur andersherum: +486 kJ/mol. Was das Verbrennen bringt, kostet das Zerlegen. Bei der Elektrolyse liefert der Strom diese Energie.',
+    route: { scene: 'reaktion', konto: 'elektrolyse' },
+  },
+  {
+    title: 'Eine Schätzung',
+    question: 'Erdgas verbrennt. Trifft das Konto den gemessenen Wert?',
+    answer:
+      'Nein: −682 statt −802 kJ/mol. Die Tabelle hat Mittelwerte. Die C=O-Bindungen in CO₂ sind viel stärker als der Mittelwert. Das Konto erklärt, woher die Wärme kommt; genau messen muss man trotzdem.',
+    route: { scene: 'reaktion', konto: 'methan' },
+  },
+  {
+    title: 'Der Berg',
+    question: 'Knallgas gibt viel Wärme ab. Warum steht ein Gemisch trotzdem ruhig da?',
+    answer:
+      'Vor dem Ziel liegt ein Berg: Die alten Bindungen müssen sich erst lockern. Ein Funke bringt die ersten Teilchen hinüber, ihre Wärme dann alle anderen. Exotherm heißt nicht schnell.',
+    route: { scene: 'berg', hill: 'knallgas' },
+  },
+  {
+    title: 'Ein langsamer Zerfall',
+    question:
+      'Wasserstoffperoxid aus der Apotheke zerfällt in Wasser und Sauerstoff, aber kaum merklich. Wie hoch ist der Berg?',
+    answer:
+      'Rund 75 kJ/mol. Bei Raumtemperatur hat nur ein winziger Teil der Teilchen so viel Energie. Darum hält die Flasche monatelang.',
+    route: { scene: 'berg', hill: 'wasserstoffperoxid', catalyst: 'ohne' },
+  },
+  {
+    title: 'Ein Enzym',
+    question: 'Ein Stück Kartoffel in das Peroxid, und es schäumt. Was ist am Berg anders?',
+    answer:
+      'Das Enzym Katalase senkt den Pass auf rund 8 kJ/mol. Start und Ziel bleiben gleich, also auch die Wärme. Nur der Weg ist leichter, und die Reaktion läuft viele Milliarden Mal so schnell.',
+    route: { scene: 'berg', hill: 'wasserstoffperoxid', catalyst: 'katalase' },
+  },
+  {
+    title: 'Kalt von selbst',
+    question:
+      'In der Kühlkompresse löst sich Ammoniumnitrat und schluckt dabei Wärme. Wie kann das von selbst gehen?',
+    answer:
+      'Die Ionen verteilen sich im Wasser, die Unordnung wächst stark. Dieser Zug (TΔS ≈ 32 kJ/mol) ist größer als die Wärme, die das Lösen kostet (28 kJ/mol). ΔG ist negativ.',
+    route: { scene: 'kuehlkompresse', solute: 'ammoniumnitrat' },
+  },
+  {
+    title: 'Und warm',
+    question: 'Calciumchlorid löst sich ebenfalls. Wird es warm oder kalt?',
+    answer:
+      'Warm, deutlich: ΔH = −81 kJ/mol. Die Unordnung nimmt hier sogar ab, aber die Wärme zieht viel stärker. Darum taut Calciumchlorid Eis besonders gut.',
+    route: { scene: 'kuehlkompresse', solute: 'calciumchlorid' },
+  },
+];
+
 export interface Tour extends TourMeta {
   steps: readonly TourStep[];
 }
@@ -267,6 +330,7 @@ const STEPS: Record<TourId, readonly TourStep[]> = {
   molekuele: MOLEKUELE,
   gestalt: GESTALT,
   rechnen: RECHNEN,
+  energie: ENERGIE,
 };
 
 export const TOURS: readonly Tour[] = TOUR_META.map((meta) => ({ ...meta, steps: STEPS[meta.id] }));

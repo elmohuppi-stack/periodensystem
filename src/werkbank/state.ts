@@ -4,12 +4,23 @@
  * `#formel/Al/O` oder `#quiz`. Die Galerie: `#galerie`, `#ethanol` oder `#ethanol/kalotten`.
  * Kapitel 3 und 4: `#bauen/CCO`, `#aufgaben/wasser`, `#trainer/so2`, `#ballons/2/2`,
  * `#pfeile/wasser`, `#flaeche/wasser`, `#quiz2`. Kapitel 7: `#molwaage/wasser/saccharose/masse`,
- * `#gleichung/methan`, `#quiz3`.
+ * `#gleichung/methan`, `#quiz3`. Kapitel 8: `#reaktion/methan`, `#berg/wasserstoffperoxid/iodid`,
+ * `#kuehlkompresse/ammoniumnitrat`, `#quiz4`.
  */
 import { create } from 'zustand';
 import { defaultPartner } from '../chemistry/bonding';
 import { type Salt, saltById } from '../chemistry/bornHaber';
-import { PARTICLE_IDS, REACTION_IDS, TASK_IDS, WEIGH_IDS } from '../chemistry/ids';
+import {
+  CATALYST_IDS,
+  type CatalystId,
+  HILL_REACTION_IDS,
+  KONTO_REACTION_IDS,
+  PARTICLE_IDS,
+  REACTION_IDS,
+  SOLUTE_IDS,
+  TASK_IDS,
+  WEIGH_IDS,
+} from '../chemistry/ids';
 import { ANIONS, CATIONS } from '../chemistry/ions';
 import {
   DEFAULT_GALLERY_MOLECULE,
@@ -38,7 +49,11 @@ export type SceneId =
   | 'quiz2'
   | 'molwaage'
   | 'gleichung'
-  | 'quiz3';
+  | 'quiz3'
+  | 'reaktion'
+  | 'berg'
+  | 'kuehlkompresse'
+  | 'quiz4';
 
 /** Die vier Darstellungen der Galerie */
 export type MoleculeView = 'kugelstab' | 'kalotten' | 'staebchen' | 'lewis';
@@ -70,7 +85,7 @@ export interface SceneInfo {
 }
 
 /** Die Nummern folgen dem Kapitelplan; 5 und 6 kommen mit den Phasen D und E */
-export type ChapterNumber = 1 | 2 | 3 | 4 | 7;
+export type ChapterNumber = 1 | 2 | 3 | 4 | 7 | 8;
 
 export const SCENES: readonly SceneInfo[] = [
   { id: 'bindung', code: 'BI1', title: 'Tauziehen um Elektronen', short: 'Tauziehen', chapter: 1 },
@@ -103,19 +118,36 @@ export const SCENES: readonly SceneInfo[] = [
     chapter: 7,
   },
   { id: 'quiz3', code: 'BU1', title: 'Quiz zu Kapitel 7', short: 'Quiz', chapter: null },
+  {
+    id: 'reaktion',
+    code: 'RE1–RE2',
+    title: 'Reaktionstisch und Energiekonto',
+    short: 'Energiekonto',
+    chapter: 8,
+  },
+  { id: 'berg', code: 'RE3', title: 'Der Berg dazwischen', short: 'Berg', chapter: 8 },
+  {
+    id: 'kuehlkompresse',
+    code: 'RE6',
+    title: 'Die Kühlkompresse',
+    short: 'Kühlkompresse',
+    chapter: 8,
+  },
+  { id: 'quiz4', code: 'BU1', title: 'Quiz zu Kapitel 8', short: 'Quiz', chapter: null },
 ];
 
-export type QuizId = 'quiz' | 'quiz2' | 'quiz3';
+export type QuizId = 'quiz' | 'quiz2' | 'quiz3' | 'quiz4';
 
 /** Zu welchen Kapiteln die beiden Quizze gehören */
 export const QUIZ_CHAPTERS: Record<QuizId, readonly ChapterNumber[]> = {
   quiz: [1, 2],
   quiz2: [3, 4],
   quiz3: [7],
+  quiz4: [8],
 };
 
 export function isQuiz(scene: SceneId): scene is QuizId {
-  return scene === 'quiz' || scene === 'quiz2' || scene === 'quiz3';
+  return scene === 'quiz' || scene === 'quiz2' || scene === 'quiz3' || scene === 'quiz4';
 }
 
 /** Mol-Waage: beide Schalen gleich schwer oder mit gleich vielen Teilchen */
@@ -146,6 +178,13 @@ export interface Route {
   weighMode: WeighMode;
   /** Gleichung zum Ausgleichen */
   equation: string;
+  /** Reaktion am Reaktionstisch */
+  konto: string;
+  /** Reaktion am Berg und, für Wasserstoffperoxid, der Katalysator */
+  hill: string;
+  catalyst: CatalystId;
+  /** Salz der Kühlkompresse */
+  solute: string;
 }
 
 export const DEFAULT_ROUTE: Route = {
@@ -164,7 +203,18 @@ export const DEFAULT_ROUTE: Route = {
   weigh: ['wasser', 'saccharose'],
   weighMode: 'masse',
   equation: 'knallgas',
+  konto: 'knallgas',
+  hill: 'wasserstoffperoxid',
+  catalyst: 'ohne',
+  solute: 'ammoniumnitrat',
 };
+
+/** Nur die Felder der Adresse aus dem ganzen Zustand */
+export function currentRoute(state: Route): Route {
+  const route = {} as Record<keyof Route, unknown>;
+  for (const key of Object.keys(DEFAULT_ROUTE) as (keyof Route)[]) route[key] = state[key];
+  return route as Route;
+}
 
 /** Erlaubte Luftballons: zwei bis sechs Bereiche, mindestens ein Partner */
 export function validDomains(bonded: number, lone: number): boolean {
@@ -226,6 +276,24 @@ export function parseHash(hash: string, fallback: Route = DEFAULT_ROUTE): Route 
   if (scene === 'gleichung') {
     const equation = REACTION_IDS.find((id) => id === first?.toLowerCase());
     return { ...fallback, scene, equation: equation ?? fallback.equation };
+  }
+  if (scene === 'reaktion') {
+    const konto = KONTO_REACTION_IDS.find((id) => id === first?.toLowerCase());
+    return { ...fallback, scene, konto: konto ?? fallback.konto };
+  }
+  if (scene === 'berg') {
+    const hill = HILL_REACTION_IDS.find((id) => id === first?.toLowerCase());
+    const catalyst = CATALYST_IDS.find((id) => id === second?.toLowerCase());
+    return {
+      ...fallback,
+      scene,
+      hill: hill ?? fallback.hill,
+      catalyst: catalyst ?? (hill ? 'ohne' : fallback.catalyst),
+    };
+  }
+  if (scene === 'kuehlkompresse') {
+    const solute = SOLUTE_IDS.find((id) => id === first?.toLowerCase());
+    return { ...fallback, scene, solute: solute ?? fallback.solute };
   }
   if (scene === 'aufgaben') {
     const task = TASK_IDS.find((id) => id === first?.toLowerCase());
@@ -294,7 +362,16 @@ export function routeToHash(route: Route): string {
     case 'quiz':
     case 'quiz2':
     case 'quiz3':
+    case 'quiz4':
       return `#${route.scene}`;
+    case 'reaktion':
+      return `#reaktion/${route.konto}`;
+    case 'berg':
+      return route.hill === 'wasserstoffperoxid'
+        ? `#berg/${route.hill}/${route.catalyst}`
+        : `#berg/${route.hill}`;
+    case 'kuehlkompresse':
+      return `#kuehlkompresse/${route.solute}`;
     case 'molwaage':
       return `#molwaage/${route.weigh[0]}/${route.weigh[1]}/${route.weighMode}`;
     case 'gleichung':
@@ -385,10 +462,14 @@ interface WerkbankState extends Route {
   setWeigh: (weigh: readonly [string, string]) => void;
   setWeighMode: (mode: WeighMode) => void;
   setEquation: (equation: string) => void;
+  setKonto: (konto: string) => void;
+  setHill: (hill: string) => void;
+  setCatalyst: (catalyst: CatalystId) => void;
+  setSolute: (solute: string) => void;
 }
 
-/** Die Touren: Kapitel 1 und 2, Kapitel 3, Kapitel 4, Kapitel 7 */
-export type TourId = 'bindung' | 'molekuele' | 'gestalt' | 'rechnen';
+/** Die Touren: Kapitel 1 und 2, Kapitel 3, Kapitel 4, Kapitel 7, Kapitel 8 */
+export type TourId = 'bindung' | 'molekuele' | 'gestalt' | 'rechnen' | 'energie';
 
 export const useWerkbank = create<WerkbankState>((set) => ({
   ...parseHash(typeof window === 'undefined' ? '' : window.location.hash),
@@ -466,4 +547,8 @@ export const useWerkbank = create<WerkbankState>((set) => ({
   setWeigh: (weigh) => set({ weigh }),
   setWeighMode: (weighMode) => set({ weighMode }),
   setEquation: (equation) => set({ equation }),
+  setKonto: (konto) => set({ konto }),
+  setHill: (hill) => set({ hill }),
+  setCatalyst: (catalyst) => set({ catalyst }),
+  setSolute: (solute) => set({ solute }),
 }));

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { type TourId, useWerkbank } from './state';
+import { currentRoute, type TourId, useWerkbank } from './state';
 import { chip, chipActive } from './ui';
 
 type TourModule = typeof import('./tourSteps');
@@ -25,23 +25,7 @@ export function goToTourStep(id: TourId, index: number) {
   const step = tours.tourById(id).steps[index];
   if (!step) return;
   const s = useWerkbank.getState();
-  s.setRoute({
-    pair: s.pair,
-    molecule: s.molecule,
-    salt: s.salt,
-    ions: s.ions,
-    gallery: s.gallery,
-    view: s.view,
-    smiles: s.smiles,
-    task: s.task,
-    particle: s.particle,
-    domains: s.domains,
-    probe: s.probe,
-    weigh: s.weigh,
-    weighMode: s.weighMode,
-    equation: s.equation,
-    ...step.route,
-  });
+  s.setRoute({ ...currentRoute(s), ...step.route });
   if (step.ladderStep !== undefined) s.setLadderStep(step.ladderStep);
   s.setTour({ id, step: index });
 }

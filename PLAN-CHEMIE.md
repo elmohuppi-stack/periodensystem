@@ -35,8 +35,9 @@ Umgesetzt: Phase A1 und A2 (Dezember 2026), live unter
 Rückmeldung von Schülern (Abschnitt 7). Stufe 3 ist ausgearbeitet: Phase C
 steht in 7.3. Auf Wunsch wurde Phase C vor der Rückmeldung gebaut
 (Dezember 2026): C1 Bauen, C2 Üben und C3 Gestalt, mit Kapitel 4. Phase F
-(Reaktionen) ist in 7.4 ausgearbeitet; F1 Rechnen mit Kapitel 7 ist umgesetzt
-(Dezember 2026), als Nächstes F2 Energie.
+(Reaktionen) ist in 7.4 ausgearbeitet; F1 Rechnen mit Kapitel 7 und F2
+Energie mit Kapitel 8 sind umgesetzt (Dezember 2026), als Nächstes F3 Tempo
+und Gleichgewicht.
 
 Entschieden:
 - **Zielgruppe:** Schüler und Studienanfänger (Dezember 2026).
@@ -1054,7 +1055,30 @@ und `#quiz3`. Abweichungen vom Plan:
 
 **F2 – Energie (Kapitel 8):** RE1 Reaktionstisch, RE2 Energiekonto, RE3 Der
 Berg dazwischen, RE6 Kühlkompresse, Tour „Woher kommt die Wärme einer
-Reaktion?“.
+Reaktion?“. Umgesetzt (Dezember 2026), Adressen `#reaktion/<reaktion>`,
+`#berg/<reaktion>/<katalysator>`, `#kuehlkompresse/<salz>` und `#quiz4`.
+Abweichungen vom Plan:
+
+- Reaktionstisch und Energiekonto sind eine Szene; das Konto läuft als Kurve
+  unter dem 3D-Bild mit. Acht Reaktionen statt rund zehn, alle mit Molekülen
+  der Galerie.
+- Welches Atom wohin fliegt, legt nicht eine Hand fest, sondern der Code:
+  je Element die kürzesten Wege (getestet: jedes Atom genau einmal, gleiches
+  Symbol). Die Atome bleiben dieselben, nur der Weg ist gewählt.
+- Stickstoffmonoxid fehlt im Konto, weil OpenStax keinen Wert für N=O nennt;
+  dafür die Elektrolyse (siehe Tabelle unten).
+- Quelle für die Aktivierungsenergien von H₂O₂: LibreTexts, Kinetik 4.4
+  (75,3, 56,5 und 8,4 kJ/mol). Lehrbuchwerte ohne genannte Originalmessung;
+  die Szene sagt das. OpenStax 12.7 nennt keine Zahlen. Die anderen
+  Reaktionen am Berg zeigen den Pass nur als Form.
+- Die Kühlkompresse zeigt die zwei Kräfte als Balken (bremst, treibt an)
+  statt als Waagschalen; das Thermometer rechnet mit 100 g Wasser und ohne
+  Wärmeverlust.
+- Ein Quiz zu Kapitel 8 kommt schon mit F2; mit F3 wird es zum Quiz zu
+  Kapitel 8 und 9.
+- Das Hauptstück der Werkbank wächst um 2,6 kB auf 127,6 kB (Kapiteldaten,
+  Adressen), bleibt aber unter dem Stand vor F1 (129,1 kB). Alles andere lädt
+  mit den Szenen.
 
 **F3 – Tempo und Gleichgewicht (Kapitel 9):** RE4 Teilchenkasten, RE5
 Haber-Bosch, Tour „Warum hört eine Reaktion nicht einfach auf?“ und ein Quiz
@@ -1150,8 +1174,17 @@ Bindungsenthalpien von OpenStax (Tabelle 7.2) für Gase. Nachgerechnet:
 | H₂ + Cl₂ → 2 HCl | −185 | −184,6 |
 | N₂ + 3 H₂ → 2 NH₃ | −86 | −91,9 |
 | C₂H₄ + H₂ → C₂H₆ | −128 | −136,5 |
-| N₂ + O₂ → 2 NO | +230 | +180,6 |
+| 2 H₂O → 2 H₂ + O₂ | +486 | +483,7 |
 | CH₄ + 2 O₂ → CO₂ + 2 H₂O | −682 | −802,3 |
+| C₃H₈ + 5 O₂ → 3 CO₂ + 4 H₂O | −1658 | −2043,1 |
+| 2 CO + O₂ → 2 CO₂ | −306 | −566,0 |
+
+Berichtigt beim Bau von F2 (Dezember 2026): Die erste Fassung hatte die Zeile
+N₂ + O₂ → 2 NO mit +230. Sie rechnete mit N=O 607 kJ/mol, einem Wert, den
+OpenStax nicht nennt. Stickstoffmonoxid ist ein Radikal, seine Bindung liegt
+zwischen Doppel- und Dreifachbindung; einen Mittelwert dafür gibt es nicht.
+An ihre Stelle tritt die Elektrolyse als endotherme Reaktion. Propan und
+Kohlenstoffmonoxid kamen dazu, beide als weitere Lehrstücke für C=O.
 
 Das Konto trifft bei kleinen Molekülen gut und liegt bei Methan weit daneben,
 weil die C=O-Bindung in CO₂ deutlich stärker ist als der Mittelwert 741. Die

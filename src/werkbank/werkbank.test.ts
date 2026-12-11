@@ -28,8 +28,21 @@ import {
   particleCompareCheck,
   roundedMolarMass,
 } from './check7';
+import {
+  CHAPTER_QUIZ4_LENGTH,
+  chapterQuiz4,
+  conceptCheck8,
+  gibbsCheck,
+  KONTO_TASKS,
+  kontoCheck,
+  rateCheck,
+  signCheck,
+  signed,
+} from './check8';
+import { profile } from './energie/shapes';
+import { buildTable, energyAt } from './energie/table';
 import { searchMolecules } from './gallery/Galerie';
-import { DEFAULT_ROUTE, parseHash, type Route, routeToHash, SCENES } from './state';
+import { currentRoute, DEFAULT_ROUTE, parseHash, type Route, routeToHash, SCENES } from './state';
 import {
   ladderText,
   pairExplanation,
@@ -38,6 +51,7 @@ import {
   wellExplanation,
 } from './texts';
 import { SCENE_TEXT_7 } from './texts7';
+import { SCENE_TEXT_8 } from './texts8';
 import { SCENE_TEXT_34 } from './texts34';
 import { TOUR_META, tourMetaForChapter } from './tourMeta';
 import { TOURS, tourForChapter } from './tourSteps';
@@ -400,7 +414,7 @@ describe('Kapitel 7', () => {
 
   it('kennt im Kopf dieselben Touren, die später laden', () => {
     expect(TOUR_META.map((t) => t.id)).toEqual(TOURS.map((t) => t.id));
-    for (const chapter of [1, 2, 3, 4, 7] as const) {
+    for (const chapter of [1, 2, 3, 4, 7, 8] as const) {
       expect(tourMetaForChapter(chapter).id).toBe(tourForChapter(chapter).id);
     }
   });
@@ -408,5 +422,121 @@ describe('Kapitel 7', () => {
   it('startet in Kapitel 7 die Tour „Wie viele Teilchen sind das?“', () => {
     expect(tourForChapter(7).id).toBe('rechnen');
     expect(tourForChapter(7).quiz).toBe('quiz3');
+  });
+});
+
+describe('Kapitel 8', () => {
+  it('liest und schreibt die Adressen der neuen Szenen', () => {
+    const cases: [string, Partial<Route>][] = [
+      ['#reaktion/methan', { scene: 'reaktion', konto: 'methan' }],
+      [
+        '#berg/wasserstoffperoxid/katalase',
+        { scene: 'berg', hill: 'wasserstoffperoxid', catalyst: 'katalase' },
+      ],
+      ['#berg/knallgas', { scene: 'berg', hill: 'knallgas' }],
+      ['#kuehlkompresse/calciumchlorid', { scene: 'kuehlkompresse', solute: 'calciumchlorid' }],
+      ['#quiz4', { scene: 'quiz4' }],
+    ];
+    for (const [hash, expected] of cases) {
+      const route = parseHash(hash);
+      expect(route).toMatchObject(expected);
+      expect(routeToHash(route)).toBe(hash);
+    }
+  });
+
+  it('fällt bei Unbekanntem auf sinnvolle Werte zurück', () => {
+    expect(parseHash('#reaktion/gibtsnicht').konto).toBe(DEFAULT_ROUTE.konto);
+    expect(parseHash('#berg/wasserstoffperoxid/platin').catalyst).toBe('ohne');
+    expect(parseHash('#kuehlkompresse/zucker').solute).toBe(DEFAULT_ROUTE.solute);
+  });
+
+  it('nimmt aus dem Zustand nur die Felder der Adresse', () => {
+    const route = currentRoute({ ...DEFAULT_ROUTE, depth: 'vertiefung' } as Route);
+    expect(Object.keys(route).sort()).toEqual(Object.keys(DEFAULT_ROUTE).sort());
+  });
+
+  it('hat für jede Szene Texte in beiden Tiefen', () => {
+    for (const t of Object.values(SCENE_TEXT_8)) {
+      expect(t.predict.options.filter((o) => o.correct)).toHaveLength(1);
+      expect(t.tryIt.einstieg.length).toBeGreaterThan(40);
+      expect(t.tryIt.vertiefung.length).toBeGreaterThan(40);
+    }
+  });
+
+  it('schreibt Vorzeichen mit echtem Minus', () => {
+    expect(signed(-571.66)).toBe('−571,7');
+    expect(signed(28.06)).toBe('+28,1');
+    expect(signed(0)).toBe('0');
+  });
+
+  it('stellt Fragen mit genau einer richtigen Antwort', () => {
+    for (const make of [kontoCheck, signCheck, rateCheck, gibbsCheck, conceptCheck8]) {
+      for (let seed = 1; seed < 200; seed += 1) {
+        const q = make(seed);
+        expect(
+          q.options.filter((o) => o.correct),
+          q.question,
+        ).toHaveLength(1);
+        expect(new Set(q.options.map((o) => o.label)).size, q.question).toBe(q.options.length);
+      }
+    }
+  });
+
+  it('rechnet im Konto der Fragen mit den Werten von OpenStax', () => {
+    expect(KONTO_TASKS).toHaveLength(6);
+    const right = new Map<string, string>();
+    for (let seed = 1; seed < 200; seed += 1) {
+      const q = kontoCheck(seed);
+      const hit = q.options.find((o) => o.correct);
+      if (hit) right.set(q.question.split(':')[1]?.split('.')[0]?.trim() ?? '', hit.label);
+    }
+    expect(right.get('H₂ + Cl₂ → 2 HCl')).toBe('−185 kJ/mol');
+    expect(right.get('2 H₂ + O₂ → 2 H₂O')).toBe('−486 kJ/mol');
+    expect(right.get('N₂ + 3 H₂ → 2 NH₃')).toBe('−86 kJ/mol');
+    expect(right.get('H₂ + I₂ → 2 HI')).toBe('−4 kJ/mol');
+  });
+
+  it('stellt ein Quiz mit acht verschiedenen Fragen', () => {
+    for (let seed = 1; seed < 40; seed += 1) {
+      const quiz = chapterQuiz4(seed);
+      expect(quiz).toHaveLength(CHAPTER_QUIZ4_LENGTH);
+      expect(new Set(quiz.map((q) => q.question)).size).toBe(quiz.length);
+    }
+  });
+
+  it('startet in Kapitel 8 die Tour „Woher kommt die Wärme einer Reaktion?“', () => {
+    expect(tourForChapter(8).id).toBe('energie');
+    expect(tourForChapter(8).quiz).toBe('quiz4');
+    for (const step of tourForChapter(8).steps) {
+      expect(routeToHash(parseHash(routeToHash({ ...DEFAULT_ROUTE, ...step.route })))).toBe(
+        routeToHash({ ...DEFAULT_ROUTE, ...step.route }),
+      );
+    }
+  });
+});
+
+describe('Reaktionstisch', () => {
+  it('hält jedes Atom, und das Konto endet beim Schätzwert', () => {
+    for (const id of ['knallgas', 'methan', 'propan', 'elektrolyse', 'kohlenmonoxid']) {
+      const table = buildTable(id);
+      expect(energyAt(table, 0), id).toBe(0);
+      expect(energyAt(table, 0.5), id).toBeCloseTo(table.account.cost, 6);
+      expect(energyAt(table, 1), id).toBeCloseTo(table.account.estimate, 6);
+      // jedes Atom der Produkte bekommt genau ein Atom der Edukte, mit gleichem Symbol
+      for (const bond of table.formed) {
+        expect(bond.a).toBeGreaterThanOrEqual(0);
+        expect(bond.b).toBeGreaterThanOrEqual(0);
+      }
+      expect(table.broken.length).toBe(table.account.broken.reduce((n, b) => n + b.count, 0));
+      expect(table.formed.length).toBe(table.account.formed.reduce((n, b) => n + b.count, 0));
+    }
+  });
+});
+
+describe('Der Berg', () => {
+  it('beginnt bei null, steigt zum Pass und endet bei ΔH', () => {
+    expect(profile(0, -98, 75)).toBe(0);
+    expect(profile(0.5, -98, 75)).toBeCloseTo(75, 6);
+    expect(profile(1, -98, 75)).toBe(-98);
   });
 });

@@ -9,10 +9,12 @@ import { SalzPanel, SalzStage } from './scenes/Salz';
 import { TauziehenPanel, TauziehenStage } from './scenes/Tauziehen';
 import {
   type ChapterNumber,
+  currentRoute,
   type Depth,
   isQuiz,
   parseHash,
   QUIZ_CHAPTERS,
+  type Route,
   routeToHash,
   SCENES,
   type SceneId,
@@ -69,6 +71,18 @@ const GleichungPanel = later(gleichung, (m) => m.GleichungPanel);
 const quiz3 = () => import('./rechnen/Quiz3');
 const Quiz3Stage = later(quiz3, (m) => m.Quiz3Stage);
 const Quiz3Panel = later(quiz3, (m) => m.Quiz3Panel);
+const reaktion = () => import('./energie/Reaktion');
+const ReaktionStage = later(reaktion, (m) => m.ReaktionStage);
+const ReaktionPanel = later(reaktion, (m) => m.ReaktionPanel);
+const berg = () => import('./energie/Berg');
+const BergStage = later(berg, (m) => m.BergStage);
+const BergPanel = later(berg, (m) => m.BergPanel);
+const kuehl = () => import('./energie/Kuehlkompresse');
+const KuehlStage = later(kuehl, (m) => m.KuehlkompresseStage);
+const KuehlPanel = later(kuehl, (m) => m.KuehlkompressePanel);
+const quiz4 = () => import('./energie/Quiz4');
+const Quiz4Stage = later(quiz4, (m) => m.Quiz4Stage);
+const Quiz4Panel = later(quiz4, (m) => m.Quiz4Panel);
 
 /** Nachgeladene Teile je Szene: Bühne und Erklärung */
 const LAZY: Partial<Record<SceneId, readonly [ComponentType, ComponentType]>> = {
@@ -82,6 +96,10 @@ const LAZY: Partial<Record<SceneId, readonly [ComponentType, ComponentType]>> = 
   molwaage: [MolWaageStage, MolWaagePanel],
   gleichung: [GleichungStage, GleichungPanel],
   quiz3: [Quiz3Stage, Quiz3Panel],
+  reaktion: [ReaktionStage, ReaktionPanel],
+  berg: [BergStage, BergPanel],
+  kuehlkompresse: [KuehlStage, KuehlPanel],
+  quiz4: [Quiz4Stage, Quiz4Panel],
 };
 
 function Loading() {
@@ -178,22 +196,6 @@ function Panel({ scene }: { scene: SceneId }) {
 
 /** Adresse und Zustand in beide Richtungen abgleichen */
 function useHashSync() {
-  const scene = useWerkbank((s) => s.scene);
-  const pair = useWerkbank((s) => s.pair);
-  const molecule = useWerkbank((s) => s.molecule);
-  const salt = useWerkbank((s) => s.salt);
-  const ions = useWerkbank((s) => s.ions);
-  const gallery = useWerkbank((s) => s.gallery);
-  const view = useWerkbank((s) => s.view);
-  const smiles = useWerkbank((s) => s.smiles);
-  const task = useWerkbank((s) => s.task);
-  const particle = useWerkbank((s) => s.particle);
-  const domains = useWerkbank((s) => s.domains);
-  const probe = useWerkbank((s) => s.probe);
-  const weigh = useWerkbank((s) => s.weigh);
-  const weighMode = useWerkbank((s) => s.weighMode);
-  const equation = useWerkbank((s) => s.equation);
-
   useEffect(() => {
     const onHash = () => {
       const s = useWerkbank.getState();
@@ -204,41 +206,13 @@ function useHashSync() {
   }, []);
 
   useEffect(() => {
-    const hash = routeToHash({
-      scene,
-      pair,
-      molecule,
-      salt,
-      ions,
-      gallery,
-      view,
-      smiles,
-      task,
-      particle,
-      domains,
-      probe,
-      weigh,
-      weighMode,
-      equation,
-    });
-    if (window.location.hash !== hash) window.history.replaceState(null, '', hash);
-  }, [
-    scene,
-    pair,
-    molecule,
-    salt,
-    ions,
-    gallery,
-    view,
-    smiles,
-    task,
-    particle,
-    domains,
-    probe,
-    weigh,
-    weighMode,
-    equation,
-  ]);
+    const write = (route: Route) => {
+      const hash = routeToHash(route);
+      if (window.location.hash !== hash) window.history.replaceState(null, '', hash);
+    };
+    write(currentRoute(useWerkbank.getState()));
+    return useWerkbank.subscribe((s) => write(currentRoute(s)));
+  }, []);
 }
 
 export function WerkbankApp() {
@@ -443,6 +417,13 @@ export function WerkbankApp() {
                 Atommassen: PubChem, wie im Periodensystem. Avogadro-Konstante: SI, seit 2019 exakt.
                 Reaktionsenthalpien aus Bildungsenthalpien: CODATA Key Values (1989), NIST Chemistry
                 WebBook, OpenStax Chemistry 2e.
+              </p>
+            )}
+            {scene !== 'galerie' && chapterNumber === 8 && (
+              <p>
+                Bindungsenthalpien: OpenStax Chemistry 2e, Tabelle 7.2. Bildungsenthalpien und
+                Entropien: CODATA Key Values (1989), NIST Chemistry WebBook, OpenStax Chemistry 2e.
+                Aktivierungsenergien: LibreTexts (Kinetik 4.4), Lehrbuchwerte. Strukturen: PubChem.
               </p>
             )}
           </footer>
