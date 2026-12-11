@@ -26,15 +26,16 @@ Dieser Plan wächst in Stufen.
 | 2 | Zielgruppe entschieden. Lernweg, Fehlvorstellungen, Übungen, Kapitelplan, erste Phasen im Detail | fertig (Dezember 2026) |
 | 2.1 | Durchsicht: fachliche Fehler behoben, Bindung vor Galerie, Bauen in 2D, Lücken im Stoff, Voraussetzungen je Kapitel, Kürzel und Vorrang je Idee, Rückmeldung und fachliche Durchsicht eingeplant | fertig (Dezember 2026), diese Fassung |
 | 3 | Phase C im Detail: Regeln der Werkbank, Konventionen der Lewis-Formeln, Liste der Aufgaben | fertig (Dezember 2026), Abschnitt 7.3 |
-| 4 | Liste der Reaktionen und Mechanismen mit Quellen | offen |
-| 5 | Phasen D bis J im Detail, jeweils vor Baubeginn | offen |
+| 4 | Liste der Reaktionen mit Quellen (Mechanismen mit Phase H) | fertig (Dezember 2026), Abschnitt 7.4 |
+| 5 | Phasen D bis J im Detail, jeweils vor Baubeginn | Phase F fertig (Dezember 2026), Abschnitt 7.4; die anderen offen |
 
 Umgesetzt: Phase A1 und A2 (Dezember 2026), live unter
 `games.elmarhepp.de/games/periodensystem/werkbank/`, und Phase B, die Galerie
 (Dezember 2026). Offen in Phase A: die fachliche Durchsicht und die
 Rückmeldung von Schülern (Abschnitt 7). Stufe 3 ist ausgearbeitet: Phase C
 steht in 7.3. Auf Wunsch wurde Phase C vor der Rückmeldung gebaut
-(Dezember 2026): C1 Bauen, C2 Üben und C3 Gestalt, mit Kapitel 4.
+(Dezember 2026): C1 Bauen, C2 Üben und C3 Gestalt, mit Kapitel 4. Als
+Nächstes Phase F (Reaktionen), ausgearbeitet in 7.4.
 
 Entschieden:
 - **Zielgruppe:** Schüler und Studienanfänger (Dezember 2026).
@@ -49,6 +50,8 @@ Entschieden:
   zugeschnitten (Dezember 2026).
 - **Lewis-Formeln:** beide Schreibweisen gleichwertig mit Umschalter,
   voreingestellt mit Formalladungen, siehe 6.2 (Dezember 2026).
+- **Nach dem Kern:** zuerst Phase F (Reaktionen), weil sie am nächsten am
+  Abitur liegt, siehe 7.4 (Dezember 2026).
 
 Noch zu entscheiden: siehe Abschnitt 9.
 
@@ -551,6 +554,8 @@ Aufrufe.
 | Deutsche Namen der Moleküle | Selbst gepflegt, siehe 6.2. PubChem liefert nur englische | 50 fertig (Dezember 2026) |
 | Schmelz- und Siedepunkte der Moleküle | PubChem, Median der Angaben. Der Median mischt manchmal Lösungen, Salze oder Zersetzung hinein: 16 Werte von Hand korrigiert, jeder mit Begründung im Code | geprüft (Dezember 2026) |
 | Kristallstrukturen | Aus Elementarzellen selbst erzeugt (wenige Zahlen je Gitter) | machbar ohne Quelle |
+| Standardbildungsenthalpien und -entropien für Phase F | CODATA Key Values (1989), NIST Chemistry WebBook (Chase 1998), OpenStax Chemistry 2e Anhang G | geprüft (Dezember 2026), Liste in 7.4 |
+| Aktivierungsenergien, gemessene Gleichgewichtsanteile von Ammoniak | Quelle vor F2 und F3 festlegen | offen |
 | pKₛ-Werte, Standardpotenziale | Quelle in Phase G festlegen | offen |
 | Texte | Selbst geschrieben | – |
 
@@ -1016,7 +1021,216 @@ polar. Ist CO₂ ein polares Molekül?“
 - Galerie und Kapitel 1 und 2 nicht größer geworden sind. Stand: Die Galerie
   ja, Kapitel 1 und 2 um rund 9 kB gewachsen (siehe Abweichungen oben).
 
-### 7.4 Phasen D bis J
+### 7.4 Phase F im Detail: Reaktionen
+
+Ausgearbeitet in Stufe 4 und 5 (Dezember 2026), nachdem Phase C stand. Gewählt
+als erste Phase nach dem Kern, weil sie am nächsten am Abitur liegt und direkt
+auf Bauen und Gestalt aufbaut.
+
+**Was man danach kann:** Stoffmengen und Massen umrechnen, eine
+Reaktionsgleichung ausgleichen, aus Bindungsenthalpien abschätzen, ob eine
+Reaktion Wärme abgibt, erklären, warum manche Reaktionen trotzdem einen Anstoß
+brauchen und warum eine endotherme Reaktion von selbst laufen kann, und sagen,
+wohin sich ein Gleichgewicht nach einer Störung verschiebt.
+
+Geteilt in drei Teile, jeder für sich auslieferbar:
+
+**F1 – Rechnen (Kapitel 7):** UE6 Mol-Waage, UE7 Gleichung ausgleichen, Tour
+„Wie viele Teilchen sind das?“ und Quiz zu Kapitel 7.
+
+**F2 – Energie (Kapitel 8):** RE1 Reaktionstisch, RE2 Energiekonto, RE3 Der
+Berg dazwischen, RE6 Kühlkompresse, Tour „Woher kommt die Wärme einer
+Reaktion?“.
+
+**F3 – Tempo und Gleichgewicht (Kapitel 9):** RE4 Teilchenkasten, RE5
+Haber-Bosch, Tour „Warum hört eine Reaktion nicht einfach auf?“ und ein Quiz
+zu Kapitel 8 und 9.
+
+#### Konventionen
+
+Wie 6.2 für die Lewis-Formeln, vor dem Bauen festgelegt:
+
+- **Standard:** 25 °C (298,15 K) und 1 bar. Werte bei anderen Temperaturen
+  sagen das dazu.
+- **Reaktionsenthalpie:** ΔᵣH in kJ/mol, bezogen auf den Formelumsatz der
+  Gleichung, wie sie dasteht. Exotherm heißt ΔᵣH < 0. Das Energiekonto zeigt
+  Brechen als Kosten (+) und Knüpfen als Gewinn (−); die Summe ist ΔᵣH. Das
+  Vorzeichen erklärt ein Satz in jeder Szene, weil es Schüler oft verwirrt:
+  Was das System abgibt, zählt negativ.
+- **Wasser bei Verbrennungen:** Gerechnet wird mit flüssigem Wasser (Werte der
+  Tabellen). Das Energiekonto rechnet mit Gasen, weil Bindungsenthalpien für
+  Gase gelten; der Unterschied (Verdampfungswärme des Wassers) wird genannt.
+- **Gleichungen:** `→` für vollständige Reaktionen, `⇌` für Gleichgewichte.
+  Zustände (s), (l), (g), (aq) stehen in der Vertiefung immer, im Einstieg
+  nur, wo sie zählen (Lösen von Salzen).
+- **Gleichgewicht:** Im Einstieg nur die Richtung (Le Chatelier). In der
+  Vertiefung das Massenwirkungsgesetz mit Konzentrationen (K_c) wie im
+  Schulbuch; bei Haber-Bosch mit Partialdrücken (K_p), weil es um Gase unter
+  Druck geht. Der Text nennt den Unterschied.
+- **Avogadro-Konstante:** 6,02214076 · 10²³ mol⁻¹, seit 2019 exakt festgelegt.
+  Molare Massen aus den Atommassen, die das Periodensystem schon hat.
+
+#### Reaktionen (Stufe 4)
+
+Eine handgepflegte Liste (6.4), jede Gleichung mit ΔᵣH aus
+Standardbildungsenthalpien. Quellen in dieser Reihenfolge: CODATA Key Values
+(Cox, Wagman, Medvedev 1989), NIST Chemistry WebBook (Chase 1998, Review),
+OpenStax Chemistry 2e Anhang G. Alle Werte hier sind nachgerechnet (Dezember
+2026); ein Test rechnet sie im Code erneut aus den Bildungsenthalpien.
+
+| Gruppe | Reaktion | ΔᵣH (kJ/mol) | Wozu |
+|---|---|---|---|
+| Verbrennung | 2 H₂ + O₂ → 2 H₂O(l) | −571,7 | Knallgas, Brennstoffzelle |
+| | CH₄ + 2 O₂ → CO₂ + 2 H₂O(l) | −890,3 | Erdgas; gasförmig −802,3 |
+| | C₃H₈ + 5 O₂ → 3 CO₂ + 4 H₂O(l) | −2219 | Campinggas |
+| | C₈H₁₈(l) + 12½ O₂ → 8 CO₂ + 9 H₂O(l) | −5471 | Benzin (Octan) |
+| | C₂H₅OH(l) + 3 O₂ → 2 CO₂ + 3 H₂O(l) | −1367 | Spiritus |
+| | C + O₂ → CO₂ | −393,5 | Kohle |
+| | 2 CO + O₂ → 2 CO₂ | −566,0 | Katalysator im Auto |
+| | S + O₂ → SO₂ | −296,8 | Schwefel verbrennen |
+| | 2 Mg + O₂ → 2 MgO | −1203 | Magnesiumband, Blitzlicht |
+| | 4 Fe + 3 O₂ → 2 Fe₂O₃ | −1651 | Rost, Wärmepflaster |
+| | 2 Al + Fe₂O₃ → Al₂O₃ + 2 Fe | −850,2 | Thermit, Schienen schweißen |
+| Synthese | N₂ + 3 H₂ ⇌ 2 NH₃ | −91,9 | Haber-Bosch (RE5) |
+| | H₂ + Cl₂ → 2 HCl | −184,6 | Chlorknallgas |
+| | 2 Na + Cl₂ → 2 NaCl | −822,2 | Verbindung zu Kapitel 2 |
+| | 2 SO₂ + O₂ ⇌ 2 SO₃ | −197,9 | Kontaktverfahren, Katalysator |
+| | N₂ + O₂ → 2 NO | +180,6 | Blitz und Motor: endotherm |
+| | 2 NO + O₂ → 2 NO₂ | −114,4 | Braunes Gas aus dem Auspuff |
+| Gleichgewicht | 2 NO₂ ⇌ N₂O₄ | −57,1 | Farbe zeigt die Lage (RE4) |
+| | H₂ + I₂(g) ⇌ 2 HI | −9,4 | Druck ändert nichts (RE4) |
+| Zersetzung | 2 H₂O₂(l) → 2 H₂O(l) + O₂ | −196,1 | Katalysator (RE3) |
+| | 2 H₂O(l) → 2 H₂ + O₂ | +571,7 | Elektrolyse |
+| | CaCO₃ → CaO + CO₂ | offen | Kalkbrennen, siehe unten |
+| In Wasser | H⁺(aq) + OH⁻(aq) → H₂O(l) | −55,8 | Neutralisation |
+| | Ag⁺(aq) + Cl⁻(aq) → AgCl(s) | −65,7 | Fällung |
+| | NH₄NO₃(s) → NH₄⁺(aq) + NO₃⁻(aq) | +28,1 | Kühlkompresse (RE6) |
+| | CaCl₂(s) → Ca²⁺(aq) + 2 Cl⁻(aq) | −81,4 | wird warm, Gegenstück zu RE6 |
+| | NaCl(s) → Na⁺(aq) + Cl⁻(aq) | +3,7 | fast nichts |
+| | NaOH(s) → Na⁺(aq) + OH⁻(aq) | −44,4 | wird heiß |
+| Organik | C₂H₄ + H₂ → C₂H₆ | −136,5 | Hydrierung, Katalysator |
+| | CO + 2 H₂ → CH₃OH(l) | −128,7 | Methanol aus Synthesegas |
+
+Offen oder mit Vorsicht:
+- **Kalkbrennen:** OpenStax nennt für Calcit −1220,0 kJ/mol, das ergäbe
+  +191,6. Das NIST WebBook hat keinen Wert. Vor der Aufnahme gegen eine zweite
+  Quelle prüfen.
+- **Atmung und Photosynthese** (Glucose): In den abgerufenen Quellen fehlt die
+  Bildungsenthalpie von Glucose. Kommt erst mit belegter Zahl.
+- **Kühlkompresse:** Die Werte für die Ionen streuen je nach Quelle; aus
+  CODATA-Ionen und dem OpenStax-Salz ergäben sich +25,5 statt +28,1. Die
+  Szene rechnet durchgehend mit OpenStax (ΔᵣS = +108,7 J/(mol·K)), denn für
+  sie zählt, dass ΔᵣH positiv und TΔᵣS größer ist.
+- **Octan, Propan, Ethanol, Methanol:** Hier gibt es keinen Review-Wert; genommen
+  sind Prosen und Rossini 1945 (Octan), Pittam und Pilcher 1972 (Propan) und
+  OpenStax (Ethanol, Methanol).
+- **Mechanismen** (radikalische Substitution und die anderen aus Abschnitt 2)
+  gehören zu Phase H und kommen mit deren Plan.
+
+**Energiekonto gegen Messung.** RE2 rechnet mit den mittleren
+Bindungsenthalpien von OpenStax (Tabelle 7.2) für Gase. Nachgerechnet:
+
+| Reaktion (alles gasförmig) | Konto | gemessen |
+|---|---|---|
+| 2 H₂ + O₂ → 2 H₂O | −486 | −483,7 |
+| H₂ + Cl₂ → 2 HCl | −185 | −184,6 |
+| N₂ + 3 H₂ → 2 NH₃ | −86 | −91,9 |
+| C₂H₄ + H₂ → C₂H₆ | −128 | −136,5 |
+| N₂ + O₂ → 2 NO | +230 | +180,6 |
+| CH₄ + 2 O₂ → CO₂ + 2 H₂O | −682 | −802,3 |
+
+Das Konto trifft bei kleinen Molekülen gut und liegt bei Methan weit daneben,
+weil die C=O-Bindung in CO₂ deutlich stärker ist als der Mittelwert 741. Die
+Szene zeigt das als Lehrstück: Mittelwerte sind Schätzungen. Die Vertiefung
+stellt dem Konto immer den gemessenen Wert gegenüber.
+
+#### Szenen
+
+- **UE6 Mol-Waage:** Ein Stoff aus der Galerie liegt auf der Waage. Ein
+  Regler zoomt in Zehnerpotenzen hinein, bis einzelne Moleküle zu sehen sind,
+  und zählt mit. Man stellt die Masse ein und liest Stoffmenge und
+  Teilchenzahl ab, oder umgekehrt. Vertiefung: Konzentration, ein Löffel Salz
+  in einem Glas Wasser.
+- **UE7 Gleichung ausgleichen:** Links und rechts Formeln, davor Zahlen, die
+  man mit Plus und Minus einstellt. Je Element ein Balken links und rechts;
+  stimmen alle, rastet die Waage ein. Ladungen zählen mit (Ionen). Geprüft wird
+  über die Atombilanz, nicht gegen eine gespeicherte Lösung; die kleinste
+  ganzzahlige Lösung rechnet der Code selbst (Nullraum der Matrix), getestet für
+  jede Gleichung der Liste.
+- **RE1 Reaktionstisch:** Zwei Stoffe in 3D auf dem Tisch, mit den Strukturen
+  der Galerie oder aus OpenChemLib. „Zünden“ löst die Bindungen, die Atome
+  fliegen auf ihre Plätze in den Produkten, neue Bindungen entstehen. Welches
+  Atom wohin geht, ist je Reaktion von Hand festgelegt (6.3). Ein Zähler je
+  Element zeigt: Kein Atom geht verloren. Rund zehn Reaktionen der Liste.
+- **RE2 Energiekonto:** Läuft im Reaktionstisch mit. Jede Bindung, die bricht,
+  bucht ihre Enthalpie ab, jede neue bucht zurück; ein Balken steigt erst und
+  fällt dann. Am Ende Konto gegen Messung.
+- **RE3 Der Berg dazwischen:** Das Energieprofil als Weg über einen Pass;
+  ein Schieber fährt die Reaktion entlang. Die Höhe des Passes
+  (Aktivierungsenergie) ist für die meisten Reaktionen nicht als Zahl belegt;
+  die Szene zeigt sie deshalb nur dort als Zahl, wo eine Quelle sie nennt, und
+  sonst als Form ohne Achse. Kandidat mit Zahlen: die Zersetzung von H₂O₂ ohne
+  Katalysator, mit Iodid und mit dem Enzym Katalase. Quelle vor F2 festlegen.
+  Der Katalysator senkt den Pass und lässt Start und Ziel, wo sie sind.
+- **RE6 Kühlkompresse:** Ammoniumnitrat löst sich, das Thermometer fällt.
+  Zwei Waagschalen: ΔᵣH = +28,1 kJ/mol zieht nach „läuft nicht“, TΔᵣS (bei
+  25 °C rund 32 kJ/mol) zieht nach „läuft“. Daneben Calciumchlorid, das warm
+  wird. Vertiefung: ΔᵣG = ΔᵣH − TΔᵣS und ab welcher Temperatur sich ein Vorzeichen
+  dreht.
+- **RE4 Teilchenkasten:** Einige hundert Teilchen in 2D, harte Scheiben mit
+  Geschwindigkeiten nach der Temperatur. Stoßen zwei passende mit genug Energie
+  zusammen, reagieren sie; der Rückweg geht genauso. Zwei Systeme mit Farbe:
+  2 NO₂ ⇌ N₂O₄ (braun gegen farblos; Wärme und Druck verschieben) und
+  H₂ + I₂ ⇌ 2 HI (violett; Druck verschiebt nichts, weil die Teilchenzahl
+  gleich bleibt). Regler für Temperatur, Volumen und Nachfüllen. Ein Zähler
+  zeigt Hin- und Rückreaktionen je Sekunde: Im Gleichgewicht sind beide
+  gleich, nicht null. Das Modell zeigt die Richtung, keine echten
+  Konstanten; das steht dabei. Getestet wie die Zerfallssimulation: Atome
+  bleiben erhalten, die Richtung der Verschiebung stimmt.
+- **RE5 Haber-Bosch:** Regler für Temperatur und Druck, zwei Anzeigen:
+  Ammoniak-Anteil im Gleichgewicht und wie schnell er sich einstellt.
+  Gleichgewicht aus ΔᵣH = −91,88 kJ/mol und ΔᵣS = −198,1 J/(mol·K) (CODATA),
+  ideale Gase. Bei 25 °C ergibt das ΔᵣG = −32,8 kJ/mol, passend zu OpenStax
+  (2 · −16,5). Das einfache Modell liefert bei 450 °C und 200 bar 36,5 %
+  Ammoniak. **Versuch vor F3:** gegen gemessene Gleichgewichtsanteile
+  prüfen (Quelle festlegen); weicht es um mehr als einige Prozentpunkte ab,
+  kommt die Temperaturabhängigkeit von ΔᵣH aus den Wärmekapazitäten dazu
+  (NIST, Shomate-Gleichung). Das Tempo ist ein Modell (Arrhenius mit
+  Katalysator) und so gekennzeichnet. Ziel des Spiels: möglichst viel Ammoniak
+  je Stunde, der echte Zielkonflikt der Technik.
+
+**Vermuten** je Szene (1.4): Mol-Waage – „Was hat mehr Teilchen: 18 g Wasser
+oder 18 g Zucker?“; Energiekonto – „Wird Energie frei, wenn eine Bindung
+bricht?“; Kühlkompresse – „Kann etwas von selbst passieren, das Wärme
+schluckt?“; Teilchenkasten – „Passiert im Gleichgewicht noch etwas?“;
+Haber-Bosch – „Mehr Hitze, mehr Ammoniak?“
+
+**Fehlvorstellungen** dazu, ergänzend zu 1.5:
+
+| Fehlvorstellung | Was stimmt | Szene |
+|---|---|---|
+| „Bei einer Reaktion verschwindet Masse (Verbrennung) oder kommt dazu (Rost).“ | Atome bleiben; Gase gehen weg oder kommen aus der Luft dazu | RE1, UE7 |
+| „Ein Mol ist bei allen Stoffen gleich schwer.“ | Gleich viele Teilchen, verschieden schwer | UE6 |
+| „Die Zahlen vor den Formeln darf man ändern, die kleinen auch.“ | Kleine Zahlen gehören zum Stoff; wer sie ändert, macht einen anderen | UE7 |
+| „Exotherme Reaktionen laufen sofort.“ | Holz brennt nicht von allein: erst über den Berg | RE3 |
+
+#### Fertig, wenn
+
+- jede Gleichung der Liste in Atomen und Ladungen aufgeht und der Ausgleicher
+  sie aus den ungeordneten Formeln findet (Test),
+- ΔᵣH jeder Reaktion aus den Bildungsenthalpien im Code den Wert dieser
+  Liste ergibt (Test), und jede Bildungsenthalpie ihre Quelle im Code nennt,
+- das Energiekonto die Tabelle oben wiedergibt (Test),
+- die Mol-Waage für alle Moleküle der Galerie Masse, Stoffmenge und
+  Teilchenzahl hin und zurück richtig rechnet (Test),
+- der Teilchenkasten Atome erhält und bei Wärme, Druck und Nachfüllen in die
+  richtige Richtung ausweicht (Test),
+- das Haber-Bosch-Modell gegen gemessene Werte geprüft und die Abweichung im
+  Plan steht,
+- Kapitel 1 bis 4 und die Galerie nicht größer werden: Alles aus Phase F lädt
+  mit seinen Szenen.
+
+### 7.5 Phasen D, E und G bis J
 
 Werden ausgearbeitet, sobald die Phase davor steht (Stufe 5 dieses Plans).
 
@@ -1033,6 +1247,11 @@ Werden ausgearbeitet, sobald die Phase davor steht (Stufe 5 dieses Plans).
 | Strukturen, Teilladungen, Schmelz- und Siedepunkte der 50 Moleküle der Galerie | PubChem; Korrekturen mit Begründung in `src/chemistry/molecules.ts` |
 | Schmelzpunkt L-Milchsäure 53 °C (PubChem nennt nur den des Gemischs, 16,8 °C) | Merck/Sigma-Aldrich, Apollo Scientific |
 | Van-der-Waals-Radien der Kalotten | Bondi (1964) |
+| Mittlere Bindungsenthalpien für das Energiekonto | OpenStax Chemistry 2e, Abschnitt 7.5, Tabelle 7.2 |
+| ΔfH° und S° von H₂O, CO₂, CO, NH₃, HCl, SO₂, MgO, Al₂O₃, CaO, I₂(g), AgCl und den Ionen Na⁺, Cl⁻, OH⁻, Ag⁺, NH₄⁺, NO₃⁻, Ca²⁺ | CODATA Key Values for Thermodynamics (Cox, Wagman, Medvedev 1989) |
+| ΔfH° und S° von CH₄, C₂H₄, SO₃, NO, NO₂, N₂O₄, HI (S°), Fe₂O₃, CaCl₂, NaOH, NaCl | NIST Chemistry WebBook, Chase 1998 (Review) |
+| ΔfH° von Propan, Octan, Ethan | NIST Chemistry WebBook: Pittam und Pilcher 1972, Prosen und Rossini 1945, Manion 2002 |
+| ΔfH° und S° von H₂O₂(l), NH₄NO₃(s), Ethanol, Methanol und für die Kühlkompresse NH₄⁺ und NO₃⁻ | OpenStax Chemistry 2e, Anhang G |
 
 ---
 
@@ -1040,9 +1259,8 @@ Werden ausgearbeitet, sobald die Phase davor steht (Stufe 5 dieses Plans).
 
 - **Name:** „Chemie-Werkbank“ ist ein Arbeitstitel. Andere Kandidaten:
   „Molekülwerkstatt“, „Stofflabor“.
-- **Schwerpunkt nach dem Kern:** Welche der Phasen D bis I zuerst? Für
-  Schüler liegen F (Reaktionen), G (Säuren und Redox) und H (Organik) am
-  nächsten am Abitur, D (Orbitale) eher am Studium.
+- **Schwerpunkt nach F:** G (Säuren und Redox) oder H (Organik)? D
+  (Orbitale) liegt eher am Studium.
 - **Fachliche Durchsicht:** Gibt es eine Chemielehrkraft, die die Texte
   einmal je Phase liest?
 - **Rückmeldung:** Wer kann nach Phase A die Seite ausprobieren?
