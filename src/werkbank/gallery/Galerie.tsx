@@ -427,7 +427,13 @@ export function GaleriePanel() {
         {exact && info.fix && (
           <p className="mt-2 text-xs text-gray-400">Zu den Temperaturen: {info.fix.why}</p>
         )}
-        <p className="mt-2 text-xs">
+        <p className="mt-2 flex flex-wrap gap-x-3 text-xs">
+          <a
+            href={`#bauen/${encodeURIComponent(molecule.data.smiles)}`}
+            className="text-sky-300 underline hover:text-sky-200"
+          >
+            Selbst bauen
+          </a>
           <a
             href={`https://pubchem.ncbi.nlm.nih.gov/compound/${molecule.data.cid}`}
             target="_blank"

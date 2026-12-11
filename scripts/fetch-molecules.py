@@ -4,7 +4,7 @@
 Je Molekül:
 - 3D-Konformer (Atome, Bindungen, Koordinaten in Å, Teilladungen nach MMFF94),
 - 2D-Zeichnung (Koordinaten für die Lewis-Formel, Formalladungen, Bindungsordnungen),
-- Summenformel, molare Masse und IUPAC-Name zum Abgleich,
+- Summenformel, molare Masse und IUPAC-Name zum Abgleich, SMILES für „Selbst bauen“,
 - Schmelz- und Siedepunkt: Median aller Angaben in PubChem (Abschnitte „Melting Point“
   und „Boiling Point“), umgerechnet in °C. Angaben bei vermindertem Druck zählen nicht.
 
@@ -223,8 +223,8 @@ def median(values: list[float]) -> float | None:
 def main() -> None:
     cids = ",".join(str(c) for c in MOLECULES.values())
     props_raw = get(
-        f"{REST}/compound/cid/{cids}/property/MolecularFormula,MolecularWeight,IUPACName,Charge/JSON",
-        "properties.json",
+        f"{REST}/compound/cid/{cids}/property/MolecularFormula,MolecularWeight,IUPACName,Charge,SMILES/JSON",
+        "properties-smiles.json",
     )
     assert props_raw is not None
     props = {p["CID"]: p for p in json.loads(props_raw)["PropertyTable"]["Properties"]}
@@ -265,6 +265,8 @@ def main() -> None:
             "formula": prop["MolecularFormula"],
             "mass": float(prop["MolecularWeight"]),
             "iupac": prop.get("IUPACName", ""),
+            # Für den Link „Selbst bauen“ in der Werkbank
+            "smiles": prop["SMILES"],
             "melting": median(melting),
             "boiling": median(boiling),
             # Je Atom: Symbol, x y z (Å), x y (2D), Formalladung, Teilladung (MMFF94)

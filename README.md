@@ -243,10 +243,53 @@ molare Masse (aus den Atomen gerechnet), Zustand bei 20 °C, Schmelz- und
 Siedepunkt und wo einem der Stoff begegnet. Suche nach Name, Trivialname oder
 Summenformel, mit den Pfeiltasten. Die Moleküldaten laden erst mit der Galerie.
 
+Kapitel 3 „Moleküle“ beginnt mit **Bauen**: Atome aus zwölf Nichtmetallen
+setzen, verbinden, Bindungen doppelt und dreifach machen, koordinative
+Bindungen und Ladungen setzen. Die Regeln (Oktett, in der dritten Periode
+höchstens zwölf Elektronen) lehnen ab, was nicht geht, und sagen warum. Ein
+Ring je Atom zeigt, ob seine Schale voll ist, ein Elektron ungepaart bleibt,
+Elektronen fehlen oder das Oktett erweitert ist. Ist die Zeichnung fertig,
+erkennt die Werkbank Moleküle der Galerie (auch in der anderen Schreibweise der
+Lewis-Formel) und zeigt sie in 3D. Unbekannte Moleküle faltet OpenChemLib
+(Konformer und MMFF94) in einem Web Worker, damit die Seite bedienbar bleibt.
+OpenChemLib lädt erst mit dieser Szene. Jedes Molekül der Galerie hat einen
+Link „Selbst bauen“. Die Zeichenfläche geht auch mit der Tastatur:
+Elementsymbol tippen, Pfeiltasten wählen Atome, 1, 2 und 3 setzen die Ordnung
+der letzten Bindung. Zu jedem Zentralatom nennt Bauen die Gestalt.
+
+Weiter in Kapitel 3:
+
+- **Aufgaben:** 25 Bauaufgaben in vier Stufen, von Wasser über Isomere
+  (Butan, C₂H₆O, C₃H₈O) und Aufgaben mit Bedingung („genau zwei
+  Kohlenstoffatome und ein Sauerstoffatom“) bis zu Ionen, Ozon und
+  Schwefelsäure. Wer Kohlenstoffmonoxid mit Doppelbindung baut, bekommt
+  einen gezielten Hinweis. Gelöste Aufgaben merkt sich der Browser.
+- **Trainer:** Die Lewis-Formel in sechs Schritten für 29 Teilchen:
+  Valenzelektronen zählen, Gerüst, Einfachbindungen, freie Paare (außen
+  zuerst), Mehrfachbindungen, Formalladungen. Jeder Schritt wird geprüft,
+  links wächst die Formel mit. Beide Schreibweisen der Lewis-Formel.
+
+Kapitel 4 „Gestalt“:
+
+- **Luftballons:** Bindungen und freie Paare als Ballons am Zentralatom
+  (EPA-Modell, VSEPR), von linear bis oktaedrisch, mit Namen und
+  Winkel. Freie Paare drücken die Bindungen zusammen (Wasser 104,5°).
+- **Pfeile:** Je Bindung ein Pfeil zum Atom mit höherer Elektronegativität,
+  dazu die Summe. CO₂ und CCl₄ sind trotz polarer Bindungen unpolar.
+- **Ladungsfläche:** Die Oberfläche des Moleküls, gefärbt nach den
+  Teilladungen (MMFF94): rot negativ, blau positiv.
+
+Dazu die Touren „Wie liest und schreibt man ein Molekül?“ und „Warum ist
+Wasser gewinkelt?“ und ein Quiz zu Kapitel 3 und 4.
+
 Adressen: `werkbank/#bindung/Na/Cl`, `werkbank/#mulde/N2`,
 `werkbank/#dreieck/Au/C`, `werkbank/#salz/NaCl`, `werkbank/#metall`,
 `werkbank/#formel/Al/O`, `werkbank/#quiz`, `werkbank/#ethanol`,
-`werkbank/#benzol/lewis` (Darstellungen: `kalotten`, `staebchen`, `lewis`). Das Infofeld des Periodensystems verlinkt jedes
+`werkbank/#benzol/lewis` (Darstellungen: `kalotten`, `staebchen`, `lewis`),
+`werkbank/#bauen/CCO` (die Zeichnung als SMILES), `werkbank/#aufgaben/ozon`,
+`werkbank/#trainer/schwefeldioxid`, `werkbank/#ballons/2/2` (Bindungen, freie
+Paare), `werkbank/#pfeile/tetrachlormethan`, `werkbank/#flaeche/wasser`,
+`werkbank/#quiz2`. Das Infofeld des Periodensystems verlinkt jedes
 Element mit „Wie bindet …?“.
 
 ## Schnellstart
@@ -307,13 +350,26 @@ src/
     ions.ts           Ionenladung aus der Gruppe, Salzformel und Name
     molecules.ts      Die 50 Moleküle der Galerie: Namen, Texte, geprüfte Korrekturen
     structure.ts      Summenformel, molare Masse, Lewis-Formel in zwei Schreibweisen
+    builder.ts        Bauen: Regeln, Elektronen je Atom, Ampel, Hinweise
+    ocl.ts            Brücke zu OpenChemLib: Erkennen, SMILES, Aufräumen, Falten
+    tasks.ts          Bauaufgaben: Ziele, Bedingungen, Hinweise
+    particles.ts      Teilchen des Trainers mit Ladung, Elektronen und Gestalt
+    trainer.ts        Lewis-Formel in sechs Schritten: Zentralatom, Verteilung, Bilanz
+    vsepr.ts          EPA-Modell: Gestalt aus Partnern und freien Paaren, Richtungen
+    polarity.ts       Pfeile der Bindungen, Summe, Potenzial aus Teilladungen
+    ids.ts            Nur die Kennungen von Aufgaben und Teilchen, für die Adressen
   werkbank/
     WerkbankApp.tsx   Kopf, Szenen, Tiefe, Adressen
     state.ts          Zustand und Adressen der Werkbank
-    texts.ts          Texte in zwei Tiefen
+    texts.ts          Texte in zwei Tiefen (Kapitel 1 und 2, Kopf)
+    texts34.ts        Texte der Szenen in Kapitel 3 und 4, laden mit den Szenen
     check.ts          Aufgaben zum Prüfen und das Quiz zu Kapitel 1 und 2
-    tourSteps.ts      Die Tour durch beide Kapitel
+    check2.ts         Aufgaben zum Prüfen und das Quiz zu Kapitel 3 und 4
+    tourSteps.ts      Die drei Touren
     gallery/          Galerie: 3D-Moleküle, Lewis-Formel als SVG, Steckbrief, Suche
+    builder/          Bauen und Aufgaben: Zeichenfläche, Werkzeuge, Web Worker mit OpenChemLib
+    trainer/          Lewis-Formel-Trainer
+    shape/            Luftballons, Pfeile, Ladungsfläche
     scenes/           Tauziehen, Mulde, Dreieck, Salz, Metall, Formeln
   data/
     elements.json     Die 118 Elemente (erzeugt von scripts/fetch-elements.py)
@@ -396,7 +452,8 @@ Drei Regeln halten den Code übersichtlich:
 
 React 19, TypeScript 7, Vite 8, Tailwind CSS 4, Three.js 0.187 über React Three
 Fiber 9 mit drei, zustand, Vitest und Biome. Das ist derselbe Stand wie beim
-Sonnensystem.
+Sonnensystem. Die Werkbank nutzt zum Bauen zusätzlich
+[OpenChemLib](https://github.com/cheminfo/openchemlib-js) (BSD-3).
 
 ## Daten und Fotos
 
@@ -410,7 +467,7 @@ das nicht im Repo ist. Zum erneuten Holen den Ordner löschen.
 
 - **Moleküle der Galerie:** [PubChem](https://pubchem.ncbi.nlm.nih.gov/):
   3D-Konformere mit Teilladungen nach MMFF94, 2D-Zeichnungen für die
-  Lewis-Formel. Wasserstoff hat dort kein 3D-Konformer; er wird mit der
+  Lewis-Formel, SMILES für die Adresse beim Bauen. Wasserstoff hat dort kein 3D-Konformer; er wird mit der
   Bindungslänge von NIST gebaut. Schmelz- und Siedepunkte sind der Median der
   Angaben in PubChem. Wo der Median Lösungen, Salze oder Zersetzung mitzählt,
   korrigiert `src/chemistry/molecules.ts` den Wert und sagt, warum (16 Fälle,

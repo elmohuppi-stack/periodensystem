@@ -27,6 +27,8 @@ export interface MoleculeData {
   /** Molare Masse in g/mol laut PubChem */
   mass: number;
   iupac: string;
+  /** SMILES aus PubChem, für „Selbst bauen“ */
+  smiles: string;
   /** °C, Median der Angaben in PubChem */
   melting: number | null;
   boiling: number | null;

@@ -34,7 +34,7 @@ function el(symbol: string) {
   return hit;
 }
 
-function pick<T>(list: readonly T[], rand: () => number): T {
+export function pick<T>(list: readonly T[], rand: () => number): T {
   return list[Math.floor(rand() * list.length)] as T;
 }
 
@@ -282,7 +282,7 @@ const METAL_POOL: readonly Check[] = [
   },
 ];
 
-function fromPool(pool: readonly Check[], seed: number): Check {
+export function fromPool(pool: readonly Check[], seed: number): Check {
   return pick(pool, random(seed));
 }
 
@@ -327,4 +327,43 @@ export function chapterQuiz(seed: number): Check[] {
     .map((c) => ({ c, key: rand() }))
     .sort((a, b) => a.key - b.key)
     .map(({ c }) => c);
+}
+
+/** Elemente für die Frage nach der Zahl der Bindungen (Kapitel 3) */
+export const BUILD_ELEMENTS: readonly string[] = [
+  'H',
+  'C',
+  'N',
+  'O',
+  'F',
+  'Cl',
+  'Br',
+  'S',
+  'P',
+  'Si',
+];
+
+/**
+ * Kapitel 3, Bauen: Wie viele Bindungen geht ein ungeladenes Atom ein, wenn es ein Oktett
+ * (Wasserstoff: ein Duett) haben soll? Acht minus Valenzelektronen.
+ */
+export function bondCountCheck(seed: number): Check {
+  const rand = random(seed);
+  const symbol = pick(BUILD_ELEMENTS, rand);
+  const e = el(symbol);
+  const valence =
+    symbol === 'H'
+      ? 1
+      : (({ C: 4, Si: 4, N: 5, P: 5, O: 6, S: 6 } as Record<string, number>)[symbol] ?? 7);
+  const bonds = symbol === 'H' ? 1 : 8 - valence;
+  const pairs = symbol === 'H' ? 0 : (valence - bonds) / 2;
+  const options = [1, 2, 3, 4].map((n) => ({ label: String(n), correct: n === bonds }));
+  return {
+    question: `Wie viele Bindungen geht ein ungeladenes ${e.name}-Atom ein, wenn es eine volle Schale haben soll?`,
+    options,
+    explain:
+      symbol === 'H'
+        ? 'Eine. Wasserstoff hat ein Elektron; mit einer Bindung hat er zwei, und seine Schale ist voll (Duett).'
+        : `${bonds === 1 ? 'Eine' : bonds === 2 ? 'Zwei' : bonds === 3 ? 'Drei' : 'Vier'}. ${e.name} hat ${valence} Außenelektronen, bis acht fehlen ${8 - valence}. Jede Bindung bringt eines dazu: das geteilte Elektron des Partners. ${pairs === 0 ? 'Freie Paare bleiben keine.' : `Übrig bleiben ${pairs === 1 ? 'ein freies Paar' : `${pairs} freie Paare`}.`}`,
+  };
 }

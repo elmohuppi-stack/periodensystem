@@ -1,34 +1,48 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CHAPTER_QUIZ_LENGTH, chapterQuiz } from './check';
+import { CHAPTER_QUIZ_LENGTH, type Check, chapterQuiz } from './check';
 import { chip, chipActive } from './ui';
 
-const BEST_KEY = 'periodensystem.werkbank.quiz';
-
-function readBest(): number | null {
+function readBest(key: string): number | null {
   try {
-    const raw = localStorage.getItem(BEST_KEY);
+    const raw = localStorage.getItem(key);
     return raw === null ? null : Number(raw);
   } catch {
     return null;
   }
 }
 
-function verdict(points: number): string {
-  if (points === CHAPTER_QUIZ_LENGTH) return 'Perfekt! Du kannst Kapitel 1 und 2.';
-  if (points >= CHAPTER_QUIZ_LENGTH * 0.75) return 'Sehr gut! Fast alles sitzt.';
-  if (points >= CHAPTER_QUIZ_LENGTH / 2)
-    return 'Gut! Schau dir die Szenen zu den Fehlern noch mal an.';
+function verdict(points: number, length: number, chapters: string): string {
+  if (points === length) return `Perfekt! Du kannst ${chapters}.`;
+  if (points >= length * 0.75) return 'Sehr gut! Fast alles sitzt.';
+  if (points >= length / 2) return 'Gut! Schau dir die Szenen zu den Fehlern noch mal an.';
   return 'Noch nicht ganz. Die Tour führt einmal durch alles.';
 }
 
-/** Quiz zu Kapitel 1 und 2: acht Fragen aus allen Szenen */
-export function ChapterQuiz() {
+export interface QuizSetup {
+  make: (seed: number) => Check[];
+  length: number;
+  /** Schlüssel für die Bestmarke im Speicher des Browsers */
+  storeKey: string;
+  /** „Kapitel 1 und 2“ */
+  chapters: string;
+}
+
+const QUIZ1: QuizSetup = {
+  make: chapterQuiz,
+  length: CHAPTER_QUIZ_LENGTH,
+  storeKey: 'periodensystem.werkbank.quiz',
+  chapters: 'Kapitel 1 und 2',
+};
+
+/** Quiz zu zwei Kapiteln: acht Fragen aus allen Szenen */
+export function ChapterQuiz({ setup = QUIZ1 }: { setup?: QuizSetup }) {
+  const { make, length, storeKey, chapters } = setup;
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e9));
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<{ chosen: number; correct: boolean }[]>([]);
-  const [best, setBest] = useState(readBest);
+  const [best, setBest] = useState(() => readBest(storeKey));
   const next = useRef<HTMLButtonElement>(null);
-  const questions = useMemo(() => chapterQuiz(seed), [seed]);
+  const questions = useMemo(() => make(seed), [make, seed]);
   const done = index >= questions.length;
   const check = questions[index];
   const answer = answers[index];
@@ -44,12 +58,12 @@ export function ChapterQuiz() {
     if (best === null || points > best) {
       setBest(points);
       try {
-        localStorage.setItem(BEST_KEY, String(points));
+        localStorage.setItem(storeKey, String(points));
       } catch {
         // ohne Speicher bleibt die Bestmarke bis zum Neuladen
       }
     }
-  }, [done, points, best]);
+  }, [done, points, best, storeKey]);
 
   if (done) {
     return (
@@ -57,10 +71,10 @@ export function ChapterQuiz() {
         <h2 className="text-xl font-bold">
           {points} von {questions.length} richtig
         </h2>
-        <p className="text-gray-300">{verdict(points)}</p>
+        <p className="text-gray-300">{verdict(points, length, chapters)}</p>
         {best !== null && (
           <p className="text-xs text-gray-500">
-            Deine beste Runde: {best} von {CHAPTER_QUIZ_LENGTH}
+            Deine beste Runde: {best} von {length}
           </p>
         )}
         <button

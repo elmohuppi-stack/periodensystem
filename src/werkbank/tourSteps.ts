@@ -1,8 +1,9 @@
 /**
- * Tour „Warum halten Atome zusammen?“ durch Kapitel 1 und 2. Jeder Schritt beginnt mit
- * einer Frage zum Vermuten; die Antwort erscheint erst auf Wunsch.
+ * Die Touren: „Warum halten Atome zusammen?“ durch Kapitel 1 und 2, „Wie liest und schreibt
+ * man ein Molekül?“ durch Kapitel 3 und „Warum ist Wasser gewinkelt?“ durch Kapitel 4. Jeder
+ * Schritt beginnt mit einer Frage zum Vermuten; die Antwort erscheint erst auf Wunsch.
  */
-import type { Route } from './state';
+import type { ChapterNumber, Route, TourId } from './state';
 
 export interface TourStep {
   title: string;
@@ -13,7 +14,7 @@ export interface TourStep {
   ladderStep?: number;
 }
 
-export const TOUR: readonly TourStep[] = [
+const BINDUNG: readonly TourStep[] = [
   {
     title: 'Zwei gleiche Atome',
     question: 'Zwei Wasserstoffatome teilen sich ihre Elektronen. Wo sitzt das gemeinsame Paar?',
@@ -73,3 +74,165 @@ export const TOUR: readonly TourStep[] = [
     route: { scene: 'bindung', pair: [11, 1] },
   },
 ];
+
+const MOLEKUELE: readonly TourStep[] = [
+  {
+    title: 'Zwei Partner für Sauerstoff',
+    question: 'Sauerstoff hat sechs Außenelektronen. An wie viele Wasserstoffatome bindet er?',
+    answer:
+      'An zwei. Jede Bindung bringt ein Elektron dazu, mit zweien hat Sauerstoff acht. Die übrigen vier Elektronen bilden zwei freie Paare: die zwei Striche am O.',
+    route: { scene: 'bauen', smiles: 'O' },
+  },
+  {
+    title: 'Das freie Paar',
+    question: 'Ammoniak, NH₃: Wie viele freie Paare hat der Stickstoff?',
+    answer:
+      'Eines. Fünf Außenelektronen, drei davon in Bindungen. Mit diesem Paar kann Ammoniak später noch ein H⁺ binden.',
+    route: { scene: 'bauen', smiles: 'N' },
+  },
+  {
+    title: 'Ein Paar wird geteilt',
+    question: 'Ammoniak bindet ein H⁺. Woher kommen die beiden Elektronen der neuen Bindung?',
+    answer:
+      'Beide vom Stickstoff: Er teilt sein freies Paar. So eine Bindung heißt koordinativ. Danach trägt der Stickstoff die Ladung +, nicht der Wasserstoff.',
+    route: { scene: 'bauen', smiles: '[NH4+]' },
+  },
+  {
+    title: 'Doppelt hält besser',
+    question:
+      'Kohlenstoff braucht vier Bindungen, Sauerstoff zwei. Wie hängen sie in CO₂ zusammen?',
+    answer:
+      'Mit zwei Doppelbindungen, O=C=O. Jede Doppelbindung ist zwei geteilte Paare. Probier es: Eine Bindung antippen macht sie doppelt.',
+    route: { scene: 'bauen', smiles: 'O=C=O' },
+  },
+  {
+    title: 'Oktett um jeden Preis',
+    question: 'Kohlenstoffmonoxid, CO: Wie bekommen beide Atome acht Elektronen?',
+    answer:
+      'Mit einer Dreifachbindung, eine davon koordinativ vom Sauerstoff. Dafür tragen die Atome Formalladungen: C⁻ und O⁺. Sie zählen nur die Elektronen, echte Ladungen sind das nicht.',
+    route: { scene: 'bauen', smiles: '[C-]#[O+]' },
+  },
+  {
+    title: 'Gleiche Formel, anderer Stoff',
+    question: 'Ethanol hat die Formel C₂H₆O. Gibt es noch ein Molekül mit dieser Formel?',
+    answer:
+      'Ja, Dimethylether: Der Sauerstoff sitzt zwischen den Kohlenstoffatomen. Solche Moleküle heißen Isomere. Bau beide.',
+    route: { scene: 'aufgaben', task: 'c2h6o' },
+  },
+  {
+    title: 'Schritt für Schritt',
+    question: 'Wie stellt man eine Lewis-Formel auf, ohne zu raten?',
+    answer:
+      'In sechs Schritten: Elektronen zählen, Gerüst, Einfachbindungen, freie Paare außen zuerst, Oktett prüfen, Formalladungen. Der Trainer prüft jeden Schritt.',
+    route: { scene: 'trainer', particle: 'schwefeldioxid' },
+  },
+  {
+    title: 'Acht oder zwölf?',
+    question:
+      'In Schwefelsäure hat Schwefel vier Sauerstoffatome. Hat er acht Elektronen oder mehr?',
+    answer:
+      'Je nach Schreibweise: mit Formalladungen acht, mit zwei Doppelbindungen zwölf (erweitertes Oktett). Beide beschreiben dasselbe Molekül. Zum Schluss: das Quiz.',
+    route: { scene: 'bauen', smiles: 'OS(=O)(=O)O' },
+  },
+];
+
+const GESTALT: readonly TourStep[] = [
+  {
+    title: 'Zwei Ballons',
+    question: 'Zwei Ballons an einem Knoten: Wie stellen sie sich?',
+    answer:
+      'Genau gegenüber, 180°. So weit weg voneinander wie möglich. Kohlenstoffdioxid ist darum gestreckt: linear.',
+    route: { scene: 'ballons', domains: [2, 0] },
+  },
+  {
+    title: 'Vier Ballons',
+    question: 'Vier Bindungen wie im Methan. Liegen sie flach im Quadrat, mit 90°?',
+    answer:
+      'Nein. Im Raum kommen sie weiter auseinander: 109,5°, ein Tetraeder. Das Quadrat auf dem Papier täuscht.',
+    route: { scene: 'ballons', domains: [4, 0] },
+  },
+  {
+    title: 'Wasser',
+    question: 'Wasser hat zwei Bindungen wie CO₂. Ist es auch gestreckt?',
+    answer:
+      'Nein. Am Sauerstoff sitzen außerdem zwei freie Paare. Vier Bereiche bilden einen Tetraeder, die Atome allein ein V: gewinkelt. Die freien Paare brauchen mehr Platz und drücken den Winkel auf 104,5°.',
+    route: { scene: 'ballons', domains: [2, 2] },
+  },
+  {
+    title: 'Ammoniak',
+    question: 'Drei Bindungen und ein freies Paar: Welche Form hat Ammoniak?',
+    answer:
+      'Eine flache Pyramide mit dem Stickstoff an der Spitze, trigonal-pyramidal. Der Winkel ist etwa 107°, etwas kleiner als im Tetraeder.',
+    route: { scene: 'ballons', domains: [3, 1] },
+  },
+  {
+    title: 'Pfeile, die sich aufheben',
+    question: 'Die C=O-Bindung ist polar. Ist CO₂ ein polares Molekül?',
+    answer:
+      'Nein. Die beiden Pfeile sind gleich lang und zeigen genau entgegengesetzt. Ihre Summe ist null.',
+    route: { scene: 'pfeile', probe: 'kohlenstoffdioxid' },
+  },
+  {
+    title: 'Pfeile, die sich addieren',
+    question: 'Und Wasser?',
+    answer:
+      'Wasser ist polar. Weil es gewinkelt ist, zeigen beide Pfeile zum Sauerstoff hin, ihre Summe nicht null. Darum löst Wasser Salze und siedet erst bei 100 °C.',
+    route: { scene: 'pfeile', probe: 'wasser' },
+  },
+  {
+    title: 'Wo die Elektronen sind',
+    question: 'Ein positives Ion nähert sich einem Wassermolekül. Wo dockt es an?',
+    answer:
+      'Am Sauerstoff, wo die Fläche rot ist: Dort überwiegen die Elektronen. Die Wasserstoffatome sind blau, dort zieht es negative Ionen hin.',
+    route: { scene: 'flaeche', probe: 'wasser' },
+  },
+  {
+    title: 'Grenzen des Modells',
+    question: 'Nach den Pfeilen ist CO polar, mit dem negativen Ende am Sauerstoff. Stimmt das?',
+    answer:
+      'Nur halb. CO ist kaum polar, und das negative Ende liegt am Kohlenstoff. Freie Paare und Formalladungen kennen die Pfeile nicht. Ein Modell ist ein Werkzeug, keine Wahrheit. Zum Schluss: das Quiz.',
+    route: { scene: 'pfeile', probe: 'kohlenstoffmonoxid' },
+  },
+];
+
+export interface Tour {
+  id: TourId;
+  title: string;
+  /** Zu diesen Kapiteln startet der Knopf „Tour“ diese Tour */
+  chapters: readonly ChapterNumber[];
+  steps: readonly TourStep[];
+  /** Am Ende geht es zu diesem Quiz */
+  quiz: 'quiz' | 'quiz2';
+}
+
+export const TOURS: readonly Tour[] = [
+  {
+    id: 'bindung',
+    title: 'Warum halten Atome zusammen?',
+    chapters: [1, 2],
+    steps: BINDUNG,
+    quiz: 'quiz',
+  },
+  {
+    id: 'molekuele',
+    title: 'Wie liest und schreibt man ein Molekül?',
+    chapters: [3],
+    steps: MOLEKUELE,
+    quiz: 'quiz2',
+  },
+  {
+    id: 'gestalt',
+    title: 'Warum ist Wasser gewinkelt?',
+    chapters: [4],
+    steps: GESTALT,
+    quiz: 'quiz2',
+  },
+];
+
+export function tourById(id: TourId): Tour {
+  return TOURS.find((t) => t.id === id) ?? (TOURS[0] as Tour);
+}
+
+export function tourForChapter(chapter: ChapterNumber): Tour {
+  return TOURS.find((t) => t.chapters.includes(chapter)) ?? (TOURS[0] as Tour);
+}

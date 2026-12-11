@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { type ComponentType, lazy, Suspense, useEffect, useState } from 'react';
 import { elements } from '../data/elements';
 import { ChapterQuiz, CheatSheet } from './ChapterQuiz';
 import { DreieckPanel, DreieckStage } from './scenes/Dreieck';
@@ -7,9 +7,19 @@ import { MetallPanel, MetallStage } from './scenes/Metall';
 import { MuldePanel, MuldeStage } from './scenes/Mulde';
 import { SalzPanel, SalzStage } from './scenes/Salz';
 import { TauziehenPanel, TauziehenStage } from './scenes/Tauziehen';
-import { type Depth, parseHash, routeToHash, SCENES, type SceneId, useWerkbank } from './state';
+import {
+  type ChapterNumber,
+  type Depth,
+  parseHash,
+  QUIZ_CHAPTERS,
+  routeToHash,
+  SCENES,
+  type SceneId,
+  useWerkbank,
+} from './state';
 import { goToTourStep, TourCard } from './Tour';
 import { CHAPTERS, SCENE_TEXT } from './texts';
+import { tourForChapter } from './tourSteps';
 import { chip, chipActive } from './ui';
 
 // Die Galerie bringt ihre Moleküldaten mit und lädt erst, wenn man sie öffnet
@@ -19,6 +29,46 @@ const GalerieStage = lazy(() =>
 const GaleriePanel = lazy(() =>
   import('./gallery/Galerie').then((m) => ({ default: m.GaleriePanel })),
 );
+
+/** Ein Teil einer Szene, das erst lädt, wenn man es öffnet */
+function later<M>(load: () => Promise<M>, pick: (m: M) => ComponentType) {
+  return lazy(() => load().then((m) => ({ default: pick(m) })));
+}
+
+// Kapitel 3 und 4 bringen OpenChemLib und die Moleküldaten mit; Kapitel 1 und 2 laden sie nie
+const bauen = () => import('./builder/Bauen');
+const BauenStage = later(bauen, (m) => m.BauenStage);
+const BauenPanel = later(bauen, (m) => m.BauenPanel);
+const AufgabenPanel = later(
+  () => import('./builder/Aufgaben'),
+  (m) => m.AufgabenPanel,
+);
+const trainer = () => import('./trainer/Trainer');
+const TrainerStage = later(trainer, (m) => m.TrainerStage);
+const TrainerPanel = later(trainer, (m) => m.TrainerPanel);
+const ballons = () => import('./shape/Ballons');
+const BallonsStage = later(ballons, (m) => m.BallonsStage);
+const BallonsPanel = later(ballons, (m) => m.BallonsPanel);
+const pfeile = () => import('./shape/Pfeile');
+const PfeileStage = later(pfeile, (m) => m.PfeileStage);
+const PfeilePanel = later(pfeile, (m) => m.PfeilePanel);
+const flaeche = () => import('./shape/Flaeche');
+const FlaecheStage = later(flaeche, (m) => m.FlaecheStage);
+const FlaechePanel = later(flaeche, (m) => m.FlaechePanel);
+const quiz2 = () => import('./Quiz2');
+const Quiz2Stage = later(quiz2, (m) => m.Quiz2Stage);
+const Quiz2Panel = later(quiz2, (m) => m.Quiz2Panel);
+
+/** Nachgeladene Teile je Szene: Bühne und Erklärung */
+const LAZY: Partial<Record<SceneId, readonly [ComponentType, ComponentType]>> = {
+  bauen: [BauenStage, BauenPanel],
+  aufgaben: [BauenStage, AufgabenPanel],
+  trainer: [TrainerStage, TrainerPanel],
+  ballons: [BallonsStage, BallonsPanel],
+  pfeile: [PfeileStage, PfeilePanel],
+  flaeche: [FlaecheStage, FlaechePanel],
+  quiz2: [Quiz2Stage, Quiz2Panel],
+};
 
 function Loading() {
   return <p className="p-4 text-sm text-gray-400">Lädt die Moleküle …</p>;
@@ -41,6 +91,15 @@ const DEPTHS: { id: Depth; label: string; hint: string }[] = [
 ];
 
 function Stage({ scene }: { scene: SceneId }) {
+  const late = LAZY[scene];
+  if (late) {
+    const [Late] = late;
+    return (
+      <Suspense fallback={<Loading />}>
+        <Late />
+      </Suspense>
+    );
+  }
   switch (scene) {
     case 'mulde':
       return <MuldeStage />;
@@ -70,6 +129,15 @@ function Stage({ scene }: { scene: SceneId }) {
 }
 
 function Panel({ scene }: { scene: SceneId }) {
+  const late = LAZY[scene];
+  if (late) {
+    const [, Late] = late;
+    return (
+      <Suspense fallback={<Loading />}>
+        <Late />
+      </Suspense>
+    );
+  }
   switch (scene) {
     case 'mulde':
       return <MuldePanel />;
@@ -103,6 +171,11 @@ function useHashSync() {
   const ions = useWerkbank((s) => s.ions);
   const gallery = useWerkbank((s) => s.gallery);
   const view = useWerkbank((s) => s.view);
+  const smiles = useWerkbank((s) => s.smiles);
+  const task = useWerkbank((s) => s.task);
+  const particle = useWerkbank((s) => s.particle);
+  const domains = useWerkbank((s) => s.domains);
+  const probe = useWerkbank((s) => s.probe);
 
   useEffect(() => {
     const onHash = () => {
@@ -114,9 +187,22 @@ function useHashSync() {
   }, []);
 
   useEffect(() => {
-    const hash = routeToHash({ scene, pair, molecule, salt, ions, gallery, view });
+    const hash = routeToHash({
+      scene,
+      pair,
+      molecule,
+      salt,
+      ions,
+      gallery,
+      view,
+      smiles,
+      task,
+      particle,
+      domains,
+      probe,
+    });
     if (window.location.hash !== hash) window.history.replaceState(null, '', hash);
-  }, [scene, pair, molecule, salt, ions, gallery, view]);
+  }, [scene, pair, molecule, salt, ions, gallery, view, smiles, task, particle, domains, probe]);
 }
 
 export function WerkbankApp() {
@@ -128,12 +214,20 @@ export function WerkbankApp() {
   useHashSync();
 
   const info = SCENES.find((s) => s.id === scene) ?? SCENES[0];
-  // Das Quiz gehört zu beiden Kapiteln; die Reiter zeigen dann das zuletzt besuchte
-  const [lastChapter, setLastChapter] = useState<1 | 2>(info?.chapter ?? 1);
+  // Ein Quiz gehört zu zwei Kapiteln; die Reiter zeigen dann das zuletzt besuchte davon
+  const [lastChapter, setLastChapter] = useState<ChapterNumber>(info?.chapter ?? 1);
   useEffect(() => {
     if (info?.chapter) setLastChapter(info.chapter);
   }, [info]);
-  const chapterNumber = info?.chapter ?? lastChapter;
+  const quizChapters = scene === 'quiz' || scene === 'quiz2' ? QUIZ_CHAPTERS[scene] : null;
+  const chapterNumber: ChapterNumber =
+    info?.chapter ??
+    (quizChapters
+      ? quizChapters.includes(lastChapter)
+        ? lastChapter
+        : (quizChapters[0] ?? 1)
+      : lastChapter);
+  const isQuiz = quizChapters !== null;
   const chapter = CHAPTERS.find((c) => c.number === chapterNumber) ?? CHAPTERS[0];
 
   const first = elements[pair[0] - 1];
@@ -175,8 +269,8 @@ export function WerkbankApp() {
           Chemie-Werkbank
         </h1>
         <p className="mt-0.5 text-xs text-gray-400 md:text-sm">
-          {scene === 'quiz'
-            ? 'Quiz zu Kapitel 1 und 2'
+          {isQuiz
+            ? info?.title
             : scene === 'galerie'
               ? 'Galerie: 50 Moleküle ansehen, drehen und vergleichen'
               : `Kapitel ${chapter?.number} · ${chapter?.title}: ${chapter?.question}`}
@@ -223,7 +317,12 @@ export function WerkbankApp() {
           aria-label="Szenen"
           className={scene === 'galerie' ? 'hidden' : 'flex flex-wrap gap-1'}
         >
-          {SCENES.filter((s) => s.chapter === chapterNumber || s.id === 'quiz').map((s) => (
+          {SCENES.filter(
+            (s) =>
+              s.chapter === chapterNumber ||
+              ((s.id === 'quiz' || s.id === 'quiz2') &&
+                QUIZ_CHAPTERS[s.id].includes(chapterNumber)),
+          ).map((s) => (
             <button
               key={s.id}
               type="button"
@@ -255,7 +354,10 @@ export function WerkbankApp() {
         <button
           type="button"
           aria-pressed={tour !== null}
-          onClick={() => (tour === null ? goToTourStep(0) : setTour(null))}
+          title={`Tour „${tourForChapter(chapterNumber).title}“`}
+          onClick={() =>
+            tour === null ? goToTourStep(tourForChapter(chapterNumber).id, 0) : setTour(null)
+          }
           className={tour !== null ? chipActive : chip}
         >
           Tour
@@ -275,22 +377,30 @@ export function WerkbankApp() {
         >
           <TourCard />
           <h2 className="text-lg font-bold">{info?.title}</h2>
-          {scene !== 'quiz' && scene !== 'galerie' && (
-            <p className="mb-3 text-sm text-gray-400">{SCENE_TEXT[scene].leitfrage}</p>
+          {scene in SCENE_TEXT && (
+            <p className="mb-3 text-sm text-gray-400">
+              {SCENE_TEXT[scene as keyof typeof SCENE_TEXT].leitfrage}
+            </p>
           )}
           <Panel key={scene} scene={scene} />
           <footer className="mt-6 space-y-1 border-t border-white/10 pt-3 text-[11px] text-gray-500">
-            {scene !== 'quiz' && scene !== 'galerie' && chapter && (
+            {!isQuiz && scene !== 'galerie' && chapter && (
               <>
                 <p>Vorher kennen: {chapter.needs}.</p>
                 <p>Im Schulbuch unter: {chapter.keywords}.</p>
               </>
             )}
-            {scene !== 'galerie' && (
+            {scene !== 'galerie' && chapterNumber <= 2 && (
               <p>
                 Elektronegativität nach Pauling (PubChem). Bindungsenthalpien: OpenStax Chemistry
                 2e, Abschnitt 7.5. Bindungslängen, Schwingungen und die Werte der Kochsalz-Treppe:
                 NIST Chemistry WebBook.
+              </p>
+            )}
+            {scene !== 'galerie' && chapterNumber >= 3 && (
+              <p>
+                Moleküle, 3D-Strukturen und Teilladungen (MMFF94): PubChem. Erkennen, Aufräumen und
+                Falten: OpenChemLib (BSD-3). Elektronegativität nach Pauling (PubChem).
               </p>
             )}
           </footer>

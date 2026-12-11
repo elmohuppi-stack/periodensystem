@@ -5,7 +5,7 @@
 import { type BondVerdict, elementKind, IONIC_ABOVE, UNPOLAR_BELOW } from '../chemistry/bonding';
 import { type Diatomic, morseWidth, periodFs } from '../chemistry/morse';
 import type { ChemElement } from '../data/elements';
-import type { Depth, SceneId } from './state';
+import type { ChapterNumber, Depth, SceneId } from './state';
 
 export interface Prediction {
   question: string;
@@ -22,7 +22,7 @@ export interface SceneText {
 }
 
 export interface Chapter {
-  number: 1 | 2;
+  number: ChapterNumber;
   title: string;
   question: string;
   /** Was man vorher kennen sollte */
@@ -47,9 +47,31 @@ export const CHAPTERS: readonly Chapter[] = [
     keywords:
       'Ionenbindung, Ionengitter, Gitterenergie, Born-Haber-Kreisprozess, Metallbindung, Elektronengas, Verhältnisformel',
   },
+  {
+    number: 3,
+    title: 'Moleküle',
+    question: 'Wie liest und schreibt man ein Molekül?',
+    needs: 'Kapitel 1',
+    keywords:
+      'Lewis-Formel, Valenzstrichformel, Oktettregel, Edelgasregel, freies Elektronenpaar, Formalladung, koordinative Bindung',
+  },
+  {
+    number: 4,
+    title: 'Gestalt',
+    question: 'Warum ist Wasser gewinkelt?',
+    needs: 'Kapitel 3',
+    keywords:
+      'Elektronenpaarabstoßungsmodell (EPA-Modell, VSEPR), Molekülgeometrie, Bindungswinkel, Dipol, Dipolmoment, polare und unpolare Moleküle',
+  },
 ];
 
-export const SCENE_TEXT: Record<Exclude<SceneId, 'quiz' | 'galerie'>, SceneText> = {
+/** Szenen der Kapitel 3 und 4: Ihre Texte laden mit den Szenen (texts34.ts) */
+export type LateScene = 'bauen' | 'aufgaben' | 'trainer' | 'ballons' | 'pfeile' | 'flaeche';
+
+export const SCENE_TEXT: Record<
+  Exclude<SceneId, 'quiz' | 'quiz2' | 'galerie' | LateScene>,
+  SceneText
+> = {
   bindung: {
     leitfrage: 'Wem gehören die Elektronen einer Bindung?',
     predict: {

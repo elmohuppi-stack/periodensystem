@@ -2,10 +2,13 @@
  * Zustand der Werkbank: welche Szene, welche Elemente, welches Molekül, welche Tiefe.
  * Adressen wie `#bindung/Na/Cl`, `#mulde/N2`, `#dreieck/Au/C`, `#salz/NaCl`, `#metall`,
  * `#formel/Al/O` oder `#quiz`. Die Galerie: `#galerie`, `#ethanol` oder `#ethanol/kalotten`.
+ * Kapitel 3 und 4: `#bauen/CCO`, `#aufgaben/wasser`, `#trainer/so2`, `#ballons/2/2`,
+ * `#pfeile/wasser`, `#flaeche/wasser`, `#quiz2`.
  */
 import { create } from 'zustand';
 import { defaultPartner } from '../chemistry/bonding';
 import { type Salt, saltById } from '../chemistry/bornHaber';
+import { PARTICLE_IDS, TASK_IDS } from '../chemistry/ids';
 import { ANIONS, CATIONS } from '../chemistry/ions';
 import {
   DEFAULT_GALLERY_MOLECULE,
@@ -14,6 +17,7 @@ import {
 } from '../chemistry/molecules';
 import { type Diatomic, diatomicById } from '../chemistry/morse';
 import { elements } from '../data/elements';
+import { extraProbe } from './shape/probes';
 
 export type SceneId =
   | 'bindung'
@@ -23,7 +27,14 @@ export type SceneId =
   | 'metall'
   | 'formel'
   | 'quiz'
-  | 'galerie';
+  | 'galerie'
+  | 'bauen'
+  | 'aufgaben'
+  | 'trainer'
+  | 'ballons'
+  | 'pfeile'
+  | 'flaeche'
+  | 'quiz2';
 
 /** Die vier Darstellungen der Galerie */
 export type MoleculeView = 'kugelstab' | 'kalotten' | 'staebchen' | 'lewis';
@@ -50,9 +61,11 @@ export interface SceneInfo {
   code: string;
   title: string;
   short: string;
-  /** Kapitel; das Quiz gehört zu beiden, die Galerie zu keinem */
-  chapter: 1 | 2 | null;
+  /** Kapitel; die Quizze gehören zu zwei Kapiteln, die Galerie zu keinem */
+  chapter: ChapterNumber | null;
 }
+
+export type ChapterNumber = 1 | 2 | 3 | 4;
 
 export const SCENES: readonly SceneInfo[] = [
   { id: 'bindung', code: 'BI1', title: 'Tauziehen um Elektronen', short: 'Tauziehen', chapter: 1 },
@@ -63,7 +76,26 @@ export const SCENES: readonly SceneInfo[] = [
   { id: 'formel', code: 'BI6', title: 'Salzformeln aufstellen', short: 'Formeln', chapter: 2 },
   { id: 'quiz', code: 'BU1', title: 'Quiz zu Kapitel 1 und 2', short: 'Quiz', chapter: null },
   { id: 'galerie', code: 'BU3', title: 'Galerie der Moleküle', short: 'Galerie', chapter: null },
+  { id: 'bauen', code: 'WB1–WB5', title: 'Moleküle bauen', short: 'Bauen', chapter: 3 },
+  { id: 'aufgaben', code: 'WB6', title: 'Bauaufgaben', short: 'Aufgaben', chapter: 3 },
+  { id: 'trainer', code: 'UE1', title: 'Lewis-Formel-Trainer', short: 'Trainer', chapter: 3 },
+  {
+    id: 'ballons',
+    code: 'GE2',
+    title: 'Luftballons am Zentralatom',
+    short: 'Luftballons',
+    chapter: 4,
+  },
+  { id: 'pfeile', code: 'GE3', title: 'Polarität als Pfeile', short: 'Pfeile', chapter: 4 },
+  { id: 'flaeche', code: 'GE4', title: 'Ladungsfläche', short: 'Ladungsfläche', chapter: 4 },
+  { id: 'quiz2', code: 'BU1', title: 'Quiz zu Kapitel 3 und 4', short: 'Quiz', chapter: null },
 ];
+
+/** Zu welchen Kapiteln die beiden Quizze gehören */
+export const QUIZ_CHAPTERS: Record<'quiz' | 'quiz2', readonly ChapterNumber[]> = {
+  quiz: [1, 2],
+  quiz2: [3, 4],
+};
 
 export interface Route {
   scene: SceneId;
@@ -76,6 +108,15 @@ export interface Route {
   /** Molekül der Galerie und seine Darstellung */
   gallery: string;
   view: MoleculeView;
+  /** Werkbank: das gebaute Molekül als SMILES, leer ohne */
+  smiles: string;
+  /** Bauaufgabe, Teilchen des Trainers */
+  task: string;
+  particle: string;
+  /** Luftballons: Bindungspartner und freie Paare */
+  domains: readonly [number, number];
+  /** Molekül für Pfeile und Ladungsfläche */
+  probe: string;
 }
 
 export const DEFAULT_ROUTE: Route = {
@@ -86,7 +127,18 @@ export const DEFAULT_ROUTE: Route = {
   ions: [13, 8],
   gallery: DEFAULT_GALLERY_MOLECULE,
   view: 'kugelstab',
+  smiles: '',
+  task: 'wasser',
+  particle: 'wasser',
+  domains: [2, 2],
+  probe: 'wasser',
 };
+
+/** Erlaubte Luftballons: zwei bis sechs Bereiche, mindestens ein Partner */
+export function validDomains(bonded: number, lone: number): boolean {
+  const total = bonded + lone;
+  return bonded >= 1 && lone >= 0 && total >= 2 && total <= 6 && !(total === 6 && lone > 2);
+}
 
 function viewOf(token: string | undefined): MoleculeView | undefined {
   const key = token?.toLowerCase();
@@ -126,7 +178,32 @@ export function parseHash(hash: string, fallback: Route = DEFAULT_ROUTE): Route 
       view: (picked ? viewOf(second) : viewOf(first)) ?? fallback.view,
     };
   }
-  if (scene === 'quiz' || scene === 'metall') return { ...fallback, scene };
+  if (scene === 'quiz' || scene === 'quiz2' || scene === 'metall') return { ...fallback, scene };
+  if (scene === 'aufgaben') {
+    const task = TASK_IDS.find((id) => id === first?.toLowerCase());
+    return { ...fallback, scene, task: task ?? fallback.task };
+  }
+  if (scene === 'trainer') {
+    const particle = PARTICLE_IDS.find((id) => id === first?.toLowerCase());
+    return { ...fallback, scene, particle: particle ?? fallback.particle };
+  }
+  if (scene === 'ballons') {
+    const bonded = Number(first);
+    const lone = Number(second ?? 0);
+    const ok = Number.isInteger(bonded) && Number.isInteger(lone) && validDomains(bonded, lone);
+    return { ...fallback, scene, domains: ok ? [bonded, lone] : fallback.domains };
+  }
+  if (scene === 'pfeile' || scene === 'flaeche') {
+    const key = first?.toLowerCase();
+    const known =
+      key && (moleculeInfo(key) || (scene === 'pfeile' && extraProbe(key))) ? key : undefined;
+    return { ...fallback, scene, probe: known ?? fallback.probe };
+  }
+  if (scene === 'bauen') {
+    // SMILES kann selbst „/“ enthalten (Doppelbindungen mit Stereo)
+    const smiles = decodeURIComponent(hash.replace(/^#/, '')).split('/').slice(1).join('/').trim();
+    return { ...fallback, scene, smiles };
+  }
   if (scene === 'mulde') {
     const molecule = first ? diatomicById(first)?.id : undefined;
     return { ...fallback, scene, molecule: molecule ?? fallback.molecule };
@@ -167,9 +244,21 @@ export function routeToHash(route: Route): string {
       return `#salz/${route.salt}`;
     case 'metall':
     case 'quiz':
+    case 'quiz2':
       return `#${route.scene}`;
+    case 'aufgaben':
+      return `#aufgaben/${route.task}`;
+    case 'trainer':
+      return `#trainer/${route.particle}`;
+    case 'ballons':
+      return `#ballons/${route.domains[0]}/${route.domains[1]}`;
+    case 'pfeile':
+    case 'flaeche':
+      return `#${route.scene}/${route.probe}`;
     case 'formel':
       return `#formel/${route.ions.map(symbolOf).join('/')}`;
+    case 'bauen':
+      return route.smiles ? `#bauen/${encodeURIComponent(route.smiles)}` : '#bauen';
     case 'galerie':
       return route.view === 'kugelstab' ? `#${route.gallery}` : `#${route.gallery}/${route.view}`;
     default:
@@ -209,8 +298,8 @@ interface WerkbankState extends Route {
   ladderStep: number;
   /** Salzformel: wie viele Kationen und Anionen gerade auf dem Tisch liegen */
   counts: readonly [number, number];
-  /** Laufender Schritt der Tour, `null` ohne Tour */
-  tour: number | null;
+  /** Laufende Tour und ihr Schritt, `null` ohne Tour */
+  tour: { id: TourId; step: number } | null;
   /** Galerie: Schreibweise der Lewis-Formel und angeklicktes Atom */
   convention: LewisConvention;
   atom: number | null;
@@ -228,14 +317,22 @@ interface WerkbankState extends Route {
   setSalt: (salt: Salt['id']) => void;
   setLadderStep: (step: number) => void;
   setIons: (ions: readonly [number, number]) => void;
-  setTour: (step: number | null) => void;
+  setTour: (tour: { id: TourId; step: number } | null) => void;
   setCounts: (counts: readonly [number, number]) => void;
   setGallery: (id: string) => void;
   setView: (view: MoleculeView) => void;
   setConvention: (convention: LewisConvention) => void;
   setAtom: (atom: number | null) => void;
   setLabels: (labels: boolean) => void;
+  setSmiles: (smiles: string) => void;
+  setTask: (task: string) => void;
+  setParticle: (particle: string) => void;
+  setDomains: (domains: readonly [number, number]) => void;
+  setProbe: (probe: string) => void;
 }
+
+/** Die drei Touren: Kapitel 1 und 2, Kapitel 3, Kapitel 4 */
+export type TourId = 'bindung' | 'molekuele' | 'gestalt';
 
 export const useWerkbank = create<WerkbankState>((set) => ({
   ...parseHash(typeof window === 'undefined' ? '' : window.location.hash),
@@ -305,4 +402,9 @@ export const useWerkbank = create<WerkbankState>((set) => ({
   },
   setAtom: (atom) => set({ atom }),
   setLabels: (labels) => set({ labels }),
+  setSmiles: (smiles) => set({ smiles }),
+  setTask: (task) => set({ task }),
+  setParticle: (particle) => set({ particle }),
+  setDomains: (domains) => set({ domains }),
+  setProbe: (probe) => set({ probe }),
 }));

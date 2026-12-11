@@ -33,7 +33,8 @@ Umgesetzt: Phase A1 und A2 (Dezember 2026), live unter
 `games.elmarhepp.de/games/periodensystem/werkbank/`, und Phase B, die Galerie
 (Dezember 2026). Offen in Phase A: die fachliche Durchsicht und die
 Rückmeldung von Schülern (Abschnitt 7). Stufe 3 ist ausgearbeitet: Phase C
-steht in 7.3 und kann nach der Rückmeldung gebaut werden.
+steht in 7.3. Auf Wunsch wurde Phase C vor der Rückmeldung gebaut
+(Dezember 2026): C1 Bauen, C2 Üben und C3 Gestalt, mit Kapitel 4.
 
 Entschieden:
 - **Zielgruppe:** Schüler und Studienanfänger (Dezember 2026).
@@ -804,14 +805,50 @@ vorhersagen und sagen, ob das Molekül polar ist.
 Geteilt in drei Teile, jeder für sich auslieferbar:
 
 **C1 – Bauen (Kapitel 3):** WB1 bis WB5, die Erkennung, das Falten in 3D,
-Adressen wie `werkbank/#bauen/CCO`.
+Adressen wie `werkbank/#bauen/CCO`. Umgesetzt (Dezember 2026), vor der
+Rückmeldung von Schülern. Abweichungen: Ein Atom antippen hängt einen Partner
+des gewählten Elements an; ein Atom in ein anderes Element verwandeln geht mit
+dem eigenen Werkzeug „Tauschen“, damit ein Tippen nicht unerwartet das Element
+wechselt. Die Tastatur kann alles, was unten geplant ist (mit C2 nachgeholt):
+Tab und Pfeiltasten wählen Atome, ein Elementsymbol setzt ein Atom (Cl als C
+und l), 1, 2, 3 setzen die Ordnung der letzten Bindung, Enter wendet das
+Werkzeug an, Entf löscht. Jedes Atom und jede Bindung nennt sich dem
+Screenreader mit Element, freien Paaren und Zustand; die ganze Zeichnung gibt
+es zusätzlich als Text. Auf dem Handy lässt sich das 3D-Fenster einklappen.
 
 **C2 – Üben (Kapitel 3):** WB6 Bauaufgaben, UE1 Lewis-Formel-Trainer, Tour
-„Wie liest und schreibt man ein Molekül?“ und Quiz zu Kapitel 3.
+„Wie liest und schreibt man ein Molekül?“ und Quiz zu Kapitel 3. Umgesetzt
+(Dezember 2026), Adressen `#aufgaben/<aufgabe>` und `#trainer/<teilchen>`.
 
 **C3 – Gestalt (Kapitel 4):** GE2 Luftballons, GE3 Polarität als Pfeile,
 GE4 Ladungsfläche (S), Tour „Warum ist Wasser gewinkelt?“ und Quiz zu
-Kapitel 4.
+Kapitel 4. Umgesetzt (Dezember 2026), Adressen `#ballons/<bindungen>/<paare>`,
+`#pfeile/<molekül>`, `#flaeche/<molekül>`.
+
+Abweichungen in C2 und C3:
+- **Ein Quiz für Kapitel 3 und 4** (`#quiz2`, acht Fragen, mit Spickzettel),
+  wie bei Kapitel 1 und 2, statt je eines Quiz.
+- **Ampel „offen“** heißt jetzt: ein Elektron ist ungepaart, oder dem Atom
+  fehlen Elektronen zum Oktett, obwohl es noch ein freies Paar hat. Vorher galt
+  ein einzelnes C- oder O-Atom als „voll“. Ein Atom mit freiem Paar und ohne
+  Oktett (das C in `[C]=O`) bekommt für den Schlüssel eine eigene Markierung,
+  sonst hätte es denselben Schlüssel wie Methanal.
+- **Luftballons mit festen Richtungen:** Die geplante freie Abstoßung auf
+  der Kugel blieb bei SF₄ und XeF₄ in falschen Lagen hängen. Die Ballons
+  gleiten stattdessen in die Richtungen der Grundform: freie Paare bei fünf
+  Bereichen äquatorial, bei sechs gegenüber. Ein kleiner Schub der freien Paare
+  ergibt Wasser 104,5° und Ammoniak 106,8° (gemessen 107°). Gemessene Winkel
+  nennt die Szene nur, wo sie gesichert sind.
+- **Mehr Gestalten:** Dazu kommen wippenförmig, T-förmig,
+  quadratisch-pyramidal und quadratisch-planar (Vertiefung).
+- **Pfeile auch für CCl₄, CH₂Cl₂ und BF₃**, die nicht in der Galerie stehen;
+  OpenChemLib faltet sie. Die Ladungsfläche zeigt nur Moleküle der Galerie,
+  weil sie deren Teilladungen aus PubChem braucht.
+- **Bauen nennt die Gestalt** je Zentralatom und verlinkt zu den Luftballons.
+- **Größe:** Die Texte der neuen Szenen laden mit den Szenen, die Adressen
+  prüfen nur Kennungen. Trotzdem wuchs das gemeinsame Stück von Kapitel 1
+  und 2 um rund 9 kB (119,9 auf 129,1 kB, gzip 43,7 kB): Navigation, zwei
+  Touren und das allgemeine Quiz. Die Galerie blieb gleich groß.
 
 #### Regeln der Werkbank
 
@@ -976,7 +1013,8 @@ polar. Ist CO₂ ein polares Molekül?“
 - eine SMILES-Adresse nach dem Laden dasselbe Molekül ergibt (Test),
 - die Seite beim Falten von Saccharose auf dem Handy bedienbar bleibt,
 - Bauen auf dem Handy und per Tastatur geht,
-- Galerie und Kapitel 1 und 2 nicht größer geworden sind.
+- Galerie und Kapitel 1 und 2 nicht größer geworden sind. Stand: Die Galerie
+  ja, Kapitel 1 und 2 um rund 9 kB gewachsen (siehe Abweichungen oben).
 
 ### 7.4 Phasen D bis J
 

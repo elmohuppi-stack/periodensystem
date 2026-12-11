@@ -7,6 +7,7 @@
       "formula": "H2",
       "mass": 2.016,
       "iupac": "molecular hydrogen",
+      "smiles": "[HH]",
       "melting": -258.9,
       "boiling": -252.8,
       "atoms": [
@@ -20,6 +21,7 @@
       "formula": "O2",
       "mass": 31.999,
       "iupac": "molecular oxygen",
+      "smiles": "O=O",
       "melting": -218.4,
       "boiling": -183.0,
       "atoms": [
@@ -33,6 +35,7 @@
       "formula": "N2",
       "mass": 28.014,
       "iupac": "molecular nitrogen",
+      "smiles": "N#N",
       "melting": -210.0,
       "boiling": -195.8,
       "atoms": [
@@ -46,6 +49,7 @@
       "formula": "Cl2",
       "mass": 70.9,
       "iupac": "molecular chlorine",
+      "smiles": "ClCl",
       "melting": -101.1,
       "boiling": -34.0,
       "atoms": [
@@ -59,6 +63,7 @@
       "formula": "H2O",
       "mass": 18.015,
       "iupac": "oxidane",
+      "smiles": "O",
       "melting": 0.0,
       "boiling": 100.0,
       "atoms": [
@@ -73,6 +78,7 @@
       "formula": "CO2",
       "mass": 44.009,
       "iupac": "carbon dioxide",
+      "smiles": "C(=O)=O",
       "melting": -78.3,
       "boiling": -78.5,
       "atoms": [
@@ -87,6 +93,7 @@
       "formula": "CO",
       "mass": 28.01,
       "iupac": "carbon monoxide",
+      "smiles": "[C-]#[O+]",
       "melting": -205.0,
       "boiling": -191.5,
       "atoms": [
@@ -100,6 +107,7 @@
       "formula": "H3N",
       "mass": 17.031,
       "iupac": "azane",
+      "smiles": "N",
       "melting": -77.7,
       "boiling": -33.3,
       "atoms": [
@@ -115,6 +123,7 @@
       "formula": "CH4",
       "mass": 16.043,
       "iupac": "methane",
+      "smiles": "C",
       "melting": -182.5,
       "boiling": -161.5,
       "atoms": [
@@ -131,6 +140,7 @@
       "formula": "ClH",
       "mass": 36.46,
       "iupac": "chlorane",
+      "smiles": "Cl",
       "melting": -114.4,
       "boiling": -85.0,
       "atoms": [
@@ -144,6 +154,7 @@
       "formula": "O3",
       "mass": 47.998,
       "iupac": "ozone",
+      "smiles": "[O-][O+]=O",
       "melting": -192.8,
       "boiling": -111.8,
       "atoms": [
@@ -158,6 +169,7 @@
       "formula": "H2O2",
       "mass": 34.015,
       "iupac": "hydrogen peroxide",
+      "smiles": "OO",
       "melting": -0.5,
       "boiling": 150.2,
       "atoms": [
@@ -173,6 +185,7 @@
       "formula": "O2S",
       "mass": 64.07,
       "iupac": "sulfur dioxide",
+      "smiles": "O=S=O",
       "melting": -75.5,
       "boiling": -10.0,
       "atoms": [
@@ -187,6 +200,7 @@
       "formula": "C2H6",
       "mass": 30.07,
       "iupac": "ethane",
+      "smiles": "CC",
       "melting": -178.0,
       "boiling": -88.6,
       "atoms": [
@@ -206,6 +220,7 @@
       "formula": "C3H8",
       "mass": 44.1,
       "iupac": "propane",
+      "smiles": "CCC",
       "melting": -187.8,
       "boiling": -42.1,
       "atoms": [
@@ -239,6 +254,7 @@
       "formula": "C4H10",
       "mass": 58.12,
       "iupac": "butane",
+      "smiles": "CCCC",
       "melting": -138.3,
       "boiling": -0.5,
       "atoms": [
@@ -278,6 +294,7 @@
       "formula": "C4H10",
       "mass": 58.12,
       "iupac": "2-methylpropane",
+      "smiles": "CC(C)C",
       "melting": -159.4,
       "boiling": -11.8,
       "atoms": [
@@ -317,6 +334,7 @@
       "formula": "C8H18",
       "mass": 114.23,
       "iupac": "octane",
+      "smiles": "CCCCCCCC",
       "melting": -56.8,
       "boiling": 125.6,
       "atoms": [
@@ -380,6 +398,7 @@
       "formula": "C2H4",
       "mass": 28.05,
       "iupac": "ethene",
+      "smiles": "C=C",
       "melting": -169.1,
       "boiling": -103.8,
       "atoms": [
@@ -397,6 +416,7 @@
       "formula": "C2H2",
       "mass": 26.04,
       "iupac": "acetylene",
+      "smiles": "C#C",
       "melting": -82.3,
       "boiling": -84.0,
       "atoms": [
@@ -412,6 +432,7 @@
       "formula": "C6H12",
       "mass": 84.16,
       "iupac": "cyclohexane",
+      "smiles": "C1CCCCC1",
       "melting": 6.6,
       "boiling": 80.7,
       "atoms": [
@@ -460,6 +481,7 @@
       "formula": "C6H6",
       "mass": 78.11,
       "iupac": "benzene",
+      "smiles": "C1=CC=CC=C1",
       "melting": 5.5,
       "boiling": 80.1,
       "atoms": [
@@ -496,6 +518,7 @@
       "formula": "CH4O",
       "mass": 32.042,
       "iupac": "methanol",
+      "smiles": "CO",
       "melting": -97.8,
       "boiling": 64.6,
       "atoms": [
@@ -513,6 +536,7 @@
       "formula": "C2H6O",
       "mass": 46.07,
       "iupac": "ethanol",
+      "smiles": "CCO",
       "melting": -114.1,
       "boiling": 78.3,
       "atoms": [
@@ -542,6 +566,7 @@
       "formula": "C3H8O3",
       "mass": 92.09,
       "iupac": "propane-1,2,3-triol",
+      "smiles": "C(C(CO)O)O",
       "melting": 18.0,
       "boiling": 290.0,
       "atoms": [
@@ -581,6 +606,7 @@
       "formula": "C4H10O",
       "mass": 74.12,
       "iupac": "ethoxyethane",
+      "smiles": "CCOCC",
       "melting": -116.2,
       "boiling": 34.5,
       "atoms": [
@@ -622,6 +648,7 @@
       "formula": "CH2O",
       "mass": 30.026,
       "iupac": "formaldehyde",
+      "smiles": "C=O",
       "melting": -92.1,
       "boiling": -19.3,
       "atoms": [
@@ -637,6 +664,7 @@
       "formula": "C3H6O",
       "mass": 58.08,
       "iupac": "propan-2-one",
+      "smiles": "CC(=O)C",
       "melting": -94.9,
       "boiling": 56.1,
       "atoms": [
@@ -668,6 +696,7 @@
       "formula": "CH2O2",
       "mass": 46.025,
       "iupac": "formic acid",
+      "smiles": "C(=O)O",
       "melting": 8.3,
       "boiling": 101.0,
       "atoms": [
@@ -684,6 +713,7 @@
       "formula": "C2H4O2",
       "mass": 60.05,
       "iupac": "acetic acid",
+      "smiles": "CC(=O)O",
       "melting": 16.6,
       "boiling": 117.9,
       "atoms": [
@@ -703,6 +733,7 @@
       "formula": "C4H8O2",
       "mass": 88.11,
       "iupac": "ethyl acetate",
+      "smiles": "CCOC(=O)C",
       "melting": -83.6,
       "boiling": 77.1,
       "atoms": [
@@ -742,6 +773,7 @@
       "formula": "C3H6O3",
       "mass": 90.08,
       "iupac": "(2S)-2-hydroxypropanoic acid",
+      "smiles": "C[C@@H](C(=O)O)O",
       "melting": 16.8,
       "boiling": null,
       "atoms": [
@@ -777,6 +809,7 @@
       "formula": "C6H8O7",
       "mass": 192.12,
       "iupac": "2-hydroxypropane-1,2,3-tricarboxylic acid",
+      "smiles": "C(C(=O)O)C(CC(=O)O)(C(=O)O)O",
       "melting": 153.0,
       "boiling": null,
       "atoms": [
@@ -830,6 +863,7 @@
       "formula": "H2O4S",
       "mass": 98.08,
       "iupac": "sulfuric acid",
+      "smiles": "OS(=O)(=O)O",
       "melting": 10.4,
       "boiling": 290.0,
       "atoms": [
@@ -848,6 +882,7 @@
       "formula": "HNO3",
       "mass": 63.013,
       "iupac": "nitric acid",
+      "smiles": "[N+](=O)(O)[O-]",
       "melting": -41.9,
       "boiling": 82.8,
       "atoms": [
@@ -864,6 +899,7 @@
       "formula": "H3O4P",
       "mass": 97.995,
       "iupac": "phosphoric acid",
+      "smiles": "OP(=O)(O)O",
       "melting": 42.2,
       "boiling": 212.8,
       "atoms": [
@@ -883,6 +919,7 @@
       "formula": "CH2O3",
       "mass": 62.025,
       "iupac": "carbonic acid",
+      "smiles": "C(=O)(O)O",
       "melting": 720.0,
       "boiling": null,
       "atoms": [
@@ -900,6 +937,7 @@
       "formula": "C8H10N4O2",
       "mass": 194.19,
       "iupac": "1,3,7-trimethylpurine-2,6-dione",
+      "smiles": "CN1C=NC2=C1C(=O)N(C(=O)N2C)C",
       "melting": 237.0,
       "boiling": 178.0,
       "atoms": [
@@ -961,6 +999,7 @@
       "formula": "C9H8O4",
       "mass": 180.16,
       "iupac": "2-acetyloxybenzoic acid",
+      "smiles": "CC(=O)OC1=CC=CC=C1C(=O)O",
       "melting": 135.0,
       "boiling": 140.0,
       "atoms": [
@@ -1015,6 +1054,7 @@
       "formula": "C8H9NO2",
       "mass": 151.16,
       "iupac": "N-(4-hydroxyphenyl)acetamide",
+      "smiles": "CC(=O)NC1=CC=C(C=C1)O",
       "melting": 169.0,
       "boiling": 500.0,
       "atoms": [
@@ -1067,6 +1107,7 @@
       "formula": "C8H8O3",
       "mass": 152.15,
       "iupac": "4-hydroxy-3-methoxybenzaldehyde",
+      "smiles": "COC1=C(C=CC(=C1)C=O)O",
       "melting": 81.1,
       "boiling": 285.0,
       "atoms": [
@@ -1117,6 +1158,7 @@
       "formula": "C10H20O",
       "mass": 156.26,
       "iupac": "(1R,2S,5R)-5-methyl-2-propan-2-ylcyclohexan-1-ol",
+      "smiles": "C[C@@H]1CC[C@H]([C@@H](C1)O)C(C)C",
       "melting": 42.0,
       "boiling": 212.0,
       "atoms": [
@@ -1191,6 +1233,7 @@
       "formula": "C18H27NO3",
       "mass": 305.4,
       "iupac": "(E)-N-[(4-hydroxy-3-methoxyphenyl)methyl]-8-methylnon-6-enamide",
+      "smiles": "CC(C)/C=C/CCCCC(=O)NCC1=CC(=C(C=C1)O)OC",
       "melting": 65.0,
       "boiling": 210.0,
       "atoms": [
@@ -1301,6 +1344,7 @@
       "formula": "C10H14N2",
       "mass": 162.23,
       "iupac": "3-[(2S)-1-methylpyrrolidin-2-yl]pyridine",
+      "smiles": "CN1CCC[C@H]1C2=CN=CC=C2",
       "melting": -79.0,
       "boiling": 248.2,
       "atoms": [
@@ -1366,6 +1410,7 @@
       "formula": "C6H12O6",
       "mass": 180.16,
       "iupac": "(2R,3R,4S,5S,6R)-6-(hydroxymethyl)oxane-2,3,4,5-tetrol",
+      "smiles": "C([C@@H]1[C@H]([C@@H]([C@H]([C@@H](O1)O)O)O)O)O",
       "melting": 114.5,
       "boiling": null,
       "atoms": [
@@ -1426,6 +1471,7 @@
       "formula": "C12H22O11",
       "mass": 342.3,
       "iupac": "(2R,3R,4S,5S,6R)-2-[(2S,3S,4S,5R)-3,4-dihydroxy-2,5-bis(hydroxymethyl)oxolan-2-yl]oxy-6-(hydroxymethyl)oxane-3,4,5-triol",
+      "smiles": "C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O[C@]2([C@H]([C@@H]([C@H](O2)CO)O)O)CO)O)O)O)O",
       "melting": 172.8,
       "boiling": null,
       "atoms": [
@@ -1529,6 +1575,7 @@
       "formula": "CH4N2O",
       "mass": 60.056,
       "iupac": "urea",
+      "smiles": "C(=O)(N)N",
       "melting": 132.7,
       "boiling": null,
       "atoms": [
@@ -1548,6 +1595,7 @@
       "formula": "C2H5NO2",
       "mass": 75.07,
       "iupac": "2-aminoacetic acid",
+      "smiles": "C(C(=O)O)N",
       "melting": 247.5,
       "boiling": null,
       "atoms": [
@@ -1579,6 +1627,7 @@
       "formula": "C3H7NO2",
       "mass": 89.09,
       "iupac": "(2S)-2-aminopropanoic acid",
+      "smiles": "C[C@@H](C(=O)O)N",
       "melting": 298.5,
       "boiling": 250.0,
       "atoms": [
@@ -1616,6 +1665,7 @@
       "formula": "C5H5N5",
       "mass": 135.13,
       "iupac": "7H-purin-6-amine",
+      "smiles": "C1=NC2=NC=NC(=C2N1)N",
       "melting": 360.0,
       "boiling": null,
       "atoms": [

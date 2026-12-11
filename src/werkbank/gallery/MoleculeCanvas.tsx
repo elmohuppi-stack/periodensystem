@@ -1,11 +1,14 @@
 import { OrbitControls } from '@react-three/drei';
 import { Canvas, type ThreeEvent, useFrame } from '@react-three/fiber';
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { type ReactNode, useLayoutEffect, useMemo, useRef } from 'react';
 import { Color, type InstancedMesh, type Mesh, Object3D, Vector3 } from 'three';
 import { FitCamera } from '../scenes/FitCamera';
 import { TextSprite } from '../scenes/TextSprite';
 import { ATOM_COLORS } from '../ui';
 import type { GalleryMolecule } from './data';
+
+/** Was das Bild braucht: Atome, Bindungen und die gedrehten 3D-Koordinaten */
+export type Shape3D = Pick<GalleryMolecule, 'id' | 'structure' | 'oriented'>;
 
 export type View3D = 'kugelstab' | 'kalotten' | 'staebchen';
 const VIEWS: readonly View3D[] = ['kugelstab', 'kalotten', 'staebchen'];
@@ -62,7 +65,7 @@ function perpendicular(dir: Vector3, hint: Vector3 | null): Vector3 {
   return new Vector3().crossVectors(dir, axis).normalize();
 }
 
-function halfBonds(molecule: GalleryMolecule): HalfBond[] {
+function halfBonds(molecule: Shape3D): HalfBond[] {
   const { structure, oriented } = molecule;
   const at = oriented.map((p) => new Vector3(...p));
   const out: HalfBond[] = [];
@@ -106,14 +109,14 @@ function reducedMotion(): boolean {
 
 const UP = new Vector3(0, 1, 0);
 
-function Molecule({
+export function Molecule({
   molecule,
   view,
   selected,
   labels,
   onPick,
 }: {
-  molecule: GalleryMolecule;
+  molecule: Shape3D;
   view: View3D;
   selected: number | null;
   labels: boolean;
@@ -263,13 +266,16 @@ export function MoleculeCanvas({
   labels,
   onPick,
   label,
+  children,
 }: {
-  molecule: GalleryMolecule;
+  molecule: Shape3D;
   view: View3D;
   selected: number | null;
   labels: boolean;
   onPick: (atom: number) => void;
   label: string;
+  /** Zusätze im selben Koordinatensystem, etwa Pfeile */
+  children?: ReactNode;
 }) {
   // Umschließende Kugel samt Kalotten, damit das Molekül in jeder Darstellung und von jeder
   // Seite ins Bild passt
@@ -300,6 +306,7 @@ export function MoleculeCanvas({
           labels={labels}
           onPick={onPick}
         />
+        {children}
         <OrbitControls enablePan={false} minDistance={2} maxDistance={60} rotateSpeed={0.7} />
         <FitCamera halfWidth={(reach * 1.1 * tan) / sin} minDistance={(reach * 1.1) / sin} />
       </Canvas>

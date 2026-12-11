@@ -21,6 +21,8 @@ export default defineConfig({
       },
     },
   },
+  // Der Worker der Szene „Bauen“ lädt OpenChemLib als ES-Modul
+  worker: { format: 'es' },
   server: {
     host: '0.0.0.0',
     // 3000 nutzt das Sonnensystem; so laufen beide gleichzeitig
