@@ -427,7 +427,7 @@ Vor einem Commit sollten `lint`, `typecheck` und `test` grün sein.
 Ausgeliefert wird das Periodensystem auf Science & Fun unter
 [science.elmarhepp.de/apps/periodensystem/](https://science.elmarhepp.de/apps/periodensystem/).
 Die Übersicht dort zeigt es als eigene Kachel. Dort liegt nur der fertige Build
-mit relativen Pfaden. Die Links „← Alle Spiele“, Impressum und Datenschutz im
+mit relativen Pfaden. Die Links „← Science & Fun“, Impressum und Datenschutz im
 Kopf zeigen deshalb auf die Übersicht von Science & Fun. Bis Dezember 2026 lag
 es in der Spielesammlung; alte Links auf `games.elmarhepp.de/games/periodensystem/`
 werden dorthin weitergeleitet.

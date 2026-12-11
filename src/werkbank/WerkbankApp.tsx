@@ -126,7 +126,7 @@ function Loading() {
   return <p className="p-4 text-sm text-gray-400">Lädt die Moleküle …</p>;
 }
 
-/** Pflichtlinks der Spielesammlung, Pfade relativ zu games/periodensystem/werkbank/ */
+/** Pflichtlinks von Science & Fun, Pfade relativ zu apps/periodensystem/werkbank/ */
 const SAMMLUNG = {
   uebersicht: '../../../index.html',
   impressum: 'https://elmarhepp.de/impressum',
@@ -273,12 +273,12 @@ export function WerkbankApp() {
     <div className="flex h-full flex-col overflow-y-auto bg-[#0a0a1a] text-white md:overflow-hidden">
       <header className="relative z-10 shrink-0 bg-linear-to-b from-[#0f0f2e] to-transparent px-4 pt-3 pb-2 text-center">
         <nav
-          aria-label="Spielesammlung"
+          aria-label="Science & Fun"
           className="mb-1 flex justify-between text-[11px] text-gray-500 md:absolute md:inset-x-4 md:top-2 md:mb-0"
         >
           <span>
             <a href={SAMMLUNG.uebersicht} className="hover:text-gray-300">
-              ← Alle Spiele
+              ← Science & Fun
             </a>
             {' · '}
             <a href={tableLink} className="hover:text-gray-300">
